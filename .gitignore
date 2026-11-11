@@ -10,3 +10,7 @@ E-SPORTS BANGLADESH.zip
 E-SPORTS BANGLADESH/
 scratch/
 .env*
+img/submissions/*
+public/img/submissions/*
+!img/submissions/.gitkeep
+!public/img/submissions/.gitkeep

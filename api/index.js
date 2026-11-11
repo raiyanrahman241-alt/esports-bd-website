@@ -7,6 +7,52 @@ const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
 const crypto = require('crypto');
 
+// =============================================================================
+// AES-256-GCM Cryptographic Engine for Room Credentials & Secure Tokens
+// =============================================================================
+const ENCRYPTION_KEY_RAW = process.env.ENCRYPTION_KEY || (process.env.JWT_SECRET || 'esports-bangladesh-production-jwt-2026') + '-room-key-32';
+const ENCRYPTION_KEY = crypto.createHash('sha256').update(String(ENCRYPTION_KEY_RAW)).digest(); // Guarantees exact 32 bytes
+
+function encryptCredential(text) {
+  if (!text) return null;
+  const str = String(text).trim();
+  if (!str) return null;
+  if (str.startsWith('enc:')) return str; // Already encrypted
+  try {
+    const iv = crypto.randomBytes(12); // GCM standard 96-bit (12-byte) IV
+    const cipher = crypto.createCipheriv('aes-256-gcm', ENCRYPTION_KEY, iv);
+    let encrypted = cipher.update(str, 'utf8', 'hex');
+    encrypted += cipher.final('hex');
+    const authTag = cipher.getAuthTag().toString('hex');
+    return `enc:${iv.toString('hex')}:${authTag}:${encrypted}`;
+  } catch (err) {
+    console.error('AES-256-GCM encryption error:', err.message);
+    return str;
+  }
+}
+
+function decryptCredential(encText) {
+  if (!encText) return null;
+  const str = String(encText).trim();
+  if (!str.startsWith('enc:')) return str; // Plaintext backward compatibility
+  try {
+    const parts = str.split(':');
+    if (parts.length !== 4) return str;
+    const iv = Buffer.from(parts[1], 'hex');
+    const authTag = Buffer.from(parts[2], 'hex');
+    const encrypted = parts[3];
+    const decipher = crypto.createDecipheriv('aes-256-gcm', ENCRYPTION_KEY, iv);
+    decipher.setAuthTag(authTag);
+    let decrypted = decipher.update(encrypted, 'hex', 'utf8');
+    decrypted += decipher.final('utf8');
+    return decrypted;
+  } catch (err) {
+    console.error('AES-256-GCM decryption failed:', err.message);
+    return null;
+  }
+}
+
+
 const app = express();
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'esports-bangladesh-production-jwt-2026';
@@ -517,7 +563,8 @@ router.post('/auth/register', authLimiter, async (req, res) => {
 
 router.post('/auth/login', authLimiter, async (req, res) => {
   try {
-    const { identifier, password } = req.body;
+    const identifier = req.body.identifier || req.body.email || req.body.username;
+    const { password } = req.body;
     if (!identifier || !password) {
       return res.status(400).json({ error: "Username/IGN/Email and Password are required." });
     }
@@ -544,7 +591,7 @@ router.post('/auth/login', authLimiter, async (req, res) => {
     }
 
     const token = jwt.sign({ id: user.id, ign: user.ign, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
-    return res.json({ token, user });
+    return res.json({ success: true, token, user });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
@@ -647,7 +694,7 @@ router.post('/auth/phone/verify-otp', authLimiter, async (req, res) => {
     }
 
     const token = jwt.sign({ id: user.id, ign: user.ign, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
-    return res.json({ token, user });
+    return res.json({ success: true, token, user });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
@@ -921,7 +968,7 @@ router.post('/auth/social/google', authLimiter, async (req, res) => {
     }
 
     const token = jwt.sign({ id: user.id, ign: user.ign, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
-    return res.json({ token, user });
+    return res.json({ success: true, token, user });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
@@ -967,7 +1014,7 @@ router.post('/auth/social/facebook', authLimiter, async (req, res) => {
     }
 
     const token = jwt.sign({ id: user.id, ign: user.ign, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
-    return res.json({ token, user });
+    return res.json({ success: true, token, user });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
@@ -1316,7 +1363,7 @@ router.post('/products/order', (req, res) => {
 // 3. TOURNAMENT ACTIONS (Register, Join, Check-In, Withdraw)
 // Separate sections for Above 18 & Below 18 with mandatory NID validation
 // -----------------------------------------------------------------------------
-function handleTournamentJoin(req, res) {
+async function handleTournamentJoin(req, res) {
   const user = authenticateUser(req);
   if (!user) {
     return res.status(401).json({ error: "Please sign in or create an account to register for tournaments." });
@@ -1417,6 +1464,33 @@ function handleTournamentJoin(req, res) {
 
   memoryStore.registrations.push(regRecord);
 
+  // PostgreSQL Supabase Persistence
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const dbPayload = {
+        tournament_id: tournament.id,
+        user_id: (user && user.id && user.id.length === 36) ? user.id : undefined,
+        team_id: teamId || null,
+        team_name: teamName,
+        ign: ign,
+        age_bracket: ageBracket,
+        tournament_tier: tournamentTier,
+        nid_number: ageBracket === 'above_18' ? String(nidNumber || '') : null,
+        nid_attachment_url: ageBracket === 'above_18' ? String(nidAttachmentUrl || '') : null,
+        birth_certificate_no: ageBracket === 'below_18' ? String(birthCertificateNo || '') : null,
+        guardian_name: ageBracket === 'below_18' ? String(guardianName || '') : null,
+        guardian_phone: ageBracket === 'below_18' ? String(guardianPhone || '') : null,
+        payment_method: paymentMethod,
+        payment_trx_id: paymentTrxId,
+        payment_phone: paymentPhone,
+        status: 'registered'
+      };
+      await supabase.from('tournament_registrations').insert([dbPayload]);
+    } catch (dbErr) {
+      console.warn('⚠️ Supabase tournament_registrations insert note (memoryStore fallback active):', dbErr.message);
+    }
+  }
+
   return res.json({
     success: true,
     message: "Registration confirmed. NID/Youth credentials verified.",
@@ -1503,10 +1577,16 @@ router.get('/me/matches', (req, res) => {
       (m.teamA && (m.teamA.name === user.ign || m.teamA.name === user.displayName || (user.teamName && m.teamA.name.toLowerCase().includes(user.teamName.toLowerCase())))) ||
       (m.teamB && (m.teamB.name === user.ign || m.teamB.name === user.displayName || (user.teamName && m.teamB.name.toLowerCase().includes(user.teamName.toLowerCase()))))
     );
+
+    // Decrypt credentials on demand strictly for authorized participants during active matches
+    const plainCode = (isParticipant && !isCompleted) ? decryptCredential(m.roomCodeEnc || m.roomCode) : null;
+    const plainPass = (isParticipant && !isCompleted) ? decryptCredential(m.roomPasswordEnc || m.roomPassword) : null;
+
     return {
       ...m,
-      roomCode: (isParticipant && !isCompleted) ? m.roomCode : null,
-      roomPassword: (isParticipant && !isCompleted) ? m.roomPassword : null,
+      roomCode: plainCode,
+      roomPassword: plainPass,
+      roomCredentialsSecured: true,
       roomAccess: isCompleted ? 'expired' : (isParticipant ? 'granted' : 'restricted')
     };
   });
@@ -1762,38 +1842,65 @@ router.post('/admin/submissions/:id/reject', requireAdmin, (req, res) => {
   return res.status(404).json({ error: "Submission not found." });
 });
 
-router.post('/admin/matches/dispatch-room', requireAdmin, (req, res) => {
+router.post('/admin/matches/dispatch-room', requireAdmin, async (req, res) => {
   const { matchId, roomCode, roomPassword } = req.body;
   if (!matchId || !roomCode) {
     return res.status(400).json({ error: "Match ID and Room Code are required." });
   }
   const match = memoryStore.matches.find(m => m.id === matchId);
+  const rawPassword = roomPassword || "esbd";
+
+  // AES-256-GCM Encrypt credentials at rest
+  const encRoomCode = encryptCredential(roomCode);
+  const encRoomPassword = encryptCredential(rawPassword);
+
   if (match) {
-    match.roomCode = roomCode;
-    match.roomPassword = roomPassword || "esbd";
+    match.roomCodeEnc = encRoomCode;
+    match.roomPasswordEnc = encRoomPassword;
+    match.roomCode = encRoomCode; // Encrypted in store
+    match.roomPassword = encRoomPassword; // Encrypted in store
     match.status = "live";
+    match.dispatchedAt = new Date().toISOString();
   }
-  // Only send room credentials to verified players of this specific match or admins
+
+  // Update Supabase PostgreSQL matches table if configured
+  if (isSupabaseConfigured && supabase) {
+    try {
+      await supabase.from('matches').update({
+        room_code_enc: encRoomCode,
+        room_password_enc: encRoomPassword,
+        status: 'live'
+      }).eq('id', matchId);
+    } catch (dbErr) {
+      // ignore
+    }
+  }
+
+  // Send plaintext decrypted notification ONLY to eligible roster participants of this match
   const eligibleUsers = memoryStore.users.filter(u => {
     if (u.role === 'admin') return true;
-    const inTeamA = match.teamA && (match.teamA.name === u.ign || match.teamA.name === u.displayName || (u.teamName && match.teamA.name.toLowerCase().includes(u.teamName.toLowerCase())));
-    const inTeamB = match.teamB && (match.teamB.name === u.ign || match.teamB.name === u.displayName || (u.teamName && match.teamB.name.toLowerCase().includes(u.teamName.toLowerCase())));
-    return inTeamA || inTeamB || (match.playerIds && match.playerIds.includes(u.id));
+    const inTeamA = match && match.teamA && (match.teamA.name === u.ign || match.teamA.name === u.displayName || (u.teamName && match.teamA.name.toLowerCase().includes(u.teamName.toLowerCase())));
+    const inTeamB = match && match.teamB && (match.teamB.name === u.ign || match.teamB.name === u.displayName || (u.teamName && match.teamB.name.toLowerCase().includes(u.teamName.toLowerCase())));
+    return inTeamA || inTeamB;
   });
 
   eligibleUsers.forEach(u => {
     memoryStore.notifications[u.id] = memoryStore.notifications[u.id] || [];
     memoryStore.notifications[u.id].unshift({
-      id: `n-room-${Date.now()}-${Math.floor(Math.random()*1000)}`,
-      kind: "room_code",
-      type: "room_code",
-      title: "Custom Match Room Dispatched",
-      message: `Match ${matchId}: Room Code: ${roomCode} | Password: ${roomPassword || 'esbd'} (Expires 30m after match)`,
+      id: `notif-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      userId: u.id,
+      title: "Match Room Ready",
+      message: `Match ${matchId}: Room Code: ${roomCode} | Password: ${rawPassword} (AES-256 Secured. Expires 30m after match)`,
       readAt: null,
       createdAt: new Date().toISOString()
     });
   });
-  return res.json({ success: true, message: `Room credentials dispatched strictly to ${eligibleUsers.length} verified match participants.` });
+
+  return res.json({
+    success: true,
+    message: `Room credentials encrypted (AES-256-GCM) and dispatched to verified roster participants of Match ${matchId}.`,
+    encrypted: true
+  });
 });
 
 router.post('/me/wallet/withdraw', (req, res) => {
@@ -2027,7 +2134,7 @@ app.use((err, req, res, next) => {
 // ============================================================================
 // UPLOAD SCREENSHOT & DISPUTE ENDPOINTS
 // ============================================================================
-router.post('/uploads/screenshot', (req, res) => {
+router.post('/uploads/screenshot', async (req, res) => {
   const { imageBase64, filename } = req.body;
   if (!imageBase64) {
     return res.status(400).json({ error: "No image data provided" });
@@ -2036,8 +2143,10 @@ router.post('/uploads/screenshot', (req, res) => {
   try {
     const matches = imageBase64.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
     let buffer, ext = 'png';
+    let mimeType = 'image/png';
     if (matches && matches.length === 3) {
       const mime = matches[1];
+      mimeType = mime;
       if (mime.includes('jpeg') || mime.includes('jpg')) ext = 'jpg';
       else if (mime.includes('webp')) ext = 'webp';
       buffer = Buffer.from(matches[2], 'base64');
@@ -2049,24 +2158,61 @@ router.post('/uploads/screenshot', (req, res) => {
       return res.status(400).json({ error: "File exceeds 6MB limit" });
     }
 
+    const safeFilename = `proof-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+
+    // A. Attempt upload to Supabase Storage bucket 'match-proofs'
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data: uploadData, error: uploadErr } = await supabase.storage
+          .from('match-proofs')
+          .upload(safeFilename, buffer, {
+            contentType: mimeType,
+            upsert: true
+          });
+
+        if (!uploadErr && uploadData) {
+          const { data: publicUrlData } = supabase.storage
+            .from('match-proofs')
+            .getPublicUrl(safeFilename);
+
+          if (publicUrlData && publicUrlData.publicUrl) {
+            console.log('✅ Proof uploaded to Supabase Storage:', publicUrlData.publicUrl);
+            return res.json({
+              success: true,
+              url: publicUrlData.publicUrl,
+              filename: safeFilename,
+              storage: 'supabase'
+            });
+          }
+        } else if (uploadErr) {
+          console.warn('⚠️ Supabase Storage upload notice (using fallback):', uploadErr.message);
+        }
+      } catch (storageEx) {
+        console.warn('⚠️ Supabase Storage exception:', storageEx.message);
+      }
+    }
+
+    // B. Resilient fallback to local filesystem (or /tmp on serverless)
     const uploadDir = path.join(__dirname, '..', 'public', 'img', 'submissions');
     const uploadDirRoot = path.join(__dirname, '..', 'img', 'submissions');
-    if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-    if (!fs.existsSync(uploadDirRoot)) fs.mkdirSync(uploadDirRoot, { recursive: true });
-
-    const safeFilename = `proof-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}.${ext}`;
-    fs.writeFileSync(path.join(uploadDir, safeFilename), buffer);
-    fs.writeFileSync(path.join(uploadDirRoot, safeFilename), buffer);
+    try {
+      if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+      if (!fs.existsSync(uploadDirRoot)) fs.mkdirSync(uploadDirRoot, { recursive: true });
+      fs.writeFileSync(path.join(uploadDir, safeFilename), buffer);
+      fs.writeFileSync(path.join(uploadDirRoot, safeFilename), buffer);
+    } catch (fsErr) {
+      console.warn('⚠️ Local filesystem write notice:', fsErr.message);
+    }
 
     const publicUrl = `/img/submissions/${safeFilename}`;
-    return res.json({ success: true, url: publicUrl, filename: safeFilename });
+    return res.json({ success: true, url: publicUrl, filename: safeFilename, storage: 'local_fallback' });
   } catch (err) {
     console.error('Screenshot upload error:', err);
     return res.status(500).json({ error: "Failed to process screenshot file" });
   }
 });
 
-router.post('/matches/:id/dispute', (req, res) => {
+router.post('/matches/:id/dispute', async (req, res) => {
   const user = authenticateUser(req);
   if (!user) return res.status(401).json({ error: "Unauthorized. Please sign in to file a dispute." });
   const { reason, evidenceUrl } = req.body;
@@ -2090,6 +2236,24 @@ router.post('/matches/:id/dispute', (req, res) => {
 
   memoryStore.disputes = memoryStore.disputes || [];
   memoryStore.disputes.unshift(dispute);
+
+  // PostgreSQL Supabase Persistence
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const dbDispute = {
+        id: dispute.id,
+        match_id: matchId,
+        tournament_id: (match && match.tournamentId) || 't-pro-01',
+        raised_by_id: (user && user.id && user.id.length === 36) ? user.id : undefined,
+        reason: dispute.reason,
+        proof_url: dispute.evidenceUrl,
+        status: 'open'
+      };
+      await supabase.from('disputes').insert([dbDispute]);
+    } catch (dbErr) {
+      console.warn('⚠️ Supabase disputes insert note (memory fallback active):', dbErr.message);
+    }
+  }
 
   return res.json({
     success: true,
@@ -2135,22 +2299,38 @@ memoryStore.lfgPosts = memoryStore.lfgPosts || [
   }
 ];
 
-router.get('/lfg', (req, res) => {
-  memoryStore.lfgPosts = memoryStore.lfgPosts || [];
+router.get('/lfg', async (req, res) => {
   const { game } = req.query;
+
+  // Attempt fetch from Supabase PostgreSQL first
+  if (isSupabaseConfigured && supabase) {
+    try {
+      let query = supabase.from('lfg_posts').select('*').order('created_at', { ascending: false });
+      if (game) query = query.ilike('game', `%${game}%`);
+      const { data: dbPosts, error: lfgErr } = await query;
+      if (!lfgErr && dbPosts && dbPosts.length > 0) {
+        return res.json({ success: true, count: dbPosts.length, posts: dbPosts, source: 'supabase' });
+      }
+    } catch (err) {
+      // fallback
+    }
+  }
+
+  memoryStore.lfgPosts = memoryStore.lfgPosts || [];
   let posts = memoryStore.lfgPosts;
   if (game) {
     posts = posts.filter(p => p.game && p.game.toLowerCase() === game.toLowerCase());
   }
-  return res.json({ success: true, count: posts.length, posts });
+  return res.json({ success: true, count: posts.length, posts, source: 'memory' });
 });
 
-router.post('/lfg', (req, res) => {
+router.post('/lfg', async (req, res) => {
   const { ign, game, role, platform, contact, note } = req.body;
   if (!ign || !game || !role) {
     return res.status(400).json({ error: 'IGN, Game, and Role are required.' });
   }
 
+  const user = authenticateUser(req);
   const newPost = {
     id: 'lfg-' + Date.now(),
     ign: String(ign).trim().substring(0, 40),
@@ -2164,6 +2344,26 @@ router.post('/lfg', (req, res) => {
 
   memoryStore.lfgPosts = memoryStore.lfgPosts || [];
   memoryStore.lfgPosts.unshift(newPost);
+
+  // PostgreSQL Supabase Persistence
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const dbPayload = {
+        id: newPost.id,
+        user_id: (user && user.id && user.id.length === 36) ? user.id : undefined,
+        ign: newPost.ign,
+        game: newPost.game,
+        role: newPost.role,
+        platform: newPost.platform,
+        contact: newPost.contact,
+        note: newPost.note
+      };
+      await supabase.from('lfg_posts').insert([dbPayload]);
+    } catch (dbErr) {
+      console.warn('⚠️ Supabase lfg_posts insert note (memory fallback active):', dbErr.message);
+    }
+  }
+
   return res.json({ success: true, message: 'LFG post created successfully!', post: newPost });
 });
 

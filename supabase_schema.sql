@@ -599,3 +599,33 @@ DO $$ BEGIN
     END IF;
 END $$;
 
+
+-- 25. LFG (LOOKING FOR GROUP) POSTS
+CREATE TABLE IF NOT EXISTS public.lfg_posts (
+    id TEXT PRIMARY KEY DEFAULT ('lfg-' || substr(uuid_generate_v4()::text, 1, 8)),
+    user_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
+    ign TEXT NOT NULL,
+    game TEXT NOT NULL,
+    role TEXT NOT NULL,
+    platform TEXT DEFAULT 'Any',
+    contact TEXT,
+    note TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_lfg_game ON public.lfg_posts(game);
+CREATE INDEX IF NOT EXISTS idx_lfg_created_at ON public.lfg_posts(created_at DESC);
+
+-- 26. SUPABASE STORAGE BUCKET FOR MATCH PROOFS
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('match-proofs', 'match-proofs', true)
+ON CONFLICT (id) DO NOTHING;
+
+-- Storage RLS Policies
+CREATE POLICY IF NOT EXISTS "Public Read Access for match-proofs"
+ON storage.objects FOR SELECT
+USING (bucket_id = 'match-proofs');
+
+CREATE POLICY IF NOT EXISTS "Allow Upload to match-proofs"
+ON storage.objects FOR INSERT
+WITH CHECK (bucket_id = 'match-proofs');

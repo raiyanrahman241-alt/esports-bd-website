@@ -16,6 +16,11 @@ app.get(['/assets/index-v4-esbd.js', '/assets/index-v2.js'], (req, res) => {
   res.sendFile(path.join(__dirname, 'assets', 'index-DxaXhSva.js'));
 });
 
+// Dedicated route for Admin Command Deck
+app.get(['/admin', '/admin.html', '/admin/*'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'admin.html'));
+});
+
 // Dedicated route for The Connected Arena Design Direction Preview
 app.get(['/preview', '/preview.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'preview.html'));
@@ -26,6 +31,14 @@ app.get(['/promo', '/promo-preview', '/promo-preview.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'promo-preview.html'));
 });
 
+// Clean routes for static sub-pages
+app.get(['/newsroom', '/newsroom.html'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'newsroom.html'));
+});
+
+app.get(['/shop', '/shop.html'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'shop.html'));
+});
 
 // Serve static assets with no-cache headers for assets
 app.use('/assets', express.static(path.join(__dirname, 'assets'), {

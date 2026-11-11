@@ -898,81 +898,7 @@
     </div>
 
     <!-- Admin Command Desk Modal -->
-    <div class="esbd-modal-overlay" id="esbd-admin-modal">
-      <div class="esbd-modal-box" style="max-width:960px;">
-        <div class="esbd-modal-header">
-          <div class="esbd-modal-title">
-            <span>👑</span>
-            <span>ESBD ARENA TOURNAMENT ADMIN COMMAND CONSOLE</span>
-          </div>
-          <button class="esbd-modal-close" onclick="closeAdminModal()">✕ ESC</button>
-        </div>
-        <div class="esbd-modal-body">
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-bottom:24px;">
-            <div style="background:#131920; border:1px solid rgba(16,185,129,0.3); border-radius:12px; padding:16px;">
-              <div style="font-size:0.72rem; color:#8b949e; text-transform:uppercase;">Active Tournaments</div>
-              <div style="font-family:'Oxanium',sans-serif; font-size:1.8rem; font-weight:800; color:#10b981;"><span id="adm-stat-tournaments">Loading...</span></div>
-            </div>
-            <div style="background:#131920; border:1px solid rgba(239,68,68,0.3); border-radius:12px; padding:16px;">
-              <div style="font-size:0.72rem; color:#8b949e; text-transform:uppercase;">Registered Players</div>
-              <div style="font-family:'Oxanium',sans-serif; font-size:1.8rem; font-weight:800; color:#ef4444;"><span id="adm-stat-players">Loading...</span></div>
-            </div>
-            <div style="background:#131920; border:1px solid rgba(56,189,248,0.3); border-radius:12px; padding:16px;">
-              <div style="font-size:0.72rem; color:#8b949e; text-transform:uppercase;">Anti-Cheat Status</div>
-              <div style="font-family:'Oxanium',sans-serif; font-size:1.4rem; font-weight:800; color:#38bdf8;"><span id="adm-stat-shield">ACTIVE SHIELD</span></div>
-            </div>
-            <div style="background:#131920; border:1px solid rgba(245,158,11,0.3); border-radius:12px; padding:16px;">
-              <div style="font-size:0.72rem; color:#8b949e; text-transform:uppercase;">Pending Verifications</div>
-              <div style="font-family:'Oxanium',sans-serif; font-size:1.8rem; font-weight:800; color:#f59e0b;"><span id="adm-stat-pending">0 PENDING</span></div>
-            </div>
-          </div>
-
-          <!-- Room Code & Credentials Dispatcher -->
-          <div style="background:rgba(16,185,129,0.06); border:1px solid rgba(16,185,129,0.25); border-radius:14px; padding:18px; margin-bottom:24px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-              <div>
-                <span style="background:#10b981; color:#07090c; font-size:0.65rem; font-weight:900; padding:2px 6px; border-radius:4px;">BROADCAST</span>
-                <span style="font-family:'Oxanium',sans-serif; font-size:0.95rem; font-weight:800; color:#f0f6fc; margin-left:6px;">Dispatch Match Room Credentials to Players</span>
-              </div>
-              <span style="font-size:0.72rem; color:#8b949e;">Pushes room credentials directly into Player Portals</span>
-            </div>
-            <form onsubmit="handleDispatchRoom(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)) auto; gap:10px; align-items:end;">
-              <div>
-                <label style="display:block; font-size:0.7rem; color:#cbd5e1; margin-bottom:4px; font-weight:700;">MATCH ID</label>
-                <select id="dispatch-match-id" style="width:100%; background:#131920; border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:8px 12px; color:#ffffff; font-size:0.82rem;">
-                  <option value="m-ff-01">m-ff-01 (Free Fire - Semifinals M1)</option>
-                  <option value="m-ff-02">m-ff-02 (Free Fire - Semifinals M2)</option>
-                  <option value="m-pubg-01">m-pubg-01 (PUBG Mobile - Finals)</option>
-                  <option value="m-val-01">m-val-01 (Valorant - Grand Final)</option>
-                </select>
-              </div>
-              <div>
-                <label style="display:block; font-size:0.7rem; color:#cbd5e1; margin-bottom:4px; font-weight:700;">CUSTOM ROOM CODE</label>
-                <input type="text" id="dispatch-room-code" required placeholder="e.g. ESBD-FF-774" style="width:100%; background:#131920; border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:8px 12px; color:#ffffff; font-size:0.82rem; font-family:'Oxanium',monospace;" />
-              </div>
-              <div>
-                <label style="display:block; font-size:0.7rem; color:#cbd5e1; margin-bottom:4px; font-weight:700;">PASSWORD</label>
-                <input type="text" id="dispatch-room-pass" value="esbd" placeholder="esbd" style="width:100%; background:#131920; border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:8px 12px; color:#ffffff; font-size:0.82rem; font-family:'Oxanium',monospace;" />
-              </div>
-              <button type="submit" style="background:#10b981; color:#07090c; border:none; padding:10px 18px; border-radius:8px; font-family:'Oxanium',sans-serif; font-size:0.85rem; font-weight:800; cursor:pointer; height:38px; white-space:nowrap;">
-                ⚡ Dispatch Room
-              </button>
-            </form>
-          </div>
-
-          <!-- Referee Fast Queue -->
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <h4 style="font-family:'Oxanium',sans-serif; font-size:1rem; font-weight:700; color:#f0f6fc; margin:0;">Match Referee Queue & Fast Approvals</h4>
-              <button onclick="fetchAdminSubmissions()" style="background:none; border:none; color:#10b981; font-size:0.75rem; cursor:pointer;">↻ Refresh Queue</button>
-            </div>
-            <div id="esbd-admin-submissions-list" style="display:flex; flex-direction:column; gap:10px;">
-              <!-- Admin cards injected via JS -->
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- Admin console isolated to /admin -->
 
     <!-- 3D Interactive Cyber Engine & Platform Script -->
     <script>
@@ -1691,6 +1617,8 @@
         // 12. ADMIN CONSOLE MODAL
         // =====================================================================
         window.openAdminModal = function() {
+          window.location.href = '/admin';
+          return;
           const user = window.esbdAuth ? window.esbdAuth.getUser() : null;
           const isAdm = window.esbdAuth ? window.esbdAuth.isAdmin() : false;
           const modal = document.getElementById('esbd-admin-modal');

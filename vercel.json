@@ -30,8 +30,28 @@
       "destination": "/favicon.png"
     },
     {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/newsroom",
+      "destination": "/newsroom.html"
+    },
+    {
       "source": "/newsroom.html",
       "destination": "/newsroom.html"
+    },
+    {
+      "source": "/shop",
+      "destination": "/shop.html"
     },
     {
       "source": "/shop.html",
