@@ -148,6 +148,60 @@
         #root { perspective: 1400px; }
       }
 
+      /* TRUSTED BY BRANDS — BIGGER & COLOURFUL CARDS */
+      .esbd-trusted-brand-card {
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      }
+      .esbd-trusted-brand-card:hover {
+        transform: translateY(-4px) scale(1.03);
+      }
+      /* Signature vibrant colors per brand slot */
+      .grid > div:nth-child(6n+1) .esbd-trusted-brand-card {
+        background: linear-gradient(145deg, rgba(239, 68, 68, 0.22), rgba(15, 23, 42, 0.9)) !important;
+        border-color: rgba(239, 68, 68, 0.5) !important;
+      }
+      .grid > div:nth-child(6n+1) .esbd-trusted-brand-card img {
+        filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.85)) brightness(1.15);
+      }
+      .grid > div:nth-child(6n+2) .esbd-trusted-brand-card {
+        background: linear-gradient(145deg, rgba(249, 115, 22, 0.22), rgba(15, 23, 42, 0.9)) !important;
+        border-color: rgba(249, 115, 22, 0.5) !important;
+      }
+      .grid > div:nth-child(6n+2) .esbd-trusted-brand-card img {
+        filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.85)) brightness(1.15);
+      }
+      .grid > div:nth-child(6n+3) .esbd-trusted-brand-card {
+        background: linear-gradient(145deg, rgba(225, 29, 72, 0.22), rgba(15, 23, 42, 0.9)) !important;
+        border-color: rgba(244, 63, 94, 0.5) !important;
+      }
+      .grid > div:nth-child(6n+3) .esbd-trusted-brand-card img {
+        filter: drop-shadow(0 0 14px rgba(244, 63, 94, 0.85)) brightness(1.15);
+      }
+      .grid > div:nth-child(6n+4) .esbd-trusted-brand-card {
+        background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), rgba(15, 23, 42, 0.9)) !important;
+        border-color: rgba(56, 189, 248, 0.5) !important;
+      }
+      .grid > div:nth-child(6n+4) .esbd-trusted-brand-card img {
+        filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.85)) brightness(1.15);
+      }
+      .grid > div:nth-child(6n+5) .esbd-trusted-brand-card {
+        background: linear-gradient(145deg, rgba(168, 85, 247, 0.22), rgba(15, 23, 42, 0.9)) !important;
+        border-color: rgba(168, 85, 247, 0.5) !important;
+      }
+      .grid > div:nth-child(6n+5) .esbd-trusted-brand-card img {
+        filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.85)) brightness(1.15);
+      }
+      .grid > div:nth-child(6n+6) .esbd-trusted-brand-card {
+        background: linear-gradient(145deg, rgba(16, 185, 129, 0.22), rgba(15, 23, 42, 0.9)) !important;
+        border-color: rgba(16, 185, 129, 0.5) !important;
+      }
+      .grid > div:nth-child(6n+6) .esbd-trusted-brand-card img {
+        filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.85)) brightness(1.15);
+      }
+
       /* 3D LOGO FLOATING & HOLOGRAPHIC SHIMMER */
       [data-testid="logo-esbd"], .esbd-nav .logo-group, .logo-group {
         position: relative;
@@ -1933,6 +1987,8 @@
                 <option value="Mobile Legends">Mobile Legends (MLBB)</option>
                 <option value="Fortnite">Fortnite</option>
                 <option value="COD Mobile">COD Mobile</option>
+                <option value="eFootball">eFootball</option>
+                <option value="EA FC">EA FC</option>
               </select>
             </div>
             <div>
