@@ -15,7 +15,7 @@
     #esbd-ai-launcher {
       position: fixed;
       right: 22px;
-      bottom: 22px;
+      bottom: 88px;
       z-index: 9998;
       display: inline-flex;
       align-items: center;
@@ -53,10 +53,10 @@
     #esbd-ai-drawer {
       position: fixed;
       right: 22px;
-      bottom: 82px;
+      bottom: 146px;
       z-index: 9999;
       width: min(400px, calc(100vw - 28px));
-      height: min(560px, calc(100vh - 110px));
+      height: min(500px, calc(100vh - 170px));
       background: rgba(9, 13, 20, 0.97);
       border: 1px solid rgba(16, 185, 129, 0.42);
       border-radius: 20px;
