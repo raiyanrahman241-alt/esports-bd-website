@@ -356,28 +356,28 @@
 
   <!-- Navigation -->
   <nav class="esbd-nav" id="top-nav">
-    <a href="/#/" class="logo-group" aria-label="E-SPORTS BANGLADESH Home">
+    <a href="/" class="logo-group" aria-label="E-SPORTS BANGLADESH Home">
       <img src="/img/logo.png" alt="E-SPORTS BANGLADESH" />
     </a>
     <div class="nav-links">
-      <a href="/#/">Home</a>
-      <a href="/#/tournaments">Tournaments</a>
-      <a href="/newsroom.html" class="active">Newsroom</a>
-      <a href="/#/communities">Community</a>
-      <a href="/#/creators">Creator Hub</a>
-      <a href="/#/" onclick="sessionStorage.setItem('openStream','1')" style="display:inline-flex; align-items:center; gap:5px;"><span class="cyber-nav-dot-pulse"></span> Live</a>
-      <a href="/#/leaderboards">Results</a>
-      <a href="/#/work">Our Work</a>
-      <a href="/shop.html">Shop</a>
-      <a href="/#/about">About ESBD</a>
-      <a href="/#/contact">Contact</a>
+      <a href="/">Home</a>
+      <a href="/tournaments">Tournaments</a>
+      <a href="/newsroom" class="active">Newsroom</a>
+      <a href="/communities">Community</a>
+      <a href="/creators">Creator Hub</a>
+      <a href="/" onclick="sessionStorage.setItem('openStream','1')" style="display:inline-flex; align-items:center; gap:5px;"><span class="cyber-nav-dot-pulse"></span> Live</a>
+      <a href="/leaderboards">Results</a>
+      <a href="/work">Our Work</a>
+      <a href="/shop">Shop</a>
+      <a href="/about">About ESBD</a>
+      <a href="/contact">Contact</a>
     </div>
   </nav>
 
   <!-- Hero -->
   <section class="news-hero">
     <h1>🎮 ESBD NEWSROOM</h1>
-    <p>Latest tournament updates, patch notes, gaming news, and esports coverage from across Bangladesh and the global gaming scene.</p>
+    <p>Latest tournament updates, patch notes, gaming news, and our archive of official E-SPORTS BANGLADESH company accomplishments (2012–2026).</p>
   </section>
 
   <!-- Filter Bar -->
@@ -390,6 +390,7 @@
     <button class="filter-btn" data-game="efootball">⚽ eFootball</button>
     <button class="filter-btn" data-game="fifa">⚽ FIFA / EA FC</button>
     <button class="filter-btn" data-game="mobile-legends">🏰 Mobile Legends</button>
+    <a href="#accomplishments-archive" class="filter-btn" style="text-decoration:none; border-color:rgba(245,158,11,0.45); color:#f59e0b; background:rgba(245,158,11,0.08);">🏆 Company Accomplishments</a>
   </div>
 
   <!-- Loading -->
@@ -399,6 +400,16 @@
 
   <!-- News Grid -->
   <div class="news-grid" id="news-grid"></div>
+
+  <!-- Older News: Company Accomplishments & Legacy Archive -->
+  <section id="accomplishments-archive" style="max-width:1200px; margin:30px auto 70px; padding:50px 2rem 20px; border-top:1px solid rgba(255,255,255,0.08);">
+    <div style="text-align:center; margin-bottom:36px;">
+      <span style="display:inline-block; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); color:#f59e0b; padding:4px 14px; border-radius:100px; font-family:'Oxanium',sans-serif; font-size:0.75rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:10px;">ARCHIVES · 2012–2025</span>
+      <h2 style="font-family:'Oxanium',sans-serif; font-size:clamp(1.6rem,3.2vw,2.35rem); font-weight:800; margin-bottom:10px;">🏆 Company Accomplishments &amp; Legacy News</h2>
+      <p style="color:#cbd5e1; max-width:640px; margin:0 auto; font-size:0.95rem;">Older news and milestone achievements by E-SPORTS BANGLADESH (ESBD) — representing the nation on global stages and pioneering championship esports across Bangladesh.</p>
+    </div>
+    <div class="news-grid" id="accomplishments-grid" style="padding:0;"></div>
+  </section>
 
   <!-- Detail Overlay -->
   <div class="news-overlay" id="news-overlay">
@@ -573,11 +584,87 @@
       });
     }
 
+    // Company Accomplishments (Older News Archive)
+    const FALLBACK_ACCOMPLISHMENTS = [
+      { id: "valorant-cup-2024", year: "2024", title: "Valorant Bangladesh Champions Cup", description: "Sold-out LAN stage with 500,000 BDT prize pool, live broadcasted to 250K concurrent viewers across Bangladesh.", category: "Arena LAN", imageUrl: "/img/events/valorant-cup-2024.jpg", impact: "250K+ Concurrent Viewers · 500,000 BDT Prize Pool" },
+      { id: "bali-2023", year: "2023", title: "IESF World Esports Championship Bali", description: "Official Bangladesh national delegation in Bali for the global IESF World Esports Championship showdown.", category: "World Stage", imageUrl: "/img/events/bali-2023.jpg", impact: "Global Representation · IESF World Championship" },
+      { id: "commonwealth-2022", year: "2022", title: "Commonwealth Esports Championship Representation", description: "Selected, trained, and fielded Team Bangladesh at the historic Commonwealth Esports Championships in Birmingham, UK.", category: "Global Stage", imageUrl: "/img/events/commonwealth-2022.jpg", impact: "Birmingham, UK · National Contingent" },
+      { id: "afgc-2017", year: "2017", title: "Asian Football Gaming Championship Qualifier", description: "Hosted the national qualifiers and sent the Bangladesh champion to represent at the AFGC Finals in Bangkok.", category: "International", imageUrl: "/img/events/afgc-2017.jpg", impact: "Bangkok Finals · National Champion" },
+      { id: "nsu-cybernauts-2016", year: "2016", title: "NSU Cybernauts Inter-University LAN", description: "Record-breaking collegiate LAN championship with 1,200+ student competitors and national broadcast media coverage.", category: "Collegiate", imageUrl: "/img/events/nsu-cybernauts-2016.jpg", impact: "1,200+ Competitors · Record Campus LAN" },
+      { id: "iub-intra-2015", year: "2015", title: "IUB Intra University Esports Championship", description: "Pioneered the first sanctioned collegiate esports championship in Bangladesh with official hardware sponsors.", category: "Collegiate", imageUrl: "/img/events/iub-intra-2015.jpg", impact: "First Sanctioned University Esports Event" },
+      { id: "esports-masters-2013", year: "2013", title: "National Esports Masters Arena", description: "Country-wide multi-title championship uniting Bangladesh's top competitive PC gaming clans in Dhaka.", category: "National LAN", imageUrl: "/img/events/esports-masters-2013.jpg", impact: "Nationwide Multi-Title Dhaka LAN" },
+      { id: "wcg-2012", year: "2012", title: "World Cyber Games (WCG) Bangladesh Representation", description: "Organized national qualifiers and represented Bangladesh at the pinnacle of global competitive gaming in Kunshan, China.", category: "Global Stage", imageUrl: "/img/events/wcg-2012.jpg", impact: "Kunshan, China · Historic Global Debut" }
+    ];
+    let allAccomplishments = [];
+
+    function renderAccomplishments(items) {
+      const grid = document.getElementById('accomplishments-grid');
+      if (!grid) return;
+      grid.innerHTML = items.map(item => `
+        <article class="news-card" onclick="openAccomplishment('${item.id}')" style="border-color:rgba(245,158,11,0.22);">
+          <img class="card-image" src="${item.imageUrl || '/img/logo.png'}" alt="${item.title}" onerror="this.src='/img/logo.png'" loading="lazy" />
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="game-badge" style="background:rgba(245,158,11,0.18); color:#f59e0b; border:1px solid rgba(245,158,11,0.45);">${item.year} ARCHIVE</span>
+              <span class="category-badge">${item.category || 'Accomplishment'}</span>
+            </div>
+            <h3 class="card-title">${item.title}</h3>
+            <p class="card-excerpt">${item.description || ''}</p>
+          </div>
+          <div class="card-footer">
+            <span class="author">${item.impact || 'ESBD Official Milestone'}</span>
+            <span class="read-more" style="color:#f59e0b;">View Story <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openAccomplishment(id) {
+      const item = allAccomplishments.find(a => a.id === id);
+      if (!item) return;
+      const detail = document.getElementById('news-detail');
+      detail.innerHTML = `
+        <img class="detail-image" src="${item.imageUrl || '/img/logo.png'}" alt="${item.title}" onerror="this.src='/img/logo.png'" />
+        <div class="detail-body">
+          <h1>${item.title}</h1>
+          <div class="detail-meta">
+            <span class="game-badge" style="background:rgba(245,158,11,0.18); color:#f59e0b;">${item.year} MILESTONE</span>
+            <span class="category-badge">${item.category || 'Company Accomplishment'}</span>
+            <span style="color:var(--text-muted); font-size:0.85rem;">ESBD Official Heritage Archive</span>
+          </div>
+          <div class="detail-content">
+            <p>${item.description}</p>
+            <p>As one of E-SPORTS BANGLADESH's defining historical achievements in ${item.year}, this milestone helped establish professional tournament standards, international representation, and sustainable competitive infrastructure for Bangladeshi gamers.</p>
+          </div>
+        </div>
+      `;
+      document.getElementById('news-overlay').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+
+    async function fetchAccomplishments() {
+      try {
+        const res = await fetch(`${API_BASE}/milestones`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            allAccomplishments = [...data].sort((a, b) => Number(b.year) - Number(a.year));
+            renderAccomplishments(allAccomplishments);
+            return;
+          }
+        }
+      } catch (_) {}
+      allAccomplishments = FALLBACK_ACCOMPLISHMENTS;
+      renderAccomplishments(allAccomplishments);
+    }
+
     // Init
     fetchNews();
+    fetchAccomplishments();
     apply3DLogoTilt();
   </script>
   <script src="/assets/three.min.js"></script>
   <script src="/assets/esbd-platform-3d.js" defer></script>
+  <script src="/assets/esbd-gaming-ai.js" defer></script>
 </body>
 </html>

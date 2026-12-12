@@ -1195,11 +1195,12 @@ router.get('/influencers', async (req, res) => {
 });
 
 router.get('/clients', async (req, res) => {
+  const excludeUcc = (c) => c && c.id !== 'ucc' && !String(c.name || '').toLowerCase().includes('ucc');
   if (isSupabaseConfigured && supabase) {
     try {
       const { data } = await supabase.from('clients').select('*');
       if (data && data.length > 0) {
-        return res.json(data.map(c => ({
+        return res.json(data.filter(excludeUcc).map(c => ({
           id: c.id,
           name: c.name,
           category: c.category,
@@ -1212,7 +1213,7 @@ router.get('/clients', async (req, res) => {
       console.warn('Supabase clients query fallback:', err.message);
     }
   }
-  return res.json(memoryStore.clients);
+  return res.json((memoryStore.clients || []).filter(excludeUcc));
 });
 
 router.get('/communities', (req, res) => {
@@ -2365,6 +2366,114 @@ router.post('/lfg', async (req, res) => {
   }
 
   return res.json({ success: true, message: 'LFG post created successfully!', post: newPost });
+});
+
+// =============================================================================
+// 9. ESBD GAMING AI (GOOGLE GEMINI INTEGRATION + INTELLIGENT FALLBACK)
+// =============================================================================
+const ESBD_AI_SYSTEM_PROMPT = `You are ESBD Gaming AI, the official intelligent assistant for E-SPORTS BANGLADESH (ESBD) — Bangladesh's premier esports tournament hosting, broadcast production, and gaming ecosystem platform (established 2012, 14+ years of operations).
+
+Key platform facts to help users accurately:
+1. Supported Games: Free Fire, PUBG Mobile, Valorant, Counter-Strike 2 (CS2), eFootball, EA FC 26, Mobile Legends: Bang Bang (MLBB), and COD Mobile.
+2. Tournaments & Registration (/tournaments): Players can browse active tournaments, join solo or with their squad/team, and check brackets & schedules.
+3. Player Portal & Room Credentials (/portal): Registered participants can view their upcoming matches, check in, and securely receive AES-256-GCM encrypted Room Codes & Passwords inside their Player Match Room (/api/me/matches) shortly before match start.
+4. Score Submission & Disputes: Players submit match scores and screenshot proof directly through the Player Hub; official referees verify results. Players can file disputes if needed.
+5. LFG (Looking For Group): Players can post or browse squad/teammate recruitment listings by game, role, and IGN.
+6. Newsroom & Accomplishments (/newsroom): Features latest tournament updates, patch notes, and the ESBD Company Accomplishments & Legacy Archive (2012 WCG Kunshan China, 2013 National Esports Masters, 2015 IUB, 2016 NSU Cybernauts, 2017 AFGC Bangkok, 2022 Commonwealth Esports Birmingham, 2023 IESF Bali, 2024 Valorant Bangladesh Champions Cup).
+7. Gaming Shop (/shop): Currently marked TBA — Gaming Shop Products Coming Soon. Categories include Esports Monitors, Mechanical Keyboards, Pro Gaming Mice, Tournament Headsets, Pro Controllers, Ergonomic Chairs, Esports Mousepads, and GPUs & Cooling from ASUS ROG, MSI Gaming, Gigabyte AORUS, ViewSonic ELITE, Thermaltake, and ZOTAC Gaming.
+8. Official Partners & Sponsors: Currently TBA — Official Partners Coming Soon. Brands interested in sponsoring can reach out via /contact.
+
+Keep answers concise, accurate, friendly, and helpful for Bangladeshi gamers. You can reply in English or Bengali/Banglish if the user writes in Bengali.`;
+
+function buildEsbdFallbackReply(message) {
+  const q = String(message || '').toLowerCase();
+  if (q.includes('room') || q.includes('code') || q.includes('password') || q.includes('credential')) {
+    return '🔐 **Match Room Codes & Passwords**: Log in to your **Player Portal** (`/portal`) and open **My Matches**. Once you are a verified participant and the admin dispatches credentials, your AES-256 encrypted Room Code & Password will unlock there automatically before match start.';
+  }
+  if (q.includes('join') || q.includes('register') || q.includes('tournament')) {
+    return '🏆 **Joining a Tournament**: Go to **Tournaments** (`/tournaments`), select your game (Free Fire, PUBG Mobile, Valorant, CS2, eFootball, etc.), and click **Join / Register**. You can register solo or with your squad from your account.';
+  }
+  if (q.includes('shop') || q.includes('buy') || q.includes('product') || q.includes('gear') || q.includes('monitor') || q.includes('mouse') || q.includes('keyboard')) {
+    return '🛒 **ESBD Gaming Shop**: All product categories (Monitors, Keyboards, Mice, Headsets, Controllers, Chairs, Mousepads, and GPUs from ASUS ROG, MSI, Gigabyte AORUS, ViewSonic, Thermaltake, and ZOTAC) are currently **TBA — Gaming Shop Products Coming Soon**. You can visit `/shop` and click **Notify Me** to get early launch alerts!';
+  }
+  if (q.includes('partner') || q.includes('sponsor')) {
+    return '🤝 **Official Partners & Sponsors**: Our Season 2026–2027 Official Partners are currently **TBA — Official Partners Coming Soon**. If your brand would like to sponsor national tournaments or broadcasts, reach out via the **Contact** page (`/contact`).';
+  }
+  if (q.includes('history') || q.includes('about') || q.includes('accomplish') || q.includes('news')) {
+    return '📰 **About ESBD & Accomplishments**: Founded in **2012**, E-SPORTS BANGLADESH has 14+ years of competitive gaming history — including **WCG 2012 (China)**, **Commonwealth Esports 2022 (UK)**, **IESF World Championship 2023 (Bali)**, and the **Valorant Bangladesh Champions Cup 2024**. Visit `/newsroom#accomplishments-archive` to explore our full legacy archive!';
+  }
+  if (q.includes('score') || q.includes('result') || q.includes('screenshot') || q.includes('dispute')) {
+    return '📸 **Submitting Results & Disputes**: Inside the **Player Hub** (`/portal`), upload your match screenshot proof and submit your placement/kills. Referees review submissions, and if an issue occurs you can file an official match dispute right from the match card.';
+  }
+  return '⚡ **Welcome to ESBD Gaming AI!** I can help you with tournament registration, getting match room codes, submitting screenshot proofs, LFG squad finder, ESBD company history (`/newsroom`), or upcoming Gaming Shop gear (`/shop`). What would you like to know?';
+}
+
+router.post('/ai/chat', async (req, res) => {
+  const { message, prompt, history } = req.body || {};
+  const userMessage = String(message || prompt || '').trim();
+  if (!userMessage) {
+    return res.status(400).json({ success: false, error: 'Message is required.' });
+  }
+  if (userMessage.length > 1500) {
+    return res.status(400).json({ success: false, error: 'Message too long (max 1500 characters).' });
+  }
+
+  const geminiKey = process.env.GEMINI_API_KEY;
+  if (geminiKey) {
+    try {
+      const contents = [];
+      if (Array.isArray(history)) {
+        for (const h of history.slice(-6)) {
+          if (h && h.text) {
+            contents.push({
+              role: h.role === 'model' ? 'model' : 'user',
+              parts: [{ text: String(h.text).slice(0, 1000) }]
+            });
+          }
+        }
+      }
+      contents.push({ role: 'user', parts: [{ text: userMessage }] });
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
+      const geminiRes = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: ESBD_AI_SYSTEM_PROMPT }] },
+          contents,
+          generationConfig: {
+            temperature: 0.65,
+            maxOutputTokens: 500
+          }
+        })
+      });
+
+      if (geminiRes.ok) {
+        const data = await geminiRes.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (reply) {
+          return res.json({
+            success: true,
+            reply: reply.trim(),
+            provider: 'google-gemini',
+            model: 'gemini-2.5-flash'
+          });
+        }
+      } else {
+        const errText = await geminiRes.text();
+        console.warn('Gemini API non-OK response:', geminiRes.status, errText.slice(0, 200));
+      }
+    } catch (err) {
+      console.warn('Gemini API request failed (using ESBD fallback):', err.message);
+    }
+  }
+
+  return res.json({
+    success: true,
+    reply: buildEsbdFallbackReply(userMessage),
+    provider: 'esbd-knowledge-fallback',
+    model: geminiKey ? 'fallback' : 'local-esbd-kb'
+  });
 });
 
 module.exports = app;

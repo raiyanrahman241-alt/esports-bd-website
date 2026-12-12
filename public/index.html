@@ -55,6 +55,8 @@
     <script src="/assets/esbd-platform-3d-preview.js" defer></script>
     <!-- Social Auth Overlay: Google, Facebook & Phone OTP -->
     <script src="/assets/esbd-auth-social.js" defer></script>
+    <!-- ESBD Gaming AI (Google Gemini Integration) -->
+    <script src="/assets/esbd-gaming-ai.js" defer></script>
 
     <!-- 3D Cyber Atmosphere & Platform Enhancements Styles -->
     <style>
@@ -1056,8 +1058,9 @@
         // 5. INJECT LEADERBOARD & BILLBOARD SPONSORS
         // =====================================================================
         function isHomePage() {
+          const p = window.location.pathname;
           const hash = window.location.hash;
-          return !hash || hash === '#/' || hash === '#';
+          return (p === '/' || p === '/index.html') && (!hash || hash === '#/' || hash === '#');
         }
 
         function injectLeaderboardAd() {
@@ -1153,9 +1156,12 @@
               <div id="newsroom-cards" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; margin-bottom:30px;">
                 <div style="grid-column:1/-1; text-align:center; padding:30px; color:#6e7681;">Loading news...</div>
               </div>
-              <div style="text-align:center;">
-                <a href="/newsroom.html" style="display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#10b981,#059669); color:#fff; padding:12px 28px; border-radius:12px; text-decoration:none; font-family:'Oxanium',sans-serif; font-weight:700; font-size:0.95rem; box-shadow:0 4px 16px rgba(16,185,129,0.25);">
+              <div style="text-align:center; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                <a href="/newsroom" style="display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#10b981,#059669); color:#fff; padding:12px 28px; border-radius:12px; text-decoration:none; font-family:'Oxanium',sans-serif; font-weight:700; font-size:0.95rem; box-shadow:0 4px 16px rgba(16,185,129,0.25);">
                   View All News →
+                </a>
+                <a href="/newsroom#accomplishments-archive" style="display:inline-flex; align-items:center; gap:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fbbf24; padding:12px 24px; border-radius:12px; text-decoration:none; font-family:'Oxanium',sans-serif; font-weight:700; font-size:0.95rem;">
+                  🏆 Company Accomplishments (2012–2025)
                 </a>
               </div>
             </div>
@@ -1190,38 +1196,49 @@
 
           const promo = document.createElement('section');
           promo.id = 'esbd-shop-promo';
-          promo.style.cssText = 'position:relative; border-top:1px solid rgba(255,255,255,0.06); background:linear-gradient(180deg, rgba(167,139,250,0.03) 0%, transparent 100%);';
+          promo.style.cssText = 'position:relative; border-top:1px solid rgba(255,255,255,0.06); background:radial-gradient(ellipse at 70% 30%, rgba(167,139,250,0.08) 0%, rgba(16,185,129,0.03) 45%, transparent 100%);';
           promo.innerHTML = `
-            <div style="max-width:1200px; margin:0 auto; padding:60px 2rem;">
-              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:40px; justify-content:center;">
-                <div style="flex:1; min-width:280px; max-width:500px;">
-                  <span style="font-family:'Oxanium',sans-serif; font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:2px; color:#a78bfa; display:block; margin-bottom:8px;">🛒 GEAR UP</span>
-                  <h2 style="font-family:'Oxanium',sans-serif; font-size:clamp(1.4rem,3vw,2.2rem); font-weight:800; color:#f0f6fc; margin-bottom:12px;">ESBD Gaming Shop</h2>
-                  <p style="color:#8b949e; font-size:0.95rem; line-height:1.6; margin-bottom:20px;">Tournament-grade peripherals from ASUS ROG, Razer, Logitech, and HyperX. Gear trusted by pro players, now available for all ESBD competitors.</p>
-                  <a href="/shop.html" style="display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; padding:12px 28px; border-radius:12px; text-decoration:none; font-family:'Oxanium',sans-serif; font-weight:700; font-size:0.95rem;">
-                    Browse Shop →
+            <div style="max-width:1200px; margin:0 auto; padding:70px 2rem;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:40px; justify-content:space-between;">
+                <div style="flex:1; min-width:290px; max-width:500px;">
+                  <span style="font-family:'Oxanium',sans-serif; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:#fbbf24; display:inline-block; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); padding:4px 12px; border-radius:999px; margin-bottom:12px;">🛒 PRO ARMORY · TBA</span>
+                  <h2 style="font-family:'Oxanium',sans-serif; font-size:clamp(1.6rem,3.2vw,2.35rem); font-weight:800; color:#f0f6fc; margin-bottom:12px;">ESBD Gaming Shop</h2>
+                  <p style="color:#cbd5e1; font-size:0.95rem; line-height:1.65; margin-bottom:12px;">Bangladesh's upcoming tournament-grade hardware armory featuring Monitors, Keyboards, Mice, Headsets, Controllers, Chairs &amp; GPUs from ASUS ROG, MSI, Gigabyte AORUS, ViewSonic, Thermaltake &amp; ZOTAC.</p>
+                  <p style="color:#34d399; font-family:'Oxanium',sans-serif; font-size:0.88rem; font-weight:700; margin-bottom:22px;">⏳ TBA — Gaming Shop Products Coming Soon</p>
+                  <a href="/shop" style="display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#10b981,#7c3aed); color:#fff; padding:13px 28px; border-radius:12px; text-decoration:none; font-family:'Oxanium',sans-serif; font-weight:700; font-size:0.95rem; box-shadow:0 8px 24px rgba(16,185,129,0.28);">
+                    Explore Upcoming Armory →
                   </a>
                 </div>
-                <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; flex:1; min-width:280px;" id="shop-preview-cards"></div>
+                <div style="display:grid; grid-template-columns:repeat(2,minmax(175px,1fr)); gap:14px; flex:1; min-width:290px;" id="shop-preview-cards">
+                  <a href="/shop" style="background:linear-gradient(155deg,#101622,#090d14); border:1px solid rgba(16,185,129,0.28); border-radius:16px; padding:18px; text-decoration:none; transition:all 0.25s;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><span style="font-size:1.1rem;">🖥️</span><span style="font-size:0.65rem; background:rgba(245,158,11,0.18); color:#fbbf24; border:1px solid rgba(245,158,11,0.45); padding:2px 8px; border-radius:6px; font-weight:700;">TBA</span></div>
+                    <div style="font-family:'Oxanium',sans-serif; font-size:0.92rem; font-weight:800; color:#f0f6fc;">Esports Monitors</div>
+                    <div style="font-size:0.72rem; color:#94a3b8; margin:4px 0;">ASUS ROG · ViewSonic</div>
+                    <div style="font-size:0.72rem; color:#34d399; font-weight:600;">Products Coming Soon</div>
+                  </a>
+                  <a href="/shop" style="background:linear-gradient(155deg,#101622,#090d14); border:1px solid rgba(167,139,250,0.28); border-radius:16px; padding:18px; text-decoration:none; transition:all 0.25s;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><span style="font-size:1.1rem;">⌨️</span><span style="font-size:0.65rem; background:rgba(245,158,11,0.18); color:#fbbf24; border:1px solid rgba(245,158,11,0.45); padding:2px 8px; border-radius:6px; font-weight:700;">TBA</span></div>
+                    <div style="font-family:'Oxanium',sans-serif; font-size:0.92rem; font-weight:800; color:#f0f6fc;">Pro Keyboards &amp; Mice</div>
+                    <div style="font-size:0.72rem; color:#94a3b8; margin:4px 0;">ASUS ROG · MSI Gaming</div>
+                    <div style="font-size:0.72rem; color:#34d399; font-weight:600;">Products Coming Soon</div>
+                  </a>
+                  <a href="/shop" style="background:linear-gradient(155deg,#101622,#090d14); border:1px solid rgba(56,189,248,0.28); border-radius:16px; padding:18px; text-decoration:none; transition:all 0.25s;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><span style="font-size:1.1rem;">🎧</span><span style="font-size:0.65rem; background:rgba(245,158,11,0.18); color:#fbbf24; border:1px solid rgba(245,158,11,0.45); padding:2px 8px; border-radius:6px; font-weight:700;">TBA</span></div>
+                    <div style="font-family:'Oxanium',sans-serif; font-size:0.92rem; font-weight:800; color:#f0f6fc;">Headsets &amp; Chairs</div>
+                    <div style="font-size:0.72rem; color:#94a3b8; margin:4px 0;">Thermaltake · ROG · MSI</div>
+                    <div style="font-size:0.72rem; color:#34d399; font-weight:600;">Products Coming Soon</div>
+                  </a>
+                  <a href="/shop" style="background:linear-gradient(155deg,#101622,#090d14); border:1px solid rgba(239,68,68,0.28); border-radius:16px; padding:18px; text-decoration:none; transition:all 0.25s;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><span style="font-size:1.1rem;">⚡</span><span style="font-size:0.65rem; background:rgba(245,158,11,0.18); color:#fbbf24; border:1px solid rgba(245,158,11,0.45); padding:2px 8px; border-radius:6px; font-weight:700;">TBA</span></div>
+                    <div style="font-family:'Oxanium',sans-serif; font-size:0.92rem; font-weight:800; color:#f0f6fc;">GPUs &amp; Controllers</div>
+                    <div style="font-size:0.72rem; color:#94a3b8; margin:4px 0;">ZOTAC · Gigabyte AORUS</div>
+                    <div style="font-size:0.72rem; color:#34d399; font-weight:600;">Products Coming Soon</div>
+                  </a>
+                </div>
               </div>
             </div>
           `;
           newsSection.parentElement.insertBefore(promo, newsSection.nextSibling);
-
-          fetch('/api/products')
-            .then(r => r.json())
-            .then(products => {
-              const c = document.getElementById('shop-preview-cards');
-              if (!c) return;
-              c.innerHTML = products.slice(0, 3).map(p => `
-                <a href="/shop.html" style="background:#0d1117; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:16px; text-decoration:none; width:160px; text-align:center;">
-                  <div style="font-size:0.65rem; color:#a78bfa; font-weight:600; text-transform:uppercase;">${p.brand}</div>
-                  <div style="font-family:'Oxanium',sans-serif; font-size:0.82rem; font-weight:700; color:#f0f6fc; margin:4px 0;">${p.name}</div>
-                  <div style="font-family:'Oxanium',sans-serif; font-size:0.95rem; font-weight:800; color:#10b981;">৳ ${(p.priceBDT||0).toLocaleString('en-BD')}</div>
-                </a>
-              `).join('');
-            })
-            .catch(() => {});
         }
 
         function injectSponsorsSection() {
@@ -1235,30 +1252,31 @@
           section.innerHTML = `
             <div style="max-width:1200px; margin:0 auto; padding:70px 20px 20px;">
               <div style="text-align:center; margin-bottom:36px;">
-                <span style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); color:#10b981; padding:3px 10px; border-radius:100px; font-size:0.72rem; font-weight:700; text-transform:uppercase;">● ECOSYSTEM PARTNERS</span>
+                <span style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); color:#10b981; padding:4px 12px; border-radius:100px; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:1.2px;">● ECOSYSTEM PARTNERS</span>
                 <h2 style="font-family:'Oxanium',sans-serif; font-size:clamp(1.6rem,3.2vw,2.4rem); font-weight:800; color:#f0f6fc; margin:10px 0;">Official Partners & Sponsors</h2>
-                <p style="color:#8b949e; max-width:540px; margin:0 auto; font-size:0.92rem;">Powering national championships, pro-grade broadcasts, and athlete development across Bangladesh.</p>
+                <p style="color:#10b981; font-family:'Oxanium',sans-serif; font-weight:700; font-size:0.95rem; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px;">Official Partners Coming Soon</p>
+                <p style="color:#8b949e; max-width:560px; margin:0 auto; font-size:0.92rem;">Powering national championships, pro-grade broadcasts, and athlete development across Bangladesh. Season 2026–2027 official partner announcements are underway.</p>
               </div>
               <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px;">
-                <div style="background:#0d1117; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:20px; text-align:center;">
-                  <span style="font-size:0.7rem; color:#f59e0b; font-weight:700;">OFFICIAL HARDWARE</span>
-                  <div style="font-family:'Oxanium',sans-serif; font-size:1.15rem; font-weight:800; color:#f0f6fc; margin:6px 0;">ASUS ROG BANGLADESH</div>
-                  <span style="color:#10b981; font-size:0.75rem;">● VERIFIED TITLE PARTNER</span>
+                <div style="background:linear-gradient(145deg,#0d1117,#101720); border:1px solid rgba(16,185,129,0.22); border-radius:14px; padding:24px 20px; text-align:center; position:relative; overflow:hidden;">
+                  <span style="font-size:0.7rem; color:#f59e0b; font-weight:700; letter-spacing:1px;">OFFICIAL HARDWARE PARTNER</span>
+                  <div style="font-family:'Oxanium',sans-serif; font-size:1.55rem; font-weight:800; color:#f0f6fc; margin:10px 0; letter-spacing:3px;">TBA</div>
+                  <span style="color:#10b981; font-size:0.74rem; font-weight:600;">● OFFICIAL PARTNERS COMING SOON</span>
                 </div>
-                <div style="background:#0d1117; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:20px; text-align:center;">
-                  <span style="font-size:0.7rem; color:#f59e0b; font-weight:700;">OFFICIAL FINTECH</span>
-                  <div style="font-family:'Oxanium',sans-serif; font-size:1.15rem; font-weight:800; color:#f0f6fc; margin:6px 0;">bKash LIMITED</div>
-                  <span style="color:#10b981; font-size:0.75rem;">● PRIZE DISBURSEMENT PARTNER</span>
+                <div style="background:linear-gradient(145deg,#0d1117,#101720); border:1px solid rgba(16,185,129,0.22); border-radius:14px; padding:24px 20px; text-align:center; position:relative; overflow:hidden;">
+                  <span style="font-size:0.7rem; color:#f59e0b; font-weight:700; letter-spacing:1px;">OFFICIAL FINTECH PARTNER</span>
+                  <div style="font-family:'Oxanium',sans-serif; font-size:1.55rem; font-weight:800; color:#f0f6fc; margin:10px 0; letter-spacing:3px;">TBA</div>
+                  <span style="color:#10b981; font-size:0.74rem; font-weight:600;">● OFFICIAL PARTNERS COMING SOON</span>
                 </div>
-                <div style="background:#0d1117; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:20px; text-align:center;">
-                  <span style="font-size:0.7rem; color:#f59e0b; font-weight:700;">STREAMING PARTNER</span>
-                  <div style="font-family:'Oxanium',sans-serif; font-size:1.15rem; font-weight:800; color:#f0f6fc; margin:6px 0;">YOUTUBE GAMING BD</div>
-                  <span style="color:#10b981; font-size:0.75rem;">● OFFICIAL LIVESTREAM FEED</span>
+                <div style="background:linear-gradient(145deg,#0d1117,#101720); border:1px solid rgba(16,185,129,0.22); border-radius:14px; padding:24px 20px; text-align:center; position:relative; overflow:hidden;">
+                  <span style="font-size:0.7rem; color:#f59e0b; font-weight:700; letter-spacing:1px;">OFFICIAL STREAMING PARTNER</span>
+                  <div style="font-family:'Oxanium',sans-serif; font-size:1.55rem; font-weight:800; color:#f0f6fc; margin:10px 0; letter-spacing:3px;">TBA</div>
+                  <span style="color:#10b981; font-size:0.74rem; font-weight:600;">● OFFICIAL PARTNERS COMING SOON</span>
                 </div>
-                <a href="/#/contact" style="background:rgba(245,158,11,0.04); border:1px dashed rgba(245,158,11,0.45); border-radius:14px; padding:20px; text-align:center; text-decoration:none;">
-                  <span style="font-size:0.7rem; color:#f59e0b; font-weight:700;">★ SPONSORSHIP OPEN</span>
-                  <div style="font-family:'Oxanium',sans-serif; font-size:1.1rem; font-weight:800; color:#f59e0b; margin:6px 0;">YOUR BRAND HERE</div>
-                  <span style="color:#8b949e; font-size:0.75rem;">Join ESBD Season 2026 →</span>
+                <a href="/contact" style="background:rgba(245,158,11,0.05); border:1px dashed rgba(245,158,11,0.45); border-radius:14px; padding:24px 20px; text-align:center; text-decoration:none; display:flex; flex-direction:column; justify-content:center;">
+                  <span style="font-size:0.7rem; color:#f59e0b; font-weight:700; letter-spacing:1px;">★ SPONSORSHIP OPEN</span>
+                  <div style="font-family:'Oxanium',sans-serif; font-size:1.25rem; font-weight:800; color:#f59e0b; margin:10px 0;">TBA / PARTNER WITH US</div>
+                  <span style="color:#8b949e; font-size:0.75rem;">Official Partners Coming Soon · Contact ESBD →</span>
                 </a>
               </div>
             </div>
