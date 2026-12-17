@@ -1,0 +1,83 @@
+/* E-SPORTS BANGLADESH (ESBD) — Official Brand & 3D Platform Tokens */
+:root {
+  /* ESBD Cosmic Dark Surfaces */
+  --color-body-bg: #07090c;
+  --color-secondary-bg: rgba(11, 15, 19, 0.86);
+  --color-card-bg: rgba(13, 18, 25, 0.88);
+  --color-elevated-bg: #111822;
+  --color-cyan-tint: rgba(16, 185, 129, 0.12);
+  --color-dark-surface: #07090c;
+  --color-slate-deep: #f0f6fc;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border-strong: rgba(16, 185, 129, 0.42);
+
+  /* Bangladesh Esports Palette (Emerald + Crimson + Cyber Sky + Gold) */
+  --color-accent: #10b981;
+  --color-accent-dark: #059669;
+  --color-accent-deep: #065f46;
+  --color-accent-glow: rgba(16, 185, 129, 0.24);
+  --color-crimson: #ef4444;
+  --color-crimson-dark: #dc2626;
+  --color-cyber: #38bdf8;
+  --color-gold: #f59e0b;
+  --color-amber: #f59e0b;
+  --color-amber-soft: rgba(245, 158, 11, 0.14);
+  --color-neon-yellow: #fde68a;
+  --color-free-delivery: #10b981;
+  --color-success: #10b981;
+  --color-danger: #ef4444;
+  --color-info: #38bdf8;
+
+  /* Typography */
+  --color-text: #f0f6fc;
+  --color-text-muted: #94a3b8;
+  --color-text-slate: #94a3b8;
+  --color-text-on-accent: #041510;
+
+  --font-heading: 'Oxanium', 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Radii & Shadows */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.65);
+  --shadow-lg: 0 24px 58px rgba(0, 0, 0, 0.8);
+  --shadow-emerald: 0 0 30px rgba(16, 185, 129, 0.28);
+  --shadow-crimson: 0 0 26px rgba(239, 68, 68, 0.24);
+
+  /* Motion */
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 0.2s;
+  --t-mid: 0.32s;
+
+  /* Layout */
+  --container-max: 1320px;
+}
+
+/* Optional Daylight Shop Mode */
+html[data-theme='light'] {
+  --color-body-bg: #f8fafc;
+  --color-secondary-bg: #f1f5f9;
+  --color-card-bg: #ffffff;
+  --color-elevated-bg: #e2e8f0;
+  --color-cyan-tint: rgba(16, 185, 129, 0.1);
+  --color-dark-surface: #0f172a;
+  --color-slate-deep: #0f172a;
+  --color-border: rgba(15, 23, 42, 0.12);
+  --color-border-strong: rgba(5, 150, 105, 0.4);
+  --color-accent: #059669;
+  --color-accent-dark: #047857;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-text-slate: #64748b;
+  --color-text-on-accent: #ffffff;
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.14);
+}

@@ -3,370 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090c" />
   <link rel="icon" type="image/png" href="/favicon.png" />
-  <title>ESBD Pro Armory & Gaming Shop — E-SPORTS BANGLADESH</title>
-  <meta name="description" content="Official ESBD Gaming Shop — TBA Gaming Shop Products Coming Soon. Explore upcoming tournament-grade monitors, keyboards, mice, headsets, controllers, chairs, mousepads, and PC hardware from ASUS ROG, MSI, Gigabyte AORUS, ViewSonic, Thermaltake, and ZOTAC." />
+  <title>ESBD Pro Armory &amp; Gaming Shop — E-SPORTS BANGLADESH</title>
+  <meta name="description" content="Official ESBD Pro Armory &amp; Gaming Shop — Tournament-grade monitors, RTX GPUs, custom PC + FPS builder, digital vouchers, and esports peripherals across Bangladesh with bKash, Nagad, Rocket &amp; 0% EMI." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Oxanium:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Oxanium:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/esbd-platform-3d.css" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg-primary: #06080b;
-      --bg-card: #0c1017;
-      --bg-card-hover: #121824;
-      --border: rgba(255,255,255,0.08);
-      --accent-green: #10b981;
-      --accent-red: #ef4444;
-      --accent-blue: #38bdf8;
-      --accent-purple: #a78bfa;
-      --accent-gold: #f59e0b;
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --font-display: 'Oxanium', 'Inter', sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
-      --font-body: 'Inter', 'Space Grotesk', sans-serif;
-    }
-    html, body {
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      font-family: var(--font-body);
-      line-height: 1.6;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* NAV */
-    .esbd-nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-      background: rgba(6,8,11,0.88);
-      backdrop-filter: blur(20px) saturate(1.6);
-      border-bottom: 1px solid var(--border);
-      padding: 0 2rem; height: 64px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .esbd-nav .logo-group, .logo-group {
-      position: relative; display: inline-flex; align-items: center;
-      perspective: 1000px; transform-style: preserve-3d;
-      text-decoration: none; padding: 4px 10px; border-radius: 12px;
-    }
-    .esbd-nav .logo-group img, .logo-group img {
-      height: 42px; width: auto; max-width: 250px; object-fit: contain;
-      filter: drop-shadow(0 4px 14px rgba(16,185,129,0.5)) drop-shadow(0 0 20px rgba(239,68,68,0.35));
-      transition: transform 0.28s ease;
-    }
-    .esbd-nav .nav-links { display: flex; gap: 1rem; align-items: center; }
-    .esbd-nav .nav-links a {
-      color: var(--text-secondary); text-decoration: none; font-size: 0.85rem; font-weight: 500;
-      padding: 6px 10px; border-radius: 8px; transition: all 0.2s; white-space: nowrap;
-    }
-    .esbd-nav .nav-links a:hover, .esbd-nav .nav-links a.active {
-      color: var(--text-primary); background: rgba(255,255,255,0.06);
-    }
-    .esbd-nav .nav-links a.active { color: var(--accent-green); }
-    .cyber-nav-dot-pulse {
-      width: 6px; height: 6px; border-radius: 50%; background: #ef4444;
-      box-shadow: 0 0 8px #ef4444; display: inline-block;
-      animation: cyberDotPulse 1.2s ease-in-out infinite alternate;
-    }
-    @keyframes cyberDotPulse { 0% { opacity: 0.5; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1.3); } }
-    @media (max-width: 960px) { .esbd-nav .nav-links { display: none; } }
-
-    /* LUXURY ARMORY HERO */
-    .shop-hero {
-      padding: 118px 2rem 48px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      background:
-        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(16,185,129,0.14) 0%, transparent 65%),
-        radial-gradient(ellipse 60% 50% at 85% 20%, rgba(167,139,250,0.12) 0%, transparent 60%),
-        radial-gradient(ellipse 50% 50% at 15% 30%, rgba(239,68,68,0.08) 0%, transparent 60%);
-    }
-    .hero-eyebrow {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(16,185,129,0.12);
-      border: 1px solid rgba(16,185,129,0.38);
-      color: #34d399;
-      padding: 5px 14px; border-radius: 999px;
-      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
-      letter-spacing: 1.8px; text-transform: uppercase; margin-bottom: 16px;
-    }
-    .shop-hero h1 {
-      font-family: var(--font-display);
-      font-size: clamp(2.1rem, 5vw, 3.6rem);
-      font-weight: 900; letter-spacing: 1.5px;
-      background: linear-gradient(135deg, #ffffff 0%, #34d399 45%, #a78bfa 80%, #f59e0b 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-      margin-bottom: 14px;
-    }
-    .shop-hero p {
-      color: var(--text-secondary); font-size: 1.04rem;
-      max-width: 720px; margin: 0 auto 26px;
-    }
-    .hero-banner-pill {
-      display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
-      background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.4);
-      padding: 10px 22px; border-radius: 14px;
-      font-family: var(--font-display); font-weight: 700; font-size: 0.92rem; color: #fbbf24;
-      box-shadow: 0 8px 30px rgba(245,158,11,0.12);
-    }
-
-    /* UPCOMING COMPANIES BAR */
-    .companies-strip {
-      max-width: 1260px; margin: 36px auto 12px; padding: 0 2rem;
-    }
-    .strip-label {
-      text-align: center; font-family: var(--font-mono); font-size: 0.72rem;
-      text-transform: uppercase; letter-spacing: 2.2px; color: var(--text-muted); margin-bottom: 16px;
-    }
-    .companies-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px;
-    }
-    .company-chip {
-      background: linear-gradient(145deg, rgba(14,19,28,0.95), rgba(9,12,18,0.98));
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 14px; padding: 14px 16px;
-      display: flex; align-items: center; gap: 12px;
-      transition: all 0.25s ease;
-    }
-    .company-chip:hover {
-      border-color: rgba(16,185,129,0.45);
-      transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(16,185,129,0.14);
-    }
-    .company-chip img {
-      width: 38px; height: 38px; object-fit: contain;
-      background: rgba(255,255,255,0.06); border-radius: 8px; padding: 5px;
-    }
-    .company-chip .c-name {
-      font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; color: #fff;
-    }
-    .company-chip .c-sub {
-      font-size: 0.68rem; color: #10b981; font-weight: 600;
-    }
-
-    /* FILTER BAR */
-    .filter-wrap {
-      max-width: 1260px; margin: 30px auto 16px; padding: 0 2rem;
-    }
-    .filter-bar {
-      display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
-      background: rgba(12,16,23,0.75);
-      border: 1px solid rgba(255,255,255,0.07);
-      padding: 14px; border-radius: 16px;
-      backdrop-filter: blur(12px);
-    }
-    .filter-btn {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.1);
-      color: var(--text-secondary);
-      padding: 8px 16px; border-radius: 10px;
-      font-family: var(--font-display); font-size: 0.82rem; font-weight: 700;
-      cursor: pointer; transition: all 0.2s ease;
-    }
-    .filter-btn:hover {
-      color: #fff; border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.08);
-    }
-    .filter-btn.active {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #fff; border-color: rgba(16,185,129,0.8);
-      box-shadow: 0 4px 18px rgba(16,185,129,0.35);
-    }
-
-    /* CATEGORY SECTIONS & LUXURY CARDS */
-    .shop-container {
-      max-width: 1260px; margin: 24px auto 80px; padding: 0 2rem;
-    }
-    .category-block {
-      margin-bottom: 48px;
-    }
-    .category-header {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-      padding-bottom: 14px; margin-bottom: 22px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .category-title-wrap {
-      display: flex; align-items: center; gap: 12px;
-    }
-    .cat-icon {
-      width: 44px; height: 44px; border-radius: 12px;
-      display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
-      background: linear-gradient(135deg, rgba(16,185,129,0.18), rgba(167,139,250,0.15));
-      border: 1px solid rgba(16,185,129,0.35);
-    }
-    .category-title-wrap h2 {
-      font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; color: #fff;
-    }
-    .category-title-wrap p {
-      font-size: 0.84rem; color: var(--text-muted);
-    }
-    .cat-tba-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.45);
-      color: #fbbf24; padding: 6px 14px; border-radius: 999px;
-      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.8px;
-    }
-
-    .products-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px;
-    }
-    .armory-card {
-      position: relative;
-      background: linear-gradient(160deg, #101622 0%, #090d14 100%);
-      border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 20px;
-      overflow: hidden;
-      display: flex; flex-direction: column;
-      transition: all 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
-      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
-    }
-    .armory-card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, #10b981, #38bdf8, #a78bfa, #f59e0b);
-      opacity: 0.8;
-    }
-    .armory-card:hover {
-      transform: translateY(-6px);
-      border-color: rgba(16,185,129,0.55);
-      box-shadow: 0 20px 45px -10px rgba(16,185,129,0.28), 0 0 25px rgba(167,139,250,0.18);
-    }
-    .armory-card-top {
-      padding: 20px 22px 16px;
-      background: radial-gradient(circle at 85% 15%, rgba(167,139,250,0.14), transparent 60%);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .brand-box {
-      display: flex; align-items: center; gap: 10px;
-    }
-    .brand-box img {
-      width: 36px; height: 36px; object-fit: contain;
-      background: rgba(255,255,255,0.07); border-radius: 9px; padding: 5px;
-      border: 1px solid rgba(255,255,255,0.1);
-    }
-    .brand-name {
-      font-family: var(--font-display); font-size: 0.85rem; font-weight: 800; color: #f8fafc;
-    }
-    .brand-tier {
-      font-size: 0.68rem; color: #38bdf8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px;
-    }
-    .tba-stamp {
-      background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(239,68,68,0.18));
-      border: 1px solid rgba(245,158,11,0.55);
-      color: #fbbf24;
-      padding: 5px 12px; border-radius: 8px;
-      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800;
-      letter-spacing: 1.5px; text-transform: uppercase;
-      white-space: nowrap;
-    }
-    .armory-card-body {
-      padding: 20px 22px; flex: 1; display: flex; flex-direction: column; gap: 12px;
-    }
-    .subtype-tag {
-      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
-      color: #10b981; text-transform: uppercase; letter-spacing: 1.2px;
-    }
-    .armory-card-body h3 {
-      font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; color: #fff; line-height: 1.35;
-    }
-    .coming-soon-banner {
-      background: rgba(16,185,129,0.08);
-      border: 1px dashed rgba(16,185,129,0.4);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-family: var(--font-display); font-size: 0.84rem; font-weight: 700;
-      color: #34d399; letter-spacing: 0.4px;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .armory-desc {
-      color: var(--text-secondary); font-size: 0.87rem; line-height: 1.6;
-    }
-    .specs-list {
-      display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px;
-    }
-    .spec-pill {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.1);
-      color: #e2e8f0;
-      padding: 4px 10px; border-radius: 7px;
-      font-family: var(--font-mono); font-size: 0.7rem;
-    }
-    .armory-card-footer {
-      padding: 16px 22px;
-      background: rgba(0,0,0,0.28);
-      border-top: 1px solid rgba(255,255,255,0.06);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .price-tba {
-      display: flex; flex-direction: column;
-    }
-    .price-tba span.lbl { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
-    .price-tba span.val { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; color: #fbbf24; }
-    .btn-notify {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: #fff; border: 1px solid rgba(16,185,129,0.65);
-      padding: 9px 16px; border-radius: 10px;
-      font-family: var(--font-display); font-size: 0.82rem; font-weight: 700;
-      cursor: pointer; transition: all 0.25s;
-      box-shadow: 0 4px 16px rgba(16,185,129,0.3);
-    }
-    .btn-notify:hover {
-      background: linear-gradient(135deg, #059669 0%, #7c3aed 100%);
-      border-color: rgba(167,139,250,0.7);
-      transform: translateY(-1px);
-    }
-
-    /* NOTIFY MODAL */
-    .modal-overlay {
-      display: none; position: fixed; inset: 0; z-index: 200;
-      background: rgba(0,0,0,0.82); backdrop-filter: blur(10px);
-      align-items: center; justify-content: center; padding: 20px;
-    }
-    .modal-overlay.show { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 440px;
-      background: #0d1117; border: 1px solid rgba(16,185,129,0.35);
-      border-radius: 20px; padding: 28px;
-      box-shadow: 0 25px 60px rgba(0,0,0,0.6);
-    }
-    .modal-box h2 { font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 8px; }
-    .modal-box p { font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 18px; }
-    .modal-box label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
-    .modal-box input {
-      width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
-      color: #fff; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px; font-size: 0.9rem;
-    }
-    .modal-actions { display: flex; gap: 10px; margin-top: 6px; }
-    .modal-actions button { flex: 1; padding: 11px; border-radius: 10px; font-family: var(--font-display); font-weight: 700; cursor: pointer; }
-    .btn-cancel { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1; }
-
-    /* TOAST */
-    .toast {
-      position: fixed; bottom: 24px; left: 24px; z-index: 300;
-      background: #0d1117; border: 1px solid rgba(16,185,129,0.5);
-      color: #fff; padding: 14px 20px; border-radius: 12px;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.5);
-      display: none; max-width: 360px; font-size: 0.86rem;
-    }
-    .toast.show { display: block; }
-
-    /* FOOTER */
-    .esbd-footer {
-      border-top: 1px solid var(--border); padding: 40px 2rem; text-align: center;
-      color: var(--text-muted); font-size: 0.85rem;
-    }
-    .esbd-footer a { color: var(--accent-green); text-decoration: none; }
-  </style>
+  <link rel="stylesheet" href="/assets/shop/main.css" />
 </head>
 <body>
+  <!-- ESBD Signature Top Scroll Progress Bar -->
+  <div id="esbd-scroll-progress" class="esbd-scroll-progress" aria-hidden="true"></div>
 
-  <!-- Navigation -->
+  <!-- Main ESBD Navigation (Unified with esports-bd-website.vercel.app) -->
   <nav class="esbd-nav">
-    <a href="/" class="logo-group" aria-label="E-SPORTS BANGLADESH Home">
+    <a href="/" class="logo-group" data-testid="logo-esbd" aria-label="E-SPORTS BANGLADESH Home">
       <img src="/img/logo.png" alt="E-SPORTS BANGLADESH" />
     </a>
     <div class="nav-links">
@@ -384,382 +37,285 @@
     </div>
   </nav>
 
-  <!-- Hero -->
-  <section class="shop-hero">
-    <div class="hero-eyebrow">⚡ ESBD PRO ARMORY · OFFICIAL HARDWARE SHOWCASE</div>
-    <h1>🛒 ESBD GAMING SHOP</h1>
-    <p>Bangladesh's upcoming flagship pro-gaming hardware armory. Curated tournament-grade peripherals, high-refresh displays, and custom esports builds directly from authorized global hardware companies.</p>
-    <div class="hero-banner-pill">
-      <span>⏳ STATUS: TBA — GAMING SHOP PRODUCTS COMING SOON</span>
-    </div>
-  </section>
-
-  <!-- Official Upcoming Hardware Companies -->
-  <section class="companies-strip">
-    <div class="strip-label">UPCOMING HARDWARE LINEUP BY GLOBAL MANUFACTURERS</div>
-    <div class="companies-grid">
-      <div class="company-chip">
-        <img src="/img/clients/asus.png" alt="ASUS ROG" onerror="this.src='/img/logo.png'" />
-        <div><div class="c-name">ASUS ROG</div><div class="c-sub">Monitors, Mice &amp; Keyboards</div></div>
+  <!-- Armory Utility Bar -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div class="utility-promo">
+        <span class="utility-pill">ESBD Armory</span>
+        <span>Free Delivery Over ৳5,000 Across Bangladesh • 0% EMI • Promo: <strong style="color:#10b981;">ESPORTSBD5</strong></span>
       </div>
-      <div class="company-chip">
-        <img src="/img/clients/msi.png" alt="MSI Gaming" onerror="this.src='/img/logo.png'" />
-        <div><div class="c-name">MSI Gaming</div><div class="c-sub">QD-OLED Displays &amp; Laptops</div></div>
+      <div class="utility-links">
+        <button type="button" id="theme-toggle-btn" class="theme-toggle-pill">Theme: ESBD 3D Dark</button>
+        <a href="tel:+8801892575999">+880 1892 575999</a>
+        <button type="button" data-nav="track">Track Shipment</button>
+        <button type="button" data-nav="support">Warranty &amp; Support</button>
+        <span>🇧🇩 BDT (৳)</span>
       </div>
-      <div class="company-chip">
-        <img src="/img/clients/gigabyte.png" alt="Gigabyte AORUS" onerror="this.src='/img/logo.png'" />
-        <div><div class="c-name">Gigabyte AORUS</div><div class="c-sub">Pro Monitors &amp; GPUs</div></div>
-      </div>
-      <div class="company-chip">
-        <img src="/img/clients/viewsonic.png" alt="ViewSonic" onerror="this.src='/img/logo.png'" />
-        <div><div class="c-name">ViewSonic ELITE</div><div class="c-sub">240Hz–360Hz Esports Panels</div></div>
-      </div>
-      <div class="company-chip">
-        <img src="/img/clients/thermaltake.png" alt="Thermaltake" onerror="this.src='/img/logo.png'" />
-        <div><div class="c-name">Thermaltake</div><div class="c-sub">Chairs, Cases &amp; Cooling</div></div>
-      </div>
-      <div class="company-chip">
-        <img src="/img/clients/zotac.png" alt="ZOTAC Gaming" onerror="this.src='/img/logo.png'" />
-        <div><div class="c-name">ZOTAC Gaming</div><div class="c-sub">GeForce RTX Tournament GPUs</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Filter Bar -->
-  <div class="filter-wrap">
-    <div class="filter-bar" id="filter-bar">
-      <button class="filter-btn active" data-cat="all">All Product Types</button>
-      <button class="filter-btn" data-cat="Monitors">🖥️ Esports Monitors</button>
-      <button class="filter-btn" data-cat="Keyboards">⌨️ Mechanical Keyboards</button>
-      <button class="filter-btn" data-cat="Mice">🖱️ Pro Gaming Mice</button>
-      <button class="filter-btn" data-cat="Headsets">🎧 Tournament Headsets</button>
-      <button class="filter-btn" data-cat="Controllers">🎮 Pro Controllers</button>
-      <button class="filter-btn" data-cat="Chairs">💺 Ergonomic Chairs</button>
-      <button class="filter-btn" data-cat="Mousepads">🟩 Esports Mousepads</button>
-      <button class="filter-btn" data-cat="Components">⚡ GPUs &amp; Cooling</button>
     </div>
   </div>
 
-  <!-- Upcoming Armory Catalog -->
-  <main class="shop-container" id="shop-container"></main>
+  <!-- Sticky Shop Toolbar & Category Strip -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-main">
+        <button type="button" class="armory-badge-title" data-nav="home" style="background:none; border:none; padding:0; text-align:left; cursor:pointer;">
+          <strong>ESBD PRO ARMORY</strong>
+          <span>Dhaka · Since 2012</span>
+        </button>
 
-  <!-- Drop Notification Modal -->
-  <div class="modal-overlay" id="notify-modal">
-    <div class="modal-box">
-      <h2>🔔 Get Launch Notification</h2>
-      <p id="notify-subtitle">Register for early access when ESBD Gaming Shop products drop.</p>
-      <form id="notify-form">
-        <label for="notify-name">Player / Full Name *</label>
-        <input type="text" id="notify-name" placeholder="Your name or IGN" required />
-        <label for="notify-contact">Email or Phone Number *</label>
-        <input type="text" id="notify-contact" placeholder="email@example.com or 01XXXXXXXXX" required />
-        <div class="modal-actions">
-          <button type="button" class="btn-cancel" onclick="closeNotifyModal()">Cancel</button>
-          <button type="submit" class="btn-notify">Notify Me</button>
+        <div class="search-wrap">
+          <div class="search-input-box">
+            <input id="global-search" type="search" placeholder="Search ZOTAC RTX, ViewSonic 240Hz, Thermaltake, Valorant VP..." autocomplete="off" />
+            <button type="button" id="search-clear-btn" class="btn btn-sm btn-primary">Search</button>
+          </div>
+          <div id="search-dropdown" class="search-results-dropdown"></div>
         </div>
+
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="open-wishlist-btn">
+            <span>Saved</span>
+            <span class="cart-badge" id="header-wish-count" style="background:#ef4444; color:#fff;">0</span>
+          </button>
+          <button type="button" class="icon-btn cart-btn" id="open-cart-btn">
+            <span>Cart</span>
+            <span class="cart-badge" id="header-cart-count">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-nav-bar">
+      <div class="container header-nav-inner">
+        <nav class="main-nav-links" aria-label="Shop Navigation">
+          <button type="button" class="nav-tab active" data-nav="home">Armory Home</button>
+          <button type="button" class="nav-tab" data-nav="catalog">All Hardware</button>
+          <button type="button" class="nav-tab highlight" data-nav="builder">3D PC + FPS Lab</button>
+          <button type="button" class="nav-tab" data-nav="refurbished">Refurbished</button>
+          <button type="button" class="nav-tab" data-nav="track">Track Order</button>
+          <button type="button" class="nav-tab" data-nav="support">Warranty &amp; Support</button>
+        </nav>
+
+        <div class="quick-cats" aria-label="Quick Categories">
+          <button type="button" class="cat-chip" data-cat="gpus">GPUs</button>
+          <button type="button" class="cat-chip" data-cat="monitors">240Hz Panels</button>
+          <button type="button" class="cat-chip" data-cat="processors">CPUs</button>
+          <button type="button" class="cat-chip" data-cat="peripherals">Gear</button>
+          <button type="button" class="cat-chip" data-cat="laptops">Laptops</button>
+          <button type="button" class="cat-chip" data-cat="chairs">Chairs</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Dynamic Shop Root -->
+  <main id="app-root"></main>
+
+  <!-- Floating Compare Dock -->
+  <div id="compare-dock" class="compare-dock">
+    <span id="compare-dock-text" style="font-size:13px; font-weight:700;">0 items in Compare</span>
+    <button type="button" id="open-compare-btn" class="btn btn-sm btn-primary">Compare Specs</button>
+    <button type="button" id="clear-compare-btn" class="btn btn-sm btn-outline-light">Clear</button>
+  </div>
+
+  <!-- Bottom Promo Ticker -->
+  <div class="ticker-band">
+    <div class="ticker-track">
+      <span class="ticker-item"><span class="ticker-dot"></span>E-SPORTS BANGLADESH (ESBD) PRO ARMORY • OFFICIAL HARDWARE</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>ASUS ROG • MSI • GIGABYTE AORUS • VIEWSONIC ELITE • THERMALTAKE • ZOTAC</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>bKash, Nagad, Rocket, SSLCommerz 0% EMI &amp; COD Across 64 Districts</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Promo Code ESPORTSBD5 for 5% Off Armory Gear</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>E-SPORTS BANGLADESH (ESBD) PRO ARMORY • OFFICIAL HARDWARE</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>ASUS ROG • MSI • GIGABYTE AORUS • VIEWSONIC ELITE • THERMALTAKE • ZOTAC</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>bKash, Nagad, Rocket, SSLCommerz 0% EMI &amp; COD Across 64 Districts</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Promo Code ESPORTSBD5 for 5% Off Armory Gear</span>
+    </div>
+  </div>
+
+  <!-- Official ESBD Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="logo-group" style="margin-bottom: 12px; display:inline-flex;">
+            <img src="/img/logo.png" alt="E-SPORTS BANGLADESH" style="height: 40px; width: auto;" />
+          </a>
+          <p style="font-size:13.5px; margin:0 0 12px;">
+            Bangladesh's longest-running esports operator. We build the arenas, run the brackets and put players in the winner's circle — online and on LAN since 2012.
+          </p>
+          <div class="bd-pay-badges" style="margin-bottom:10px;">
+            <span class="pay-chip">Events</span>
+            <span class="pay-chip">Activation</span>
+            <span class="pay-chip">Esports</span>
+          </div>
+          <div class="bd-pay-badges">
+            <span class="pay-chip">bKash</span>
+            <span class="pay-chip">Nagad</span>
+            <span class="pay-chip">Rocket</span>
+            <span class="pay-chip">SSLCommerz 0% EMI</span>
+            <span class="pay-chip">Cash on Delivery</span>
+          </div>
+        </div>
+
+        <div>
+          <h4>ESBD Platform</h4>
+          <ul class="footer-links">
+            <li><a href="/">Home Arena</a></li>
+            <li><a href="/tournaments">Browse Tournaments</a></li>
+            <li><a href="/leaderboards">Leaderboards &amp; Results</a></li>
+            <li><a href="/communities">Community &amp; LFG</a></li>
+            <li><a href="/creators">Creator Hub</a></li>
+            <li><a href="/about">About ESBD</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>ESBD Armory Modules</h4>
+          <ul class="footer-links">
+            <li><button type="button" data-nav="catalog">All Hardware Catalog</button></li>
+            <li><button type="button" data-nav="builder">3D Custom PC + FPS Lab</button></li>
+            <li><button type="button" data-nav="refurbished">Certified Refurbished</button></li>
+            <li><button type="button" data-nav="track">Track Your Shipment</button></li>
+            <li><button type="button" data-nav="support">Warranty &amp; 48-Hr DOA Policy</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Dhaka Hub &amp; Contact</h4>
+          <ul class="footer-links">
+            <li>Dhaka, Bangladesh (Since 2012)</li>
+            <li>Hotline: <a href="tel:+8801892575999" style="color:#10b981; font-weight:700;">+880 1892 575999</a></li>
+            <li>Email: <a href="mailto:sumit@e-sportsbd.com" style="color:#10b981; font-weight:700;">sumit@e-sportsbd.com</a></li>
+            <li>Support: 10:00 AM – 10:00 PM BST</li>
+            <li><a href="/contact" style="color:#38bdf8;">Partner With Us →</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2012–2026 E-SPORTS BANGLADESH (ESBD). All rights reserved.</span>
+        <span>Entry to all ESBD tournaments is free. Prize pools are sponsor-funded — no wagering.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Cart Drawer -->
+  <div id="cart-backdrop" class="drawer-backdrop" aria-hidden="true">
+    <aside class="cart-drawer" role="dialog" aria-label="Shopping Cart">
+      <div class="drawer-header">
+        <h3 style="font-size:22px;">Your ESBD Cart</h3>
+        <button type="button" class="btn btn-sm btn-outline" id="close-cart-btn">Close</button>
+      </div>
+      <div class="free-ship-box" id="free-ship-box"></div>
+      <div class="drawer-body" id="cart-items-list"></div>
+      <div class="drawer-footer">
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input id="promo-input" class="form-control" placeholder="Promo code (try ESPORTSBD5)" />
+          <button type="button" id="apply-promo-btn" class="btn btn-sm btn-dark">Apply</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:14px;">
+          <span>Subtotal</span>
+          <strong id="cart-subtotal">৳0</strong>
+        </div>
+        <div id="cart-discount-row" style="display:none; justify-content:space-between; margin-bottom:6px; font-size:13.5px; color:#10b981;">
+          <span>Promo Discount (5%)</span>
+          <strong id="cart-discount">-৳0</strong>
+        </div>
+        <button type="button" id="proceed-checkout-btn" class="btn btn-primary btn-block">Proceed to BD Checkout</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Product Quick-View Modal -->
+  <div id="quickview-backdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-label="Product Quick View">
+      <div class="modal-header">
+        <h3 id="qv-header-title" style="font-size:21px;">Product Details</h3>
+        <button type="button" class="btn btn-sm btn-outline" id="close-qv-btn">Close</button>
+      </div>
+      <div class="modal-body" id="qv-body"></div>
+    </div>
+  </div>
+
+  <!-- Compare Specs Modal -->
+  <div id="compare-backdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-label="Compare Hardware Specs">
+      <div class="modal-header">
+        <h3 style="font-size:21px;">Side-by-Side Hardware Comparison</h3>
+        <button type="button" class="btn btn-sm btn-outline" id="close-compare-btn">Close</button>
+      </div>
+      <div class="modal-body" id="compare-body"></div>
+    </div>
+  </div>
+
+  <!-- Wishlist Modal -->
+  <div id="wishlist-backdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-label="Saved Wishlist">
+      <div class="modal-header">
+        <h3 style="font-size:21px;">Saved ESBD Armory Gear</h3>
+        <button type="button" class="btn btn-sm btn-outline" id="close-wishlist-btn">Close</button>
+      </div>
+      <div class="modal-body" id="wishlist-body"></div>
+    </div>
+  </div>
+
+  <!-- Bangladesh Checkout Modal -->
+  <div id="checkout-backdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-label="Bangladesh Checkout">
+      <div class="modal-header">
+        <h3 style="font-size:21px;">Bangladesh Express Checkout</h3>
+        <button type="button" class="btn btn-sm btn-outline" id="close-checkout-btn">Close</button>
+      </div>
+      <form id="checkout-form" class="modal-body">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:5px;">Full Name</label>
+            <input name="name" required class="form-control" placeholder="e.g. Tanvir Hasan" />
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:5px;">Mobile Number (BD)</label>
+            <input name="phone" required class="form-control" placeholder="017XXXXXXXX" />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:5px;">Delivery District</label>
+            <select name="district" id="checkout-district" class="form-control">
+              <option value="Dhaka">Dhaka Metro (Same/Next Day • ৳60)</option>
+              <option value="Chattogram">Chattogram (24–48 hrs • ৳120)</option>
+              <option value="Sylhet">Sylhet (48 hrs • ৳120)</option>
+              <option value="Rajshahi">Rajshahi (48 hrs • ৳120)</option>
+              <option value="Khulna">Khulna (48 hrs • ৳120)</option>
+              <option value="Barishal">Barishal (48–72 hrs • ৳120)</option>
+              <option value="Rangpur">Rangpur (48–72 hrs • ৳120)</option>
+              <option value="Mymensingh">Mymensingh (24–48 hrs • ৳120)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:5px;">Street / Area Address</label>
+            <input name="address" required class="form-control" placeholder="House, Road, Thana" />
+          </div>
+        </div>
+
+        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Select Bangladeshi Payment Method</label>
+        <div class="payment-grid" id="payment-options">
+          <div class="payment-option selected" data-pay="bKash">bKash Merchant / Instant</div>
+          <div class="payment-option" data-pay="Nagad">Nagad Digital Pay</div>
+          <div class="payment-option" data-pay="SSLCommerz (Cards / 0% EMI)">SSLCommerz (Cards &amp; 0% EMI)</div>
+          <div class="payment-option" data-pay="Cash on Delivery">Cash on Delivery (Courier)</div>
+        </div>
+
+        <div id="checkout-summary-box" style="background:var(--color-secondary-bg); border:1px solid var(--color-border); padding:14px; border-radius:var(--radius-md); margin:16px 0; font-size:14px;"></div>
+
+        <button type="submit" class="btn btn-primary btn-block">Confirm Order &amp; Generate Tracking ID</button>
       </form>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div class="toast" id="toast"></div>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
 
-  <!-- Footer -->
-  <footer class="esbd-footer">
-    <div style="margin-bottom: 18px;">
-      <a href="/" class="logo-group" aria-label="E-SPORTS BANGLADESH Home">
-        <img src="/img/logo.png" alt="E-SPORTS BANGLADESH" style="height: 38px; width: auto;" />
-      </a>
-    </div>
-    <p>© 2012–2026 <a href="/">E-SPORTS BANGLADESH (ESBD)</a>. All rights reserved.</p>
-    <p style="margin-top:8px;">Official ESBD Pro Armory — TBA, gaming shop products coming soon with official manufacturer warranties.</p>
-  </footer>
-
-  <script>
-    const SHOP_CATEGORIES = [
-      {
-        id: 'Monitors',
-        title: 'Esports Monitors',
-        icon: '🖥️',
-        subtitle: 'Ultra-low latency 240Hz, 360Hz & QD-OLED tournament displays',
-        items: [
-          {
-            company: 'ASUS Republic of Gamers',
-            logo: '/img/clients/asus.png',
-            tier: 'Authorized Hardware Lineup',
-            name: 'ROG Swift Pro Tournament Display Series',
-            desc: 'Upcoming flagship 24.5" & 27" esports panels engineered for Valorant, CS2, and LAN stage consistency with ELMB-Sync and ultra-low input lag.',
-            specs: ['TBA · 360Hz / 540Hz', 'Fast IPS / OLED', '0.03ms–0.5ms', 'Official BD Warranty']
-          },
-          {
-            company: 'ViewSonic ELITE',
-            logo: '/img/clients/viewsonic.png',
-            tier: 'Display Partner Lineup',
-            name: 'ViewSonic XG Tournament Monitor Lineup',
-            desc: 'Pro-calibrated 240Hz+ tournament monitors built for zero motion blur and crisp competitive visibility in high-speed FPS titles.',
-            specs: ['TBA · 240Hz+', 'FreeSync / G-Sync', 'Height-Adjustable Stand', 'LAN Ready']
-          }
-        ]
-      },
-      {
-        id: 'Keyboards',
-        title: 'Mechanical & Rapid-Trigger Keyboards',
-        icon: '⌨️',
-        subtitle: 'Hall-effect magnetic switches, 8K polling & hot-swappable pro decks',
-        items: [
-          {
-            company: 'ASUS Republic of Gamers',
-            logo: '/img/clients/asus.png',
-            tier: 'Authorized Peripherals',
-            name: 'ROG Falchion & Azoth Pro Keyboard Series',
-            desc: 'Compact 65% and 75% tournament mechanical and magnetic switch keyboards with gasket mounts and ultra-fast actuation.',
-            specs: ['TBA · Rapid Trigger', 'Hot-Swappable', 'PBT Keycaps', '8000Hz Polling']
-          },
-          {
-            company: 'MSI Gaming',
-            logo: '/img/clients/msi.png',
-            tier: 'Gaming Gear Lineup',
-            name: 'MSI Strike & Forge Pro Mechanical Series',
-            desc: 'Tournament-grade aluminum chassis keyboards with per-key RGB and low-latency wired/wireless tri-mode connectivity.',
-            specs: ['TBA · Linear / Tactile', 'Tri-Mode Wireless', 'Aluminum Frame', 'Pro Macro Support']
-          }
-        ]
-      },
-      {
-        id: 'Mice',
-        title: 'Pro Gaming Mice',
-        icon: '🖱️',
-        subtitle: 'Sub-55g ultralight wireless mice with 30K+ optical sensors',
-        items: [
-          {
-            company: 'ASUS Republic of Gamers',
-            logo: '/img/clients/asus.png',
-            tier: 'Authorized Peripherals',
-            name: 'ROG Harpe Ace & Keris Ultralight Series',
-            desc: 'Co-developed with esports pros for effortless flick shots, featuring AimPoint optical sensors and SpeedNova low-latency wireless.',
-            specs: ['TBA · 49g–54g', '36,000 DPI Sensor', 'Optical Switches', '4K/8K Wireless']
-          },
-          {
-            company: 'MSI Gaming',
-            logo: '/img/clients/msi.png',
-            tier: 'Gaming Gear Lineup',
-            name: 'MSI Versa Pro Wireless Esports Mouse',
-            desc: 'Precision-balanced ergonomic and symmetrical gaming mice designed for marathon scrims and national LAN finals.',
-            specs: ['TBA · Ultralight', 'PixArt Sensor', 'PTFE Pure Skates', 'USB-C Fast Charge']
-          }
-        ]
-      },
-      {
-        id: 'Headsets',
-        title: 'Studio & Tournament Headsets',
-        icon: '🎧',
-        subtitle: 'Directional spatial audio & broadcast-grade noise-canceling mics',
-        items: [
-          {
-            company: 'ASUS Republic of Gamers',
-            logo: '/img/clients/asus.png',
-            tier: 'Audio Division',
-            name: 'ROG Delta & Pelta Pro Acoustic Series',
-            desc: 'Hi-Res ESS DAC-powered gaming headsets engineered to pinpoint footsteps in tactical shooters and ensure crystal-clear team comms.',
-            specs: ['TBA · Hi-Res Audio', 'AI Noise-Cancel Mic', 'Tri-Mode Wireless', 'Memory Foam']
-          },
-          {
-            company: 'Thermaltake',
-            logo: '/img/clients/thermaltake.png',
-            tier: 'Audio & Gear Lineup',
-            name: 'Thermaltake Argent Tournament Audio Series',
-            desc: 'Lightweight, breathable closed-back esports headsets tailored for Bangladesh LAN stages and long practice sessions.',
-            specs: ['TBA · 50mm Drivers', 'Detachable Boom Mic', 'Multi-Platform', 'Lightweight Build']
-          }
-        ]
-      },
-      {
-        id: 'Controllers',
-        title: 'Pro Controllers',
-        icon: '🎮',
-        subtitle: 'Hall-effect thumbsticks & remappable paddles for EA FC & eFootball',
-        items: [
-          {
-            company: 'ASUS Republic of Gamers',
-            logo: '/img/clients/asus.png',
-            tier: 'Console & PC Lineup',
-            name: 'ROG Raikiri Pro Tournament Controller',
-            desc: 'Designed for eFootball, EA FC 26, and competitive PC/console play with selectable trigger locks and rear tactical paddles.',
-            specs: ['TBA · Rear Paddles', 'Trigger Locks', 'OLED Status Display', 'PC & Console']
-          },
-          {
-            company: 'MSI Gaming',
-            logo: '/img/clients/msi.png',
-            tier: 'Controller Lineup',
-            name: 'MSI Force Pro Wireless Controller',
-            desc: 'Anti-drift Hall-effect triggers and sticks built for precision dribbling, skill moves, and zero deadzone lag.',
-            specs: ['TBA · Hall Effect', '1000Hz Wired Mode', 'Interchangeable D-Pad', 'Low Latency']
-          }
-        ]
-      },
-      {
-        id: 'Chairs',
-        title: 'Ergonomic Gaming Chairs',
-        icon: '💺',
-        subtitle: '4D armrests, steel frames & breathable lumbar support for 10+ hour scrims',
-        items: [
-          {
-            company: 'Thermaltake',
-            logo: '/img/clients/thermaltake.png',
-            tier: 'Stage Seating Lineup',
-            name: 'Thermaltake Argent & CyberChair Pro Series',
-            desc: 'Official LAN-grade ergonomic seating with breathable mesh/leatherette options, Class-4 gas lifts, and magnetic lumbar support.',
-            specs: ['TBA · 4D Armrests', '160° Recline', 'Steel Frame', 'Class-4 Hydraulics']
-          },
-          {
-            company: 'MSI Gaming',
-            logo: '/img/clients/msi.png',
-            tier: 'Seating Lineup',
-            name: 'MSI MAG CH Pro Championship Chair',
-            desc: 'Built for bootcamps and home setups with high-density molded foam and heavy-duty silent caster wheels.',
-            specs: ['TBA · Molded Foam', 'Lumbar Cushion', 'Locking Casters', 'Official Warranty']
-          }
-        ]
-      },
-      {
-        id: 'Mousepads',
-        title: 'Esports Mousepads & Surfaces',
-        icon: '🟩',
-        subtitle: 'Control & speed micro-weave surfaces with stitched low-profile edges',
-        items: [
-          {
-            company: 'ASUS Republic of Gamers',
-            logo: '/img/clients/asus.png',
-            tier: 'Surface Lineup',
-            name: 'ROG Hone Ace & Scabbard Pro Desk Mats',
-            desc: 'Water-repellent hybrid cloth and Cordura surfaces calibrated for pixel-accurate tracking and zero X/Y friction variance.',
-            specs: ['TBA · XXL / XL', 'Anti-Fray Stitched', 'Poron / Rubber Base', 'Speed & Control']
-          }
-        ]
-      },
-      {
-        id: 'Components',
-        title: 'PC Components, GPUs & Cooling',
-        icon: '⚡',
-        subtitle: 'Tournament-grade RTX graphics cards, motherboards & liquid coolers',
-        items: [
-          {
-            company: 'ZOTAC Gaming',
-            logo: '/img/clients/zotac.png',
-            tier: 'GPU Partner Lineup',
-            name: 'ZOTAC GAMING GeForce RTX Tournament Series',
-            desc: 'High-FPS GeForce RTX GPUs with IceStorm cooling engineered to drive 360Hz+ competitive frame rates without thermal throttling.',
-            specs: ['TBA · GeForce RTX', 'IceStorm Cooling', 'DLSS & Reflex', 'Official BD Warranty']
-          },
-          {
-            company: 'Gigabyte AORUS',
-            logo: '/img/clients/gigabyte.png',
-            tier: 'Core Hardware Lineup',
-            name: 'AORUS Elite Motherboards & Graphics Series',
-            desc: 'Rock-solid VRM power delivery, PCIe 5.0 readiness, and ultra-low latency networking for competitive PC builds.',
-            specs: ['TBA · AORUS Pro', '2.5G / Wi-Fi 7', 'Thermal Armor', 'LAN Certified']
-          }
-        ]
-      }
-    ];
-
-    let activeCat = 'all';
-
-    function renderShop() {
-      const container = document.getElementById('shop-container');
-      const filtered = activeCat === 'all'
-        ? SHOP_CATEGORIES
-        : SHOP_CATEGORIES.filter(c => c.id === activeCat);
-
-      container.innerHTML = filtered.map(cat => `
-        <section class="category-block" data-cat="${cat.id}">
-          <div class="category-header">
-            <div class="category-title-wrap">
-              <div class="cat-icon">${cat.icon}</div>
-              <div>
-                <h2>${cat.title}</h2>
-                <p>${cat.subtitle}</p>
-              </div>
-            </div>
-            <div class="cat-tba-pill">⏳ TBA · GAMING SHOP PRODUCTS COMING SOON</div>
-          </div>
-
-          <div class="products-grid">
-            ${cat.items.map(item => `
-              <article class="armory-card">
-                <div class="armory-card-top">
-                  <div class="brand-box">
-                    <img src="${item.logo}" alt="${item.company}" onerror="this.src='/img/logo.png'" />
-                    <div>
-                      <div class="brand-name">${item.company}</div>
-                      <div class="brand-tier">${item.tier}</div>
-                    </div>
-                  </div>
-                  <span class="tba-stamp">TBA</span>
-                </div>
-
-                <div class="armory-card-body">
-                  <div class="subtype-tag">${cat.title}</div>
-                  <h3>${item.name}</h3>
-                  <div class="coming-soon-banner">
-                    <span>🚧 TBA — Gaming Shop Products Coming Soon</span>
-                  </div>
-                  <p class="armory-desc">${item.desc}</p>
-                  <div class="specs-list">
-                    ${item.specs.map(s => `<span class="spec-pill">${s}</span>`).join('')}
-                  </div>
-                </div>
-
-                <div class="armory-card-footer">
-                  <div class="price-tba">
-                    <span class="lbl">Launch Price</span>
-                    <span class="val">TBA · Coming Soon</span>
-                  </div>
-                  <button class="btn-notify" onclick="openNotifyModal('${item.name.replace(/'/g, "\\'")}', '${item.company.replace(/'/g, "\\'")}')">
-                    🔔 Notify Me
-                  </button>
-                </div>
-              </article>
-            `).join('')}
-          </div>
-        </section>
-      `).join('');
-    }
-
-    function openNotifyModal(productName, companyName) {
-      document.getElementById('notify-subtitle').textContent = `Get notified as soon as "${productName}" (${companyName}) launches in the ESBD Gaming Shop.`;
-      document.getElementById('notify-modal').classList.add('show');
-    }
-
-    function closeNotifyModal() {
-      document.getElementById('notify-modal').classList.remove('show');
-    }
-
-    document.getElementById('notify-modal').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) closeNotifyModal();
-    });
-
-    document.getElementById('notify-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      closeNotifyModal();
-      const toast = document.getElementById('toast');
-      toast.innerHTML = '<strong>✅ Drop Alert Registered!</strong><br><span style="color:#cbd5e1;">We will notify you when these TBA gaming shop products launch.</span>';
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 4500);
-      e.target.reset();
-    });
-
-    document.getElementById('filter-bar').addEventListener('click', (e) => {
-      const btn = e.target.closest('.filter-btn');
-      if (!btn) return;
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeCat = btn.dataset.cat;
-      renderShop();
-    });
-
-    renderShop();
-  </script>
+  <script type="module" src="/assets/shop/app.js"></script>
   <script src="/assets/three.min.js"></script>
   <script src="/assets/esbd-platform-3d.js" defer></script>
   <script src="/assets/esbd-gaming-ai.js" defer></script>
