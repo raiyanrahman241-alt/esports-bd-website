@@ -823,7 +823,7 @@
       btn.id = 'esbd-nav-auth-cta';
       btn.type = 'button';
       btn.onclick = () => window.esbdAuth.openAuthModal('login');
-      btn.style.cssText = 'background:#10b981; color:#07090c; border:none; padding:7px 14px; border-radius:8px; font-family:"Oxanium",sans-serif; font-size:0.78rem; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s;';
+      btn.style.cssText = 'background:linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color:#ffffff; border:1px solid rgba(239,68,68,0.65); box-shadow:0 4px 16px rgba(239,68,68,0.42); padding:7px 14px; border-radius:8px; font-family:"Oxanium",sans-serif; font-size:0.78rem; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s;';
       btn.innerHTML = '<span>🎮</span> <span>Sign In / Register</span>';
       headerActions.appendChild(btn);
     }

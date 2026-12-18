@@ -646,18 +646,37 @@
         text-shadow: 0 0 12px rgba(16, 185, 129, 0.5) !important;
       }
 
-      /* Primary CTAs with emerald green base and subtle red neon shadow (matching logo synergy) */
+      /* Primary CTAs with emerald green base and subtle red neon shadow */
       .bg-primary,
       button.bg-primary,
       .sheen,
       [data-testid="button-submit-login"],
       [data-testid="button-submit-register"],
+      [data-testid="button-hero-browse"],
+      [data-testid="button-signin-to-join"],
       .esbd-chat-send {
         background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
         color: #ffffff !important;
         border: 1px solid rgba(16, 185, 129, 0.6) !important;
-        box-shadow: 0 4px 18px rgba(16, 185, 129, 0.45), 0 0 12px rgba(239, 68, 68, 0.25) !important;
+        box-shadow: 0 4px 18px rgba(16, 185, 129, 0.45), 0 0 12px rgba(239, 68, 68, 0.2) !important;
         transition: all 0.22s ease !important;
+      }
+      /* Red Accent ONLY for Sign In / Register & paired Hero Create Free Account CTA */
+      #esbd-nav-auth-cta,
+      [data-testid="button-hero-register"],
+      [data-testid="button-create-account"] {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(239, 68, 68, 0.7) !important;
+        box-shadow: 0 4px 18px rgba(239, 68, 68, 0.42) !important;
+        transition: all 0.22s ease !important;
+      }
+      #esbd-nav-auth-cta:hover,
+      [data-testid="button-hero-register"]:hover,
+      [data-testid="button-create-account"]:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+        box-shadow: 0 6px 26px rgba(239, 68, 68, 0.62) !important;
+        transform: translateY(-1px) !important;
       }
       .bg-primary:hover,
       button.bg-primary:hover,
@@ -1208,15 +1227,15 @@
           section.innerHTML = `
             <div style="max-width:1200px; margin:0 auto; padding:80px 2rem 40px;">
               <div style="text-align:center; margin-bottom:40px;">
-                <span style="font-family:'Oxanium',sans-serif; font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:2px; color:#10b981; display:block; margin-bottom:8px;">📰 LATEST NEWS</span>
-                <h2 style="font-family:'Oxanium',sans-serif; font-size:clamp(1.6rem,3.5vw,2.5rem); font-weight:800; color:#f0f6fc; margin-bottom:10px;">ESBD Newsroom</h2>
-                <p style="color:#8b949e; max-width:500px; margin:0 auto; font-size:0.95rem;">Tournament updates, patch notes, and the latest from Bangladesh's gaming scene.</p>
+                <span style="display:inline-flex; align-items:center; gap:6px; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.62); color:#fca5a5; padding:5px 14px; border-radius:999px; font-family:'JetBrains Mono',monospace; font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:1.6px; margin-bottom:12px; box-shadow:0 0 18px rgba(239,68,68,0.25);">📰 LATEST NEWS · ESBD NEWSROOM</span>
+                <h2 style="font-family:'Oxanium',sans-serif; font-size:clamp(1.75rem,3.6vw,2.65rem); font-weight:800; background:linear-gradient(90deg,#ffffff 0%,#fca5a5 40%,#ef4444 85%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:10px; filter:drop-shadow(0 0 18px rgba(239,68,68,0.35));">ESBD Newsroom</h2>
+                <p style="color:#cbd5e1; max-width:520px; margin:0 auto; font-size:0.95rem;">Tournament updates, patch notes, and the latest from Bangladesh's gaming scene.</p>
               </div>
               <div id="newsroom-cards" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; margin-bottom:30px;">
-                <div style="grid-column:1/-1; text-align:center; padding:30px; color:#6e7681;">Loading news...</div>
+                <div style="grid-column:1/-1; text-align:center; padding:30px; color:#94a3b8;">Loading news...</div>
               </div>
               <div style="text-align:center; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-                <a href="/newsroom" style="display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#10b981,#059669); color:#fff; padding:12px 28px; border-radius:12px; text-decoration:none; font-family:'Oxanium',sans-serif; font-weight:700; font-size:0.95rem; box-shadow:0 4px 16px rgba(16,185,129,0.25);">
+                <a href="/newsroom" style="display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#10b981,#059669); color:#fff; padding:12px 28px; border-radius:12px; text-decoration:none; font-family:'Oxanium',sans-serif; font-weight:700; font-size:0.95rem; box-shadow:0 4px 16px rgba(16,185,129,0.28);">
                   View All News →
                 </a>
                 <a href="/newsroom#accomplishments-archive" style="display:inline-flex; align-items:center; gap:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fbbf24; padding:12px 24px; border-radius:12px; text-decoration:none; font-family:'Oxanium',sans-serif; font-weight:700; font-size:0.95rem;">

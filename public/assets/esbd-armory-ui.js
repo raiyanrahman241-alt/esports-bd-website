@@ -1,8 +1,9 @@
 /**
- * E-SPORTS BANGLADESH (ESBD) — PRO ARMORY UNIFIED UI & CONTRAST ENGINE
- * Mirrors /shop's exact background bands, scroll progress bar, 3D cursor spotlight,
- * and Pro Armory Ticker across Home (/) and all sub-pages (/tournaments, /newsroom,
- * /communities, /creators, /leaderboards, /work, /about, /contact, /portal).
+ * E-SPORTS BANGLADESH (ESBD) — PRO ARMORY UNIFIED UI & CONTRAST ENGINE v4
+ * Mirrors /shop's exact background bands (Dark-Glass + Emerald + Crimson),
+ * scroll progress bar, 3D cursor spotlight, and Pro Armory Ticker across
+ * Home (/) and all sub-pages (/tournaments, /newsroom, /communities, /creators,
+ * /leaderboards, /work, /about, /contact, /portal).
  */
 (function () {
   if (window.__esbdArmoryUiLoaded) return;
@@ -27,7 +28,7 @@
     update();
   }
 
-  // 2. Cursor Spotlight Coordinates (--mx, --my) + Subtle 3D Hover Polish on Cards
+  // 2. Cursor Spotlight Coordinates (--mx, --my) on Cards
   document.addEventListener('mousemove', function (e) {
     const card = e.target && e.target.closest
       ? e.target.closest('.glass, article, .bg-card, .news-card, .featured-article')
@@ -41,29 +42,36 @@
     card.style.setProperty('--my', y);
   }, { passive: true });
 
-  // 3. Apply /shop-style Alternating Section Contrast Bands across every SPA route
+  // 3. Apply /shop-style Alternating Section Contrast Bands (Muted / Emerald / Crimson)
   function applyArmorySectionBands() {
     const sections = Array.from(document.querySelectorAll('#root section'));
     if (!sections.length) return;
 
     sections.forEach((sec, idx) => {
-      if (idx === 0) return; // Hero stays open to 3D Canvas + Radial Hero Glow
-      sec.classList.remove('esbd-armory-band-muted', 'esbd-armory-band-cyan');
-      if (idx % 3 === 2) {
+      if (idx === 0) return; // Hero preserves 3D Canvas + Dual Emerald/Crimson Glow
+      sec.classList.remove('esbd-armory-band-muted', 'esbd-armory-band-cyan', 'esbd-armory-band-crimson');
+      if (idx % 3 === 1) {
+        sec.classList.add('esbd-armory-band-muted');
+        sec.style.setProperty('background', 'rgba(11, 15, 19, 0.88)', 'important');
+      } else if (idx % 3 === 2) {
         sec.classList.add('esbd-armory-band-cyan');
         sec.style.setProperty(
           'background',
-          'linear-gradient(135deg, rgba(16, 185, 129, 0.11) 0%, rgba(11, 15, 19, 0.88) 100%)',
+          'linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(11, 15, 19, 0.90) 65%, rgba(56, 189, 248, 0.07) 100%)',
           'important'
         );
-      } else if (idx % 2 === 1) {
-        sec.classList.add('esbd-armory-band-muted');
-        sec.style.setProperty('background', 'rgba(11, 15, 19, 0.86)', 'important');
+      } else {
+        sec.classList.add('esbd-armory-band-crimson');
+        sec.style.setProperty(
+          'background',
+          'linear-gradient(135deg, rgba(239, 68, 68, 0.11) 0%, rgba(14, 11, 15, 0.92) 58%, rgba(16, 185, 129, 0.07) 100%)',
+          'important'
+        );
       }
     });
   }
 
-  // 4. Inject Pro Armory Ticker Band after first hero section on Home & Newsroom
+  // 4. Inject Pro Armory Ticker Band after Hero on Home & Newsroom
   function injectArmoryTicker() {
     const p = window.location.pathname;
     const hash = window.location.hash;
