@@ -329,6 +329,7 @@ footer.esbd-footer {
 #esbd-nav-auth-cta,
 #root [data-testid="button-hero-register"],
 #root [data-testid="button-create-account"],
+#root [data-testid="button-footer-contact"],
 .esbd-btn-crimson {
   background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
   color: #ffffff !important;
@@ -339,6 +340,7 @@ footer.esbd-footer {
 #esbd-nav-auth-cta:hover,
 #root [data-testid="button-hero-register"]:hover,
 #root [data-testid="button-create-account"]:hover,
+#root [data-testid="button-footer-contact"]:hover,
 .esbd-btn-crimson:hover {
   background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
   box-shadow: 0 0 28px rgba(239, 68, 68, 0.64) !important;
