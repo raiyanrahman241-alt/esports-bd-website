@@ -87,9 +87,21 @@
       // Skip cards, modals, floating widgets, nav, and interactive elements
       if (
         el.classList.contains('bg-card') ||
+        el.classList.contains('glass') ||
+        el.classList.contains('armory-card') ||
+        el.classList.contains('esbd-trusted-brand-card') ||
         el.classList.contains('esbd-excel-podium-card') ||
         el.classList.contains('esbd-creator-card-3d') ||
         el.classList.contains('esbd-brand-card-3d') ||
+        el.tagName === 'ARTICLE' ||
+        el.closest('article') ||
+        el.closest('.glass') ||
+        el.closest('#esbd-ad-leaderboard-top') ||
+        el.closest('#esbd-ad-mid-billboard') ||
+        el.closest('#esbd-sponsors-showcase') ||
+        el.closest('#esbd-shop-promo') ||
+        el.closest('#esbd-newsroom-preview') ||
+        el.closest('#esbd-portal-command-hub') ||
         el.closest('[role="dialog"]') ||
         el.closest('.esbd-chat-panel') ||
         el.closest('#esbd-floating-chat') ||
