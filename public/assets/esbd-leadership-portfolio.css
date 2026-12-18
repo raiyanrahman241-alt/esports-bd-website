@@ -1,0 +1,587 @@
+/* ============================================================================
+   E-SPORTS BANGLADESH (ESBD) — LEADERSHIP & FOUNDER PORTFOLIO SHOWCASE
+   Integrates inside /about -> LEADERSHIP "The people behind ESBD"
+   ============================================================================ */
+
+#esbd-leadership-portfolio-root {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+  position: relative;
+  z-index: 4;
+}
+
+/* ---------- 1. CEO & FOUNDER FLAGSHIP IN-DEPTH PROFILE ---------- */
+.esbd-founder-card {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  background: linear-gradient(145deg, rgba(13, 18, 25, 0.94) 0%, rgba(7, 10, 14, 0.97) 100%) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 42px rgba(16, 185, 129, 0.16);
+  overflow: hidden;
+  padding: 2rem;
+}
+
+.esbd-founder-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, #10b981 0%, #38bdf8 45%, #ef4444 80%, #f59e0b 100%);
+}
+
+.esbd-founder-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 2.2rem;
+  align-items: start;
+}
+
+.esbd-founder-portrait-wrap {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid rgba(16, 185, 129, 0.5);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.75), 0 0 28px rgba(16, 185, 129, 0.22);
+  background: #07090c;
+}
+
+.esbd-founder-portrait-wrap img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.esbd-founder-card:hover .esbd-founder-portrait-wrap img {
+  transform: scale(1.03);
+}
+
+.esbd-founder-portrait-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.2rem 1rem 1rem;
+  background: linear-gradient(0deg, rgba(5, 7, 10, 0.96) 0%, rgba(5, 7, 10, 0.7) 65%, transparent 100%);
+}
+
+.esbd-role-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.esbd-pill-emerald {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  color: #34d399;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.esbd-pill-crimson {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.48);
+  color: #fca5a5;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.esbd-pill-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  color: #fcd34d;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.esbd-founder-name {
+  font-family: 'Oxanium', 'Space Grotesk', sans-serif;
+  font-size: clamp(1.85rem, 3vw, 2.55rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #f8fafc;
+  line-height: 1.08;
+}
+
+.esbd-founder-quote {
+  margin-top: 0.45rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  background: linear-gradient(90deg, #34d399 0%, #38bdf8 55%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.esbd-founder-bio {
+  margin-top: 0.9rem;
+  color: #cbd5e1;
+  font-size: 0.93rem;
+  line-height: 1.65;
+}
+
+.esbd-founder-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.esbd-founder-stat-box {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+}
+
+.esbd-founder-stat-box strong {
+  display: block;
+  font-family: 'Oxanium', monospace;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #10b981;
+}
+
+.esbd-founder-stat-box span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+}
+
+/* Interactive Portfolio Tabs */
+.esbd-portfolio-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 0.75rem;
+}
+
+.esbd-ptab-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.esbd-ptab-btn:hover,
+.esbd-ptab-btn.active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.6);
+  color: #34d399;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.2);
+}
+
+.esbd-ptab-panel {
+  margin-top: 1rem;
+  min-height: 155px;
+}
+
+.esbd-ptab-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.esbd-ptab-list li {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-left: 3px solid #10b981;
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.83rem;
+  color: #e2e8f0;
+  line-height: 1.5;
+}
+
+.esbd-ptab-list li strong {
+  display: block;
+  color: #34d399;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.88rem;
+  margin-bottom: 2px;
+}
+
+.esbd-founder-gallery-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.esbd-gallery-thumb {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  aspect-ratio: 16 / 10;
+  cursor: pointer;
+}
+
+.esbd-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.esbd-gallery-thumb:hover img {
+  transform: scale(1.06);
+}
+
+.esbd-gallery-thumb span {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 6px 8px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.9), transparent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  color: #f8fafc;
+}
+
+.esbd-founder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.esbd-contact-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.esbd-contact-chip:hover {
+  border-color: #10b981;
+  color: #34d399;
+}
+
+.esbd-btn-emerald {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border: 1px solid rgba(16, 185, 129, 0.65);
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-family: 'Oxanium', sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.esbd-btn-emerald:hover {
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.45);
+  transform: translateY(-1px);
+}
+
+/* ---------- 2. SECTION SUB-HEADERS (3 COOs + AMBASSADORS) ---------- */
+.esbd-tier-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.esbd-tier-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #10b981;
+  margin-bottom: 0.3rem;
+}
+
+.esbd-tier-title {
+  font-family: 'Oxanium', 'Space Grotesk', sans-serif;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+/* ---------- 3. THE 3 COOs SECTION ---------- */
+.esbd-coo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+
+.esbd-coo-card {
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(160deg, rgba(14, 19, 28, 0.94), rgba(8, 11, 16, 0.97)) !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.esbd-coo-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(16, 185, 129, 0.55);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.7), 0 0 28px rgba(16, 185, 129, 0.2);
+}
+
+.esbd-coo-media {
+  position: relative;
+  aspect-ratio: 4 / 4.5;
+  overflow: hidden;
+  background: #07090c;
+}
+
+.esbd-coo-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.55s ease;
+}
+
+.esbd-coo-card:hover .esbd-coo-media img {
+  transform: scale(1.04);
+}
+
+.esbd-coo-media-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(7, 9, 12, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  color: #34d399;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.esbd-coo-body {
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.65rem;
+}
+
+.esbd-coo-body h4 {
+  font-family: 'Oxanium', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.esbd-coo-division {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+.esbd-coo-bio {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.esbd-coo-bullets {
+  margin: 0.25rem 0 0;
+  padding-left: 1rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  flex: 1;
+}
+
+/* ---------- 4. BIGGER VIEW AMBASSADORS SECTION ---------- */
+.esbd-ambassador-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+
+.esbd-ambassador-card {
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(155deg, rgba(16, 20, 30, 0.94), rgba(8, 10, 16, 0.97)) !important;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.esbd-ambassador-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(239, 68, 68, 0.55);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.7), 0 0 26px rgba(239, 68, 68, 0.2);
+}
+
+.esbd-ambassador-photo {
+  position: relative;
+  min-height: 250px;
+  overflow: hidden;
+  background: #07090c;
+}
+
+.esbd-ambassador-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.55s ease;
+}
+
+.esbd-ambassador-card:hover .esbd-ambassador-photo img {
+  transform: scale(1.05);
+}
+
+.esbd-ambassador-handle-tag {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: rgba(7, 9, 12, 0.88);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #fca5a5;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.1em;
+}
+
+.esbd-ambassador-body {
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.esbd-ambassador-body h4 {
+  font-family: 'Oxanium', sans-serif;
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.esbd-ambassador-body p {
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  line-height: 1.58;
+  margin: 0;
+}
+
+/* ---------- 5. SPOTLIGHT MODAL ---------- */
+#esbd-leader-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  background: rgba(0, 0, 0, 0.84);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+#esbd-leader-modal.open {
+  display: flex;
+}
+
+.esbd-leader-modal-box {
+  width: min(820px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #0b0f16;
+  border: 1px solid rgba(16, 185, 129, 0.48);
+  border-radius: 20px;
+  padding: 1.8rem;
+  color: #f8fafc;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1024px) {
+  .esbd-founder-grid { grid-template-columns: 1fr; }
+  .esbd-founder-portrait-wrap { max-width: 360px; }
+  .esbd-coo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .esbd-ambassador-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 680px) {
+  .esbd-founder-card { padding: 1.25rem; }
+  .esbd-founder-stats,
+  .esbd-ptab-list,
+  .esbd-founder-gallery-strip,
+  .esbd-coo-grid {
+    grid-template-columns: 1fr;
+  }
+  .esbd-ambassador-card {
+    grid-template-columns: 1fr;
+  }
+  .esbd-ambassador-photo {
+    aspect-ratio: 16 / 10;
+    min-height: 200px;
+  }
+}
