@@ -1,22 +1,86 @@
 /* ============================================================================
-   E-SPORTS BANGLADESH (ESBD) — UNIFIED PRO ARMORY DESIGN SYSTEM v2
-   Matches shop.html (assets/shop/tokens.css & main.css):
-   - Surfaces: rgba(13, 18, 25, 0.88) + #111822 elevated headers
-   - Palette: Emerald (#10b981) + Crimson (#ef4444) + Cyber Sky (#38bdf8) + Gold (#f59e0b)
-   - Writings: Oxanium headings, Inter clean body (#cbd5e1), JetBrains Mono kickers
-   - Highlights: Radial cursor spotlight, glowing KPI numbers, Armory ticker band
+   E-SPORTS BANGLADESH (ESBD) — UNIFIED PRO ARMORY DESIGN SYSTEM v3
+   Synchronizes /shop's exact background contrast, writings, highlightations,
+   and color combinations across Home (/) and EVERY page (/tournaments, /newsroom,
+   /communities, /creators, /leaderboards, /work, /about, /contact, /portal, /admin).
+
+   Palette & Surfaces (Matches assets/shop/tokens.css & assets/shop/main.css):
+   - Base Canvas: #07090c
+   - Alternating Muted Bands: rgba(11, 15, 19, 0.86) + subtle top/bottom border
+   - Highlight Tint Bands: linear-gradient(135deg, rgba(16,185,129,0.11), rgba(11,15,19,0.88))
+   - Card Surfaces: rgba(13, 18, 25, 0.90) + #111822 elevated headers
+   - Primary Emerald: #10b981 / #059669 | Crimson: #ef4444 | Cyber Sky: #38bdf8 | Gold: #f59e0b
+   - Writings: Oxanium display headings (#f0f6fc), Inter crisp body (#cbd5e1),
+               JetBrains Mono telemetry & kickers (#10b981 / #38bdf8 / #f59e0b)
    ============================================================================ */
 
-/* 1. Typography, Writings & Color Hierarchy */
-#root h1, #root h2, #root h3, #root h4 {
-  font-family: 'Oxanium', 'Space Grotesk', sans-serif !important;
+/* 0. Signature Top Scroll Progress Bar (Matches /shop) */
+.esbd-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 0%;
+  z-index: 9999;
+  background: linear-gradient(90deg, #10b981 0%, #38bdf8 50%, #ef4444 100%);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+/* 1. Global Page Background Contrast & Alternating Section Rhythm */
+html, body {
+  background-color: #07090c !important;
   color: #f0f6fc;
+}
+
+/* Alternating crisp section bands matching /shop's .section-muted & .section-cyan */
+#root section.esbd-armory-band-muted {
+  background: rgba(11, 15, 19, 0.86) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+  backdrop-filter: blur(8px);
+}
+
+#root section.esbd-armory-band-cyan {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.11) 0%, rgba(11, 15, 19, 0.88) 100%) !important;
+  border-top: 1px solid rgba(16, 185, 129, 0.28) !important;
+  border-bottom: 1px solid rgba(16, 185, 129, 0.22) !important;
+  backdrop-filter: blur(8px);
+}
+
+/* Hero Top Atmosphere Glow (Matches /shop hero-section beams + radial contrast) */
+#root section:first-of-type {
+  position: relative;
+  background:
+    radial-gradient(ellipse 75% 55% at 78% 20%, rgba(16, 185, 129, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 45% at 15% 80%, rgba(239, 68, 68, 0.09) 0%, transparent 58%) !important;
+}
+
+/* Footer High-Contrast Armory Grounding (Matches /shop .site-footer) */
+#root footer,
+footer.esbd-footer {
+  background: rgba(4, 6, 9, 0.96) !important;
+  border-top: 1px solid rgba(16, 185, 129, 0.3) !important;
+  color: #94a3b8 !important;
+}
+
+/* 2. Writings, Typography & High-Contrast Text Hierarchy */
+#root h1, #root h2, #root h3, #root h4,
+.news-hero h1, .news-title, .featured-title {
+  font-family: 'Oxanium', 'Space Grotesk', sans-serif !important;
+  color: #f0f6fc !important;
   letter-spacing: 0.01em;
+}
+
+#root h1 {
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.7);
 }
 
 #root h1 .text-gradient,
 #root h2 .text-gradient,
-#root h3 .text-gradient {
+#root h3 .text-gradient,
+.esbd-gradient-text {
   background: linear-gradient(90deg, #10b981 0%, #38bdf8 55%, #ef4444 100%) !important;
   -webkit-background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
@@ -24,13 +88,20 @@
 }
 
 #root p,
-#root li {
-  color: #cbd5e1;
-  line-height: 1.62;
+#root li,
+#root td,
+.news-excerpt,
+.featured-excerpt {
+  color: #cbd5e1 !important;
+  line-height: 1.64;
 }
 
 #root .text-muted-foreground {
   color: #94a3b8 !important;
+}
+
+#root .text-foreground {
+  color: #f0f6fc !important;
 }
 
 #root .font-mono,
@@ -39,48 +110,81 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Highlighted Key Numbers & Metrics */
+/* Highlighted Key Metrics, Links & Accents */
 #root .text-primary {
   color: #10b981 !important;
 }
 
-/* 2. Eyebrow Pills (Exact match to shop.html .hero-eyebrow) */
+#root a.text-primary:hover,
+#root a:hover .text-primary {
+  color: #34d399 !important;
+}
+
+/* 3. Eyebrow Pills & Badges (Exact Match to /shop .hero-eyebrow & .badge) */
 #root .eyebrow {
   display: inline-flex !important;
   align-items: center;
   gap: 8px;
-  background: rgba(16, 185, 129, 0.14);
-  border: 1px solid rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.14) !important;
+  border: 1px solid rgba(16, 185, 129, 0.48) !important;
   color: #6ee7b7 !important;
-  padding: 5px 13px;
-  border-radius: 999px;
+  padding: 5px 13px !important;
+  border-radius: 999px !important;
   font-family: 'JetBrains Mono', monospace !important;
   font-size: 11.5px !important;
   font-weight: 700 !important;
-  letter-spacing: 0.08em !important;
+  letter-spacing: 0.09em !important;
   text-transform: uppercase;
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.16);
+  box-shadow: 0 0 22px rgba(16, 185, 129, 0.18);
 }
+
 #root .eyebrow > span.h-px {
   display: none !important;
 }
 
-/* 3. Pro Armory Dashboard Cards + Interactive Radial Spotlight */
+/* High-Contrast Status Badges across cards */
+#root [class*="bg-emerald-"],
+#root [class*="bg-primary/"] {
+  border-color: rgba(16, 185, 129, 0.45) !important;
+}
+
+#root [class*="text-amber-"],
+#root [class*="text-yellow-"] {
+  color: #fbbf24 !important;
+}
+
+#root [class*="text-sky-"],
+#root [class*="text-cyan-"] {
+  color: #38bdf8 !important;
+}
+
+#root [class*="text-red-"],
+#root [class*="text-rose-"] {
+  color: #f87171 !important;
+}
+
+/* 4. Pro Armory Cards, Glass Surfaces & Interactive 3D Spotlight */
 #root .glass,
-#root article.rounded-xl,
-#root .bg-card.rounded-xl,
-#root .bg-card.rounded-2xl {
+#root article,
+#root .bg-card,
+#root [data-testid="tournament-card"],
+#root [data-testid="stat-card"],
+.news-card,
+.featured-article {
   position: relative;
-  background: rgba(13, 18, 25, 0.88) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(13, 18, 25, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65) !important;
   backdrop-filter: blur(14px) !important;
-  transition: transform 0.22s ease-out, border-color 0.25s ease, box-shadow 0.28s ease !important;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s ease,
+    box-shadow 0.28s ease !important;
 }
 
 #root .glass::after,
-#root article.rounded-xl::after,
-#root .bg-card.rounded-xl::after {
+#root article::after,
+#root .bg-card::after,
+.news-card::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -93,23 +197,33 @@
 }
 
 #root .glass:hover::after,
-#root article.rounded-xl:hover::after,
-#root .bg-card.rounded-xl:hover::after {
+#root article:hover::after,
+#root .bg-card:hover::after,
+.news-card:hover::after {
   opacity: 1;
 }
 
 #root .glass:hover,
-#root article.rounded-xl:hover,
-#root .bg-card.rounded-xl:hover,
-#root .bg-card.rounded-2xl:hover {
+#root article:hover,
+#root .bg-card:hover,
+#root [data-testid="tournament-card"]:hover,
+.news-card:hover,
+.featured-article:hover {
   transform: translateY(-4px) !important;
   border-color: rgba(16, 185, 129, 0.65) !important;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 32px rgba(16, 185, 129, 0.25) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72), 0 0 32px rgba(16, 185, 129, 0.24) !important;
 }
 
-/* 4. Armory Buttons, Tabs & Badges */
+/* Crisp Hairline Accent on Feature / Stat Containers */
+#root .grid.rounded-xl.border,
+#root [data-testid="stat-card"] {
+  border-color: rgba(16, 185, 129, 0.28) !important;
+}
+
+/* 5. Armory Buttons, Tabs, Filter Pills & Navigation Contrast */
 #root button[data-state="active"],
-#root [role="tab"][aria-selected="true"] {
+#root [role="tab"][aria-selected="true"],
+.filter-btn.active {
   background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
   color: #ffffff !important;
   border-color: #10b981 !important;
@@ -117,43 +231,60 @@
 }
 
 #root a[href="/tournaments"] button,
-#root button[type="submit"] {
-  box-shadow: 0 4px 18px rgba(16, 185, 129, 0.28);
+#root button[type="submit"],
+#root .bg-primary {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 18px rgba(16, 185, 129, 0.32) !important;
 }
 
-/* 5. Armory Ticker Band (Matches shop.html .ticker-band) */
+#root a[href="/tournaments"] button:hover,
+#root button[type="submit"]:hover {
+  box-shadow: 0 0 28px rgba(16, 185, 129, 0.58) !important;
+}
+
+#root button[variant="outline"],
+#root .border-border {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* 6. Armory Ticker Band (Matches /shop .ticker-band) */
 .esbd-armory-ticker {
   background: rgba(7, 9, 12, 0.94);
   color: #ffffff;
   overflow: hidden;
-  padding: 10px 0;
-  border-top: 1px solid rgba(16, 185, 129, 0.4);
-  border-bottom: 1px solid rgba(239, 68, 68, 0.4);
+  padding: 11px 0;
+  border-top: 1px solid rgba(16, 185, 129, 0.42);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.42);
   position: relative;
   z-index: 5;
-  margin: 18px 0;
+  margin: 16px 0;
 }
+
 .esbd-armory-ticker-track {
   display: flex;
   width: max-content;
   gap: 36px;
   animation: esbdTickerScroll 30s linear infinite;
 }
+
 .esbd-armory-ticker:hover .esbd-armory-ticker-track {
   animation-play-state: paused;
 }
+
 .esbd-armory-ticker-item {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   font-family: 'Oxanium', sans-serif;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   color: #f0f6fc;
 }
+
 .esbd-armory-ticker-dot {
   width: 7px;
   height: 7px;
@@ -161,16 +292,18 @@
   background: #10b981;
   box-shadow: 0 0 8px #10b981;
 }
+
 @keyframes esbdTickerScroll {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
 
-/* 6. Dashboard Tables & Leaderboards */
+/* 7. Dashboard Tables & Leaderboards */
 #root table {
   border-collapse: separate;
   border-spacing: 0;
 }
+
 #root table thead th {
   background: #111822 !important;
   color: #10b981 !important;
@@ -179,40 +312,49 @@
   font-weight: 700 !important;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  border-bottom: 1px solid rgba(16, 185, 129, 0.35) !important;
-}
-#root table tbody tr {
-  transition: background-color 0.2s ease;
-}
-#root table tbody tr:hover {
-  background: rgba(16, 185, 129, 0.1) !important;
+  border-bottom: 1px solid rgba(16, 185, 129, 0.38) !important;
 }
 
-/* 7. Inputs & Forms (Contact, Login, Portal) */
+#root table tbody tr {
+  background: rgba(13, 18, 25, 0.65);
+  transition: background-color 0.2s ease;
+}
+
+#root table tbody tr:hover {
+  background: rgba(16, 185, 129, 0.11) !important;
+}
+
+/* 8. Inputs, Selects & Forms (High Contrast) */
 #root input:not([type="checkbox"]):not([type="radio"]),
 #root textarea,
 #root select {
-  background: rgba(17, 24, 34, 0.85) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: #111822 !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
   color: #f0f6fc !important;
 }
+
+#root input::placeholder,
+#root textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
 #root input:focus,
 #root textarea:focus,
 #root select:focus {
   border-color: #10b981 !important;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24) !important;
   outline: none !important;
 }
 
-/* 8. Partner Spotlight, Sponsor Showcase & Portal Command Hub */
+/* 9. Partner Spotlight, Sponsor Showcase, Newsroom & Portal Hub */
 #esbd-ad-leaderboard-top,
 #esbd-ad-mid-billboard,
 #esbd-sponsors-showcase > div > div:last-child > div,
 #esbd-sponsors-showcase > div > div:last-child > a,
 #esbd-shop-promo a[href="/shop"] {
-  background: rgba(13, 18, 25, 0.88) !important;
-  border-color: rgba(16, 185, 129, 0.35) !important;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55) !important;
+  background: rgba(13, 18, 25, 0.9) !important;
+  border-color: rgba(16, 185, 129, 0.38) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6) !important;
   transition: transform 0.22s ease, border-color 0.25s ease, box-shadow 0.28s ease !important;
 }
 
@@ -221,29 +363,32 @@
 #esbd-sponsors-showcase > div > div:last-child > div:hover,
 #esbd-sponsors-showcase > div > div:last-child > a:hover,
 #esbd-shop-promo a[href="/shop"]:hover {
-  border-color: rgba(16, 185, 129, 0.65) !important;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 28px rgba(16, 185, 129, 0.24) !important;
+  border-color: rgba(16, 185, 129, 0.7) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7), 0 0 28px rgba(16, 185, 129, 0.25) !important;
 }
 
-/* 9. Our Work (/work) Timeline & Gallery Card Polish */
+/* 10. Our Work (/work) Timeline & Gallery Polish */
 [data-testid^="row-milestone-"] .glass {
-  border-color: rgba(16, 185, 129, 0.28) !important;
+  border-color: rgba(16, 185, 129, 0.3) !important;
 }
+
 [data-testid^="row-milestone-"] .glass:hover {
   border-color: rgba(16, 185, 129, 0.68) !important;
 }
+
 [data-testid^="button-gallery-"] {
   background: rgba(13, 18, 25, 0.9) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5) !important;
 }
+
 [data-testid^="button-gallery-"]:hover {
-  border-color: rgba(16, 185, 129, 0.65) !important;
+  border-color: rgba(16, 185, 129, 0.68) !important;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 26px rgba(16, 185, 129, 0.26) !important;
 }
 
 #esbd-portal-command-hub > div {
   background: rgba(13, 18, 25, 0.92) !important;
-  border: 1px solid rgba(16, 185, 129, 0.42) !important;
+  border: 1px solid rgba(16, 185, 129, 0.45) !important;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.68), 0 0 30px rgba(16, 185, 129, 0.18) !important;
 }

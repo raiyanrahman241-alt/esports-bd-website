@@ -89,13 +89,21 @@
         el.classList.contains('bg-card') ||
         el.classList.contains('glass') ||
         el.classList.contains('armory-card') ||
+        el.classList.contains('esbd-armory-band') ||
+        el.classList.contains('esbd-armory-card') ||
+        el.classList.contains('esbd-armory-ticker') ||
+        el.classList.contains('esbd-founder-card') ||
+        el.classList.contains('esbd-coo-card') ||
+        el.classList.contains('esbd-ambassador-card') ||
         el.classList.contains('esbd-trusted-brand-card') ||
         el.classList.contains('esbd-excel-podium-card') ||
         el.classList.contains('esbd-creator-card-3d') ||
         el.classList.contains('esbd-brand-card-3d') ||
         el.tagName === 'ARTICLE' ||
+        el.tagName === 'FOOTER' ||
         el.closest('article') ||
         el.closest('.glass') ||
+        el.closest('#esbd-leadership-portfolio-root') ||
         el.closest('#esbd-ad-leaderboard-top') ||
         el.closest('#esbd-ad-mid-billboard') ||
         el.closest('#esbd-sponsors-showcase') ||
