@@ -509,3 +509,38 @@ footer.esbd-footer {
   border: 1px solid rgba(239, 68, 68, 0.42) !important;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.68), 0 0 28px rgba(16, 185, 129, 0.18), 0 0 20px rgba(239, 68, 68, 0.16) !important;
 }
+
+/* 11. Community Directory (/communities) "Where the players are" Side-by-Side Game Logos */
+[data-testid^="row-community-"] {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  background: rgba(13, 18, 25, 0.9) !important;
+}
+
+[data-testid^="row-community-"]:hover {
+  border-color: rgba(16, 185, 129, 0.52) !important;
+}
+
+[data-testid^="row-community-"] img {
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 9999px !important;
+  background: #ffffff !important;
+  padding: 2px !important;
+  object-fit: contain !important;
+  border: 2px solid rgba(16, 185, 129, 0.5) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.58), 0 0 18px rgba(16, 185, 129, 0.2) !important;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+[data-testid^="row-community-"]:hover img {
+  transform: scale(1.07) !important;
+  border-color: rgba(239, 68, 68, 0.72) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.68), 0 0 22px rgba(239, 68, 68, 0.28) !important;
+}
+
+@media (max-width: 639px) {
+  [data-testid^="row-community-"] img {
+    width: 46px !important;
+    height: 46px !important;
+  }
+}

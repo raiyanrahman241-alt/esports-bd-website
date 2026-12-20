@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <circle cx="128" cy="128" r="126" fill="#ffffff" stroke="#e2e8f0" stroke-width="4"/>
+  <g transform="translate(68, 34)">
+    <rect x="4" y="4" width="112" height="112" rx="14" fill="#c92b24"/>
+    <path d="M22 22 L98 98" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>
+    <path d="M22 24 L42 18 L34 38 Z" fill="#ffffff"/>
+    <path d="M98 96 L78 102 L86 82 Z" fill="#ffffff"/>
+    <circle cx="32" cy="88" r="11" fill="#ffffff"/>
+    <circle cx="88" cy="32" r="11" fill="#ffffff"/>
+  </g>
+  <text x="128" y="196" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="36" letter-spacing="2" fill="#0f172a">DOTA <tspan fill="#c92b24">2</tspan></text>
+</svg>

@@ -1217,7 +1217,31 @@ router.get('/clients', async (req, res) => {
 });
 
 router.get('/communities', (req, res) => {
-  return res.json(memoryStore.communities);
+  const iconFallback = {
+    'free-fire': '/img/games/free-fire.png',
+    'pubg-mobile': '/img/games/pubg-mobile.png',
+    'pubg-pc': '/img/games/pubg-pc.svg',
+    'efootball': '/img/games/efootball.png',
+    'clash-of-clans': '/img/games/clash-of-clans.png',
+    'clash-royale': '/img/games/clash-royale.png',
+    'mobile-legends': '/img/games/mobile-legends.png',
+    'valorant': '/img/games/valorant.png',
+    'ea-fc26': '/img/games/ea-fc26.png',
+    'cs2': '/img/games/cs2.png',
+    'cod-mobile': '/img/games/cod-mobile.png',
+    'cod-warzone': '/img/games/cod-warzone.svg',
+    'dota2': '/img/games/dota2.svg',
+    'marvel-rivals': '/img/games/marvel-rivals.svg',
+    'ps4-xbox': '/img/games/ps4-xbox.svg',
+    'honor-of-kings': '/img/games/honor-of-kings.png',
+    'genshin': '/img/games/genshin.png'
+  };
+  const enriched = (memoryStore.communities || []).map(c => ({
+    ...c,
+    gameIconUrl: c.gameIconUrl || iconFallback[c.gameId] || '/img/esbd-logo-512.png',
+    platform: c.platform || c.tag || 'ESBD COMMUNITY'
+  }));
+  return res.json(enriched);
 });
 
 router.get('/milestones', (req, res) => {
