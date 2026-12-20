@@ -1095,9 +1095,24 @@ router.get('/games', async (req, res) => {
 
 router.get('/tournaments', async (req, res) => {
   // Helper: build a nested game object the frontend card expects (e.game?.iconUrl)
-  function buildGameObj(gameId) {
-    const gameInfo = memoryStore.games.find(g => g.id === gameId || g.slug === gameId);
-    return gameInfo ? gameInfo : { id: gameId, name: gameId, iconUrl: `/img/games/${gameId}.png`, bannerUrl: `/img/games/${gameId}.png` };
+  function buildGameObj(t) {
+    const gameKey = t.gameId || (typeof t.game === 'string' ? t.game : t.game?.id) || '';
+    const gameInfo = memoryStore.games.find(g => g.id === gameKey || g.slug === gameKey || g.title?.toLowerCase() === String(gameKey).toLowerCase());
+    if (gameInfo) {
+      return {
+        ...gameInfo,
+        shortName: t.shortTitle || gameInfo.shortName || gameInfo.title,
+        iconUrl: t.logoUrl || gameInfo.iconUrl
+      };
+    }
+    return {
+      id: gameKey || t.id,
+      slug: gameKey || t.slug,
+      name: typeof t.game === 'string' ? t.game : (t.shortTitle || t.title),
+      shortName: t.shortTitle || (typeof t.game === 'string' ? t.game : 'Multi-title'),
+      iconUrl: t.logoUrl || '/img/esbd-logo-512.png',
+      bannerUrl: t.bannerUrl || '/img/gallery/arena-stage.jpg'
+    };
   }
 
   if (isSupabaseConfigured && supabase) {
@@ -1108,7 +1123,7 @@ router.get('/tournaments', async (req, res) => {
           id: t.id,
           slug: t.slug,
           title: t.title,
-          game: buildGameObj(t.game_id),  // nested game object with iconUrl
+          game: buildGameObj({ gameId: t.game_id, title: t.title, bannerUrl: t.banner_url }),
           gameId: t.game_id,
           format: t.format,
           status: t.status,
@@ -1121,6 +1136,7 @@ router.get('/tournaments', async (req, res) => {
           startDate: t.start_date,
           endDate: t.end_date,
           slots: t.max_slots,
+          maxSlots: t.max_slots,
           registeredCount: t.registered_count || 0,
           bannerUrl: t.banner_url || `/img/games/${t.game_id}.png`,
           rules: t.rules || [],
@@ -1132,10 +1148,11 @@ router.get('/tournaments', async (req, res) => {
       console.warn('Supabase tournaments query fallback:', err.message);
     }
   }
-  // Fallback: attach nested game objects
+  // Fallback: attach nested game objects & maxSlots
   return res.json(memoryStore.tournaments.map(t => ({
     ...t,
-    game: typeof t.game === 'string' ? buildGameObj(t.game) : (t.game || buildGameObj(t.gameId))
+    maxSlots: t.maxSlots || t.slots || 64,
+    game: typeof t.game === 'object' && t.game !== null ? { ...t.game, iconUrl: t.logoUrl || t.game.iconUrl } : buildGameObj(t)
   })));
 });
 
@@ -1147,9 +1164,32 @@ router.get('/tournaments/:slug', async (req, res) => {
     return res.status(404).json({ error: "Tournament not found." });
   }
 
+  function buildDetailGame(t) {
+    const gameKey = t.gameId || (typeof t.game === 'string' ? t.game : t.game?.id) || '';
+    const gameInfo = memoryStore.games.find(g => g.id === gameKey || g.slug === gameKey || g.title?.toLowerCase() === String(gameKey).toLowerCase());
+    if (gameInfo) {
+      return {
+        ...gameInfo,
+        shortName: t.shortTitle || gameInfo.shortName || gameInfo.title,
+        iconUrl: t.logoUrl || gameInfo.iconUrl
+      };
+    }
+    return {
+      id: gameKey || t.id,
+      slug: gameKey || t.slug,
+      name: typeof t.game === 'string' ? t.game : (t.shortTitle || t.title),
+      shortName: t.shortTitle || (typeof t.game === 'string' ? t.game : 'Multi-title'),
+      iconUrl: t.logoUrl || '/img/esbd-logo-512.png',
+      platform: t.region || 'PC / Console / Mobile'
+    };
+  }
+
   const enrichedTournament = {
     ...tournament,
-    game: typeof tournament.game === 'string' ? buildGameObj(tournament.game) : (tournament.game || buildGameObj(tournament.gameId))
+    maxSlots: tournament.maxSlots || tournament.slots || 64,
+    game: typeof tournament.game === 'object' && tournament.game !== null
+      ? { ...tournament.game, iconUrl: tournament.logoUrl || tournament.game.iconUrl }
+      : buildDetailGame(tournament)
   };
 
   const myReg = user ? (memoryStore.registrations || []).find(r => r.tournamentId === tournament.id && r.userId === user.id) : null;

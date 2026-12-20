@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="valBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#19090d"/>
+      <stop offset="100%" stop-color="#0b1018"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#valBg)" stroke="#ff4655" stroke-width="5"/>
+  <polygon points="54,48 118,126 54,126" fill="#ff4655"/>
+  <polygon points="202,48 202,94 160,144 128,144" fill="#ff4655"/>
+  <text x="128" y="182" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="28" letter-spacing="2.5" fill="#ffffff">VALORANT CUP</text>
+  <rect x="64" y="196" width="128" height="26" rx="13" fill="#ff4655"/>
+  <text x="128" y="214" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="13" letter-spacing="2" fill="#ffffff">BD · SEASON 2</text>
+</svg>
