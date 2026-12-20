@@ -102,18 +102,63 @@
     firstSection.parentElement.insertBefore(ticker, firstSection.nextSibling);
   }
 
+  // 5. Live CMS Site-Config Overrides (Logos, Ticker, Writings)
+  let cachedSiteConfig = null;
+  function applySiteConfigOverrides(cfg) {
+    if (!cfg) return;
+    if (cfg.brand) {
+      if (cfg.brand.navbarLogoUrl) {
+        document.querySelectorAll('header .logo-group img, .esbd-nav .logo-group img, [data-testid="logo-esbd"] img').forEach(img => {
+          if (img.src !== cfg.brand.navbarLogoUrl && !img.src.endsWith(cfg.brand.navbarLogoUrl)) {
+            img.src = cfg.brand.navbarLogoUrl;
+          }
+        });
+      }
+      if (cfg.brand.footerLogoUrl) {
+        document.querySelectorAll('footer img').forEach(img => {
+          if (img.alt && img.alt.toLowerCase().includes('esports') || img.alt.toLowerCase().includes('e-sports')) {
+            img.src = cfg.brand.footerLogoUrl;
+          }
+        });
+      }
+    }
+    if (Array.isArray(cfg.tickerItems) && cfg.tickerItems.length > 0) {
+      const track = document.querySelector('#esbd-armory-ticker .esbd-armory-ticker-track');
+      if (track) {
+        const html = [...cfg.tickerItems, ...cfg.tickerItems]
+          .map(t => `<span class="esbd-armory-ticker-item"><span class="esbd-armory-ticker-dot"></span>${t}</span>`)
+          .join('');
+        if (track.innerHTML !== html) track.innerHTML = html;
+      }
+    }
+  }
+
+  function loadLiveSiteConfig() {
+    fetch('/api/site-config')
+      .then(r => r.ok ? r.json() : null)
+      .then(res => {
+        if (res && res.config) {
+          cachedSiteConfig = res.config;
+          applySiteConfigOverrides(cachedSiteConfig);
+        }
+      })
+      .catch(() => {});
+  }
+
   let syncTimer = null;
   function syncArmoryUI() {
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
       applyArmorySectionBands();
       injectArmoryTicker();
+      if (cachedSiteConfig) applySiteConfigOverrides(cachedSiteConfig);
     }, 60);
   }
 
   function boot() {
     ensureScrollProgressBar();
     syncArmoryUI();
+    loadLiveSiteConfig();
     const obs = new MutationObserver(syncArmoryUI);
     const root = document.getElementById('root');
     if (root) obs.observe(root, { childList: true, subtree: false });

@@ -211,6 +211,46 @@ const memoryStore = {
     { id: "disp-1", matchId: "m-ff-02", raisedBy: "Delta_Ruler", reason: "Opponent used prohibited weapon attachment in round 2", status: "open", proofUrl: null, createdAt: new Date().toISOString() }
   ],
   contactMessages: [],
+  platformSettings: {
+    maintenanceMode: false,
+    autoBracketAdvance: true,
+    requireScreenshotProof: true,
+    payoutGateway: "bKash & Nagad Direct",
+    antiCheatEngine: "Active (Server-Authoritative)"
+  },
+  siteConfig: {
+    brand: {
+      siteName: "E-SPORTS BANGLADESH (ESBD)",
+      navbarLogoUrl: "/img/logo.png",
+      footerLogoUrl: "/img/logo.png",
+      faviconUrl: "/favicon.png",
+      footerTagline: "Bangladesh's premier esports tournament operations & broadcast production company."
+    },
+    hero: {
+      eyebrow: "ESPORTS BANGLADESH · SEASON 2026–2027",
+      headline: "Bangladesh's Arena. Built for Champions.",
+      subtitle: "Compete in Free Fire, PUBG Mobile, Valorant, CS2, eFootball & EA FC 26. Free entry, sponsor-funded prize pools, and AES-256 verified match rooms.",
+      primaryCtaText: "Join Tournaments",
+      secondaryCtaText: "Watch Live Arena",
+      heroBannerUrl: "/img/gallery/arena-stage.jpg"
+    },
+    tickerItems: [
+      "ESBD SEASON 2026 • NATIONAL ESPORTS INFRASTRUCTURE",
+      "FREE ENTRY TOURNAMENTS • SPONSOR-FUNDED PRIZE POOLS",
+      "AES-256 ENCRYPTED MATCH ROOM CREDENTIALS",
+      "2M+ COMMUNITY REACH • 85,000+ VERIFIED ATHLETES",
+      "PRO ARMORY SHOP • CUSTOM PC + FPS LAB • 0% EMI",
+      "14+ YEARS ON STAGE • WCG • COMMONWEALTH • IESF BALI"
+    ],
+    sections: {
+      trustedBrandsTitle: "Trusted by 100+ brands",
+      partnersEyebrow: "● ECOSYSTEM PARTNERS",
+      partnersTitle: "Official Partners & Sponsors",
+      partnersSubtitle: "Official Partners Coming Soon",
+      newsroomTitle: "ESBD Newsroom",
+      shopPromoTitle: "ESBD Gaming Shop"
+    }
+  },
   streams: [
     {
       id: "stream-01",
@@ -1815,11 +1855,16 @@ router.post('/matches/:id/result', (req, res) => {
 // -----------------------------------------------------------------------------
 // 5. ADMIN CONSOLE
 // -----------------------------------------------------------------------------
+router.get('/site-config', (req, res) => {
+  return res.json({ success: true, config: memoryStore.siteConfig });
+});
+
 router.get('/admin/overview', requireAdmin, (req, res) => {
   return res.json({
     totalTournaments: memoryStore.tournaments.length,
     activeTournaments: memoryStore.tournaments.filter(t => t.status === 'live' || t.status === 'registration_open').length,
-    totalPlayers: 85400,
+    totalPlayers: 85400 + Math.max(0, (memoryStore.users || []).length - 1),
+    registeredUsersCount: (memoryStore.users || []).length,
     registeredTeams: memoryStore.teams.length + 42,
     pendingSubmissions: memoryStore.submissions.filter(s => s.status === 'pending').length,
     openDisputes: memoryStore.disputes.filter(d => d.status === 'open').length,
@@ -1831,6 +1876,331 @@ router.get('/admin/overview', requireAdmin, (req, res) => {
 
 router.get('/admin/tournaments', requireAdmin, (req, res) => {
   return res.json(memoryStore.tournaments);
+});
+
+router.post('/admin/tournaments', requireAdmin, async (req, res) => {
+  const {
+    title, shortTitle, gameId, format, type, status,
+    prizePoolMinor, prizePoolText, entryFeeMinor, maxSlots,
+    sponsor, startDate, endDate, bannerUrl, logoUrl, description, rules
+  } = req.body || {};
+
+  if (!title || !gameId) {
+    return res.status(400).json({ error: 'Tournament Title and Game are required.' });
+  }
+
+  const slugBase = String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const id = `esbd-${slugBase.slice(0, 28)}-${Date.now().toString().slice(-4)}`;
+  const prizeMinor = Number(prizePoolMinor) || 5000000; // default 50,000 BDT
+  const feeMinor = Number(entryFeeMinor) || 0;
+  const slotsNum = Number(maxSlots) || 64;
+  const gameObj = (memoryStore.games || []).find(g => g.id === gameId || g.slug === gameId);
+
+  const newTournament = {
+    id,
+    slug: id,
+    title: String(title).trim(),
+    shortTitle: shortTitle ? String(shortTitle).trim() : String(title).trim(),
+    gameId: String(gameId).trim(),
+    game: gameObj ? { ...gameObj, iconUrl: logoUrl || gameObj.iconUrl } : String(gameId).trim(),
+    format: format || 'Squad (4v4)',
+    category: type || 'tournament',
+    status: status || 'registration_open',
+    prizePool: prizePoolText || `৳ ${(prizeMinor / 100).toLocaleString('en-BD')}`,
+    prizePoolMinor: prizeMinor,
+    currency: 'BDT',
+    entryFee: feeMinor === 0 ? 'Free' : `৳ ${(feeMinor / 100).toLocaleString('en-BD')}`,
+    entryFeeMinor: feeMinor,
+    sponsor: sponsor || 'ESBD Official',
+    startDate: startDate || new Date(Date.now() + 7 * 86400000).toISOString(),
+    endDate: endDate || new Date(Date.now() + 14 * 86400000).toISOString(),
+    slots: slotsNum,
+    maxSlots: slotsNum,
+    registeredCount: 0,
+    registeredTeams: [],
+    bannerUrl: bannerUrl || `/img/games/${gameId}.png`,
+    logoUrl: logoUrl || (gameObj ? gameObj.iconUrl : '/img/esbd-logo-512.png'),
+    description: description || 'Official E-SPORTS BANGLADESH sanctioned competition.',
+    rules: Array.isArray(rules) ? rules : String(rules || 'Standard ESBD Fair-Play Rules\nScreenshot proof required').split('\n').filter(Boolean),
+    bracket: { rounds: [] },
+    createdAt: new Date().toISOString()
+  };
+
+  memoryStore.tournaments.unshift(newTournament);
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      await supabase.from('tournaments').insert([{
+        id: newTournament.id,
+        slug: newTournament.slug,
+        title: newTournament.title,
+        game_id: newTournament.gameId,
+        format: newTournament.format,
+        status: newTournament.status,
+        prize_pool_minor: newTournament.prizePoolMinor,
+        entry_fee_minor: newTournament.entryFeeMinor,
+        max_slots: newTournament.maxSlots,
+        sponsor: newTournament.sponsor,
+        banner_url: newTournament.bannerUrl,
+        start_date: newTournament.startDate,
+        end_date: newTournament.endDate
+      }]);
+    } catch (err) {
+      console.warn('Supabase tournament insert fallback:', err.message);
+    }
+  }
+
+  return res.json({ success: true, message: 'Custom tournament/league created!', tournament: newTournament });
+});
+
+router.put('/admin/tournaments/:id', requireAdmin, (req, res) => {
+  const tournament = memoryStore.tournaments.find(t => t.id === req.params.id || t.slug === req.params.id);
+  if (!tournament) return res.status(404).json({ error: 'Tournament not found.' });
+
+  const fields = ['title', 'shortTitle', 'gameId', 'format', 'category', 'status', 'sponsor', 'bannerUrl', 'logoUrl', 'description', 'startDate', 'endDate'];
+  fields.forEach(f => {
+    if (req.body[f] !== undefined) tournament[f] = req.body[f];
+  });
+  if (req.body.prizePoolMinor !== undefined) {
+    tournament.prizePoolMinor = Number(req.body.prizePoolMinor) || 0;
+    tournament.prizePool = req.body.prizePoolText || `৳ ${(tournament.prizePoolMinor / 100).toLocaleString('en-BD')}`;
+  }
+  if (req.body.entryFeeMinor !== undefined) {
+    tournament.entryFeeMinor = Number(req.body.entryFeeMinor) || 0;
+    tournament.entryFee = tournament.entryFeeMinor === 0 ? 'Free' : `৳ ${(tournament.entryFeeMinor / 100).toLocaleString('en-BD')}`;
+  }
+  if (req.body.maxSlots !== undefined) {
+    tournament.maxSlots = Number(req.body.maxSlots) || 64;
+    tournament.slots = tournament.maxSlots;
+  }
+  if (req.body.rules !== undefined) {
+    tournament.rules = Array.isArray(req.body.rules) ? req.body.rules : String(req.body.rules).split('\n').filter(Boolean);
+  }
+  return res.json({ success: true, message: 'Tournament updated!', tournament });
+});
+
+router.delete('/admin/tournaments/:id', requireAdmin, (req, res) => {
+  const idx = memoryStore.tournaments.findIndex(t => t.id === req.params.id || t.slug === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Tournament not found.' });
+  const [removed] = memoryStore.tournaments.splice(idx, 1);
+  return res.json({ success: true, message: `Deleted ${removed.title}` });
+});
+
+// -----------------------------------------------------------------------------
+// 5B. ADMIN PLAYER / GAMER REGISTRATION & MANAGEMENT
+// -----------------------------------------------------------------------------
+router.get('/admin/users', requireAdmin, (req, res) => {
+  const q = String(req.query.q || '').trim().toLowerCase();
+  const role = String(req.query.role || '').trim().toLowerCase();
+  let users = (memoryStore.users || []).map(u => ({
+    id: u.id,
+    ign: u.ign,
+    displayName: u.displayName,
+    email: u.email,
+    phone: u.phone || '',
+    role: u.role || 'player',
+    teamName: u.teamName || '',
+    gameFocus: u.gameFocus || 'Free Fire',
+    avatarUrl: u.avatarUrl || '/img/esbd-logo-512.png',
+    walletBalanceMinor: u.walletBalanceMinor || 0,
+    verified: u.verified !== false,
+    status: u.status || 'active',
+    authMethod: u.authMethod || 'email',
+    createdAt: u.createdAt
+  }));
+
+  if (role && role !== 'all') {
+    users = users.filter(u => String(u.role).toLowerCase() === role);
+  }
+  if (q) {
+    users = users.filter(u =>
+      String(u.ign || '').toLowerCase().includes(q) ||
+      String(u.displayName || '').toLowerCase().includes(q) ||
+      String(u.email || '').toLowerCase().includes(q) ||
+      String(u.phone || '').toLowerCase().includes(q) ||
+      String(u.teamName || '').toLowerCase().includes(q)
+    );
+  }
+  return res.json({ success: true, count: users.length, users });
+});
+
+router.post('/admin/users', requireAdmin, async (req, res) => {
+  const { ign, displayName, email, phone, password, role, teamName, gameFocus, walletBDT, avatarUrl } = req.body || {};
+  if (!ign || !email) {
+    return res.status(400).json({ error: 'IGN and Email are required to register a gamer.' });
+  }
+  const cleanEmail = String(email).trim().toLowerCase();
+  if ((memoryStore.users || []).some(u => String(u.email || '').toLowerCase() === cleanEmail)) {
+    return res.status(409).json({ error: 'A user with this email already exists.' });
+  }
+
+  const userId = `usr-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+  const rawPass = password || 'EsbdGamer@2026!';
+  const passHash = await bcrypt.hash(rawPass, 10);
+
+  const newUser = {
+    id: userId,
+    ign: String(ign).trim(),
+    displayName: displayName ? String(displayName).trim() : String(ign).trim(),
+    email: cleanEmail,
+    phone: phone ? String(phone).trim() : '',
+    role: role || 'player',
+    teamName: teamName ? String(teamName).trim() : '',
+    gameFocus: gameFocus || 'Free Fire',
+    avatarUrl: avatarUrl || '/img/esbd-logo-512.png',
+    walletBalanceMinor: Math.max(0, Math.round((Number(walletBDT) || 0) * 100)),
+    verified: true,
+    status: 'active',
+    authMethod: 'admin-registered',
+    createdAt: new Date().toISOString()
+  };
+
+  memoryStore.users.push(newUser);
+  memoryStore.passwords[userId] = passHash;
+
+  return res.json({ success: true, message: `Gamer "${newUser.ign}" registered successfully!`, user: newUser });
+});
+
+router.patch('/admin/users/:id', requireAdmin, (req, res) => {
+  const user = (memoryStore.users || []).find(u => u.id === req.params.id);
+  if (!user) return res.status(404).json({ error: 'Player/User not found.' });
+
+  const allowed = ['ign', 'displayName', 'email', 'phone', 'role', 'teamName', 'gameFocus', 'avatarUrl', 'status', 'verified'];
+  allowed.forEach(k => {
+    if (req.body[k] !== undefined) user[k] = req.body[k];
+  });
+  if (req.body.walletBDT !== undefined) {
+    user.walletBalanceMinor = Math.max(0, Math.round(Number(req.body.walletBDT) * 100));
+  }
+  return res.json({ success: true, message: `Updated ${user.ign}`, user });
+});
+
+router.delete('/admin/users/:id', requireAdmin, (req, res) => {
+  if (req.params.id === 'admin-primary-001') {
+    return res.status(403).json({ error: 'Primary Head Admin account cannot be deleted.' });
+  }
+  const idx = (memoryStore.users || []).findIndex(u => u.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'User not found.' });
+  const [removed] = memoryStore.users.splice(idx, 1);
+  delete memoryStore.passwords[req.params.id];
+  return res.json({ success: true, message: `Removed user ${removed.ign}` });
+});
+
+router.get('/admin/registrations', requireAdmin, (req, res) => {
+  const regs = [];
+  (memoryStore.tournaments || []).forEach(t => {
+    (t.registeredTeams || []).forEach(team => {
+      regs.push({
+        tournamentId: t.id,
+        tournamentTitle: t.title,
+        gameId: t.gameId,
+        teamId: team.id,
+        teamName: team.name,
+        captain: team.captain || team.ign || 'Captain',
+        registeredAt: team.registeredAt || t.createdAt
+      });
+    });
+  });
+  return res.json({ success: true, registrations: regs.concat(memoryStore.registrations || []) });
+});
+
+// -----------------------------------------------------------------------------
+// 5C. ADMIN SECTIONS, WRITINGS, IMAGES & LOGOS CMS
+// -----------------------------------------------------------------------------
+router.get('/admin/site-config', requireAdmin, (req, res) => {
+  return res.json({ success: true, config: memoryStore.siteConfig });
+});
+
+router.put('/admin/site-config', requireAdmin, (req, res) => {
+  const body = req.body || {};
+  if (body.brand) memoryStore.siteConfig.brand = { ...memoryStore.siteConfig.brand, ...body.brand };
+  if (body.hero) memoryStore.siteConfig.hero = { ...memoryStore.siteConfig.hero, ...body.hero };
+  if (Array.isArray(body.tickerItems)) memoryStore.siteConfig.tickerItems = body.tickerItems.filter(Boolean);
+  if (body.sections) memoryStore.siteConfig.sections = { ...memoryStore.siteConfig.sections, ...body.sections };
+  return res.json({ success: true, message: 'Site writings, logos & section settings updated!', config: memoryStore.siteConfig });
+});
+
+router.post('/admin/upload-media', requireAdmin, async (req, res) => {
+  try {
+    const { imageBase64, filename, folder } = req.body || {};
+    if (!imageBase64) return res.status(400).json({ error: 'Image data is required.' });
+    const matches = String(imageBase64).match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
+    const ext = matches ? matches[1].replace('svg+xml', 'svg') : 'png';
+    const base64Data = matches ? matches[2] : imageBase64;
+    const buffer = Buffer.from(base64Data, 'base64');
+    const cleanFolder = String(folder || 'uploads').replace(/[^a-zA-Z0-9_-]/g, '');
+    const safeName = `${Date.now()}-${String(filename || 'asset').replace(/[^a-zA-Z0-9._-]/g, '_').replace(/\.(png|jpg|jpeg|webp|svg)$/i, '')}.${ext}`;
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data: uploadData, error: uploadErr } = await supabase.storage
+          .from('match-proofs')
+          .upload(`cms/${cleanFolder}/${safeName}`, buffer, { contentType: `image/${ext === 'svg' ? 'svg+xml' : ext}`, upsert: true });
+        if (!uploadErr && uploadData) {
+          const { data: pub } = supabase.storage.from('match-proofs').getPublicUrl(`cms/${cleanFolder}/${safeName}`);
+          if (pub && pub.publicUrl) {
+            return res.json({ success: true, url: pub.publicUrl, storage: 'supabase' });
+          }
+        }
+      } catch (_) {}
+    }
+
+    const dirPub = path.join(__dirname, '..', 'public', 'img', cleanFolder);
+    const dirRoot = path.join(__dirname, '..', 'img', cleanFolder);
+    try {
+      if (!fs.existsSync(dirPub)) fs.mkdirSync(dirPub, { recursive: true });
+      if (!fs.existsSync(dirRoot)) fs.mkdirSync(dirRoot, { recursive: true });
+      fs.writeFileSync(path.join(dirPub, safeName), buffer);
+      fs.writeFileSync(path.join(dirRoot, safeName), buffer);
+    } catch (e) {
+      console.warn('CMS local write warning:', e.message);
+    }
+
+    return res.json({ success: true, url: `/img/${cleanFolder}/${safeName}`, storage: 'local' });
+  } catch (err) {
+    return res.status(500).json({ error: 'Media upload failed: ' + err.message });
+  }
+});
+
+const CMS_SECTIONS = ['clients', 'influencers', 'milestones', 'gallery', 'news', 'staff', 'communities', 'games'];
+
+router.get('/admin/content/:section', requireAdmin, (req, res) => {
+  const sec = req.params.section;
+  if (!CMS_SECTIONS.includes(sec)) return res.status(400).json({ error: 'Invalid section.' });
+  return res.json({ success: true, section: sec, items: memoryStore[sec] || [] });
+});
+
+router.post('/admin/content/:section', requireAdmin, (req, res) => {
+  const sec = req.params.section;
+  if (!CMS_SECTIONS.includes(sec)) return res.status(400).json({ error: 'Invalid section.' });
+  const item = {
+    id: `${sec.slice(0, 4)}-${Date.now()}`,
+    ...req.body,
+    createdAt: new Date().toISOString()
+  };
+  memoryStore[sec] = memoryStore[sec] || [];
+  memoryStore[sec].unshift(item);
+  return res.json({ success: true, message: `Added item to ${sec}`, item });
+});
+
+router.put('/admin/content/:section/:id', requireAdmin, (req, res) => {
+  const sec = req.params.section;
+  if (!CMS_SECTIONS.includes(sec)) return res.status(400).json({ error: 'Invalid section.' });
+  const list = memoryStore[sec] || [];
+  const item = list.find(i => i.id === req.params.id || i.slug === req.params.id);
+  if (!item) return res.status(404).json({ error: 'Item not found.' });
+  Object.assign(item, req.body);
+  return res.json({ success: true, message: `Updated ${sec} item`, item });
+});
+
+router.delete('/admin/content/:section/:id', requireAdmin, (req, res) => {
+  const sec = req.params.section;
+  if (!CMS_SECTIONS.includes(sec)) return res.status(400).json({ error: 'Invalid section.' });
+  const list = memoryStore[sec] || [];
+  const idx = list.findIndex(i => i.id === req.params.id || i.slug === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Item not found.' });
+  list.splice(idx, 1);
+  return res.json({ success: true, message: `Deleted item from ${sec}` });
 });
 
 router.post('/admin/tournaments/:id/status', requireAdmin, (req, res) => {
@@ -2019,13 +2389,12 @@ router.get('/admin/messages', requireAdmin, (req, res) => {
 });
 
 router.get('/admin/settings', requireAdmin, (req, res) => {
-  return res.json({
-    maintenanceMode: false,
-    autoBracketAdvance: true,
-    requireScreenshotProof: true,
-    payoutGateway: "bKash & Nagad Direct",
-    antiCheatEngine: "Active (Server-Authoritative)"
-  });
+  return res.json(memoryStore.platformSettings);
+});
+
+router.put('/admin/settings', requireAdmin, (req, res) => {
+  memoryStore.platformSettings = { ...memoryStore.platformSettings, ...(req.body || {}) };
+  return res.json({ success: true, settings: memoryStore.platformSettings });
 });
 
 // -----------------------------------------------------------------------------
