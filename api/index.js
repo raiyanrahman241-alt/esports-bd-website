@@ -64,13 +64,18 @@ const fs = require('fs');
 // Middleware
 app.use(cors({
   origin: function(origin, callback) {
+    if (!origin) return callback(null, true);
     const allowed = [
       process.env.SITE_URL,
-      'http://localhost:3000',
-      'http://127.0.0.1:3000',
-      'https://esportsbd.vercel.app'
+      'https://esports-bd-website.vercel.app',
+      'https://esportsbd.vercel.app',
+      'http://localhost',
+      'http://127.0.0.1'
     ].filter(Boolean);
-    if (!origin || allowed.some(o => origin.startsWith(o))) return callback(null, true);
+    const isAllowed =
+      allowed.some(o => origin.startsWith(o)) ||
+      /^https:\/\/esports-bd-website[a-z0-9-]*\.vercel\.app$/i.test(origin);
+    if (isAllowed) return callback(null, true);
     callback(new Error('Not allowed by CORS'));
   },
   credentials: true
