@@ -33,38 +33,79 @@
 
 .esbd-founder-grid {
   display: grid;
-  grid-template-columns: 340px 1fr;
+  grid-template-columns: 320px 1fr;
   gap: 2.2rem;
-  align-items: start;
+  align-items: center;
 }
 
-.esbd-founder-portrait-wrap {
+.esbd-founder-avatar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.05rem;
+}
+
+.esbd-founder-circle-wrap {
   position: relative;
-  border-radius: 18px;
+  width: 280px;
+  height: 280px;
+  max-width: 100%;
+  border-radius: 9999px;
   overflow: hidden;
-  border: 1.5px solid rgba(16, 185, 129, 0.5);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.75), 0 0 28px rgba(16, 185, 129, 0.22);
-  background: #07090c;
+  border: 3px solid rgba(16, 185, 129, 0.7);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.8), 0 0 38px rgba(16, 185, 129, 0.28), 0 0 22px rgba(239, 68, 68, 0.16);
+  background: radial-gradient(circle at center, #262930 0%, #07090c 72%);
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
-.esbd-founder-portrait-wrap img {
+.esbd-founder-circle-wrap img {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  height: 100%;
   object-fit: cover;
-  object-position: top center;
+  object-position: center 48%;
+  transform: scale(1.22);
   display: block;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.esbd-founder-card:hover .esbd-founder-portrait-wrap img {
-  transform: scale(1.03);
+.esbd-founder-circle-wrap:hover,
+.esbd-founder-circle-wrap:focus-visible {
+  transform: translateY(-4px) scale(1.02);
+  border-color: rgba(239, 68, 68, 0.85);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.85), 0 0 42px rgba(239, 68, 68, 0.3), 0 0 28px rgba(16, 185, 129, 0.25);
+  outline: none;
 }
 
-.esbd-founder-portrait-overlay {
-  position: absolute;
-  inset: auto 0 0 0;
-  padding: 1.2rem 1rem 1rem;
-  background: linear-gradient(0deg, rgba(5, 7, 10, 0.96) 0%, rgba(5, 7, 10, 0.7) 65%, transparent 100%);
+.esbd-founder-circle-wrap:hover img {
+  transform: scale(1.27);
+}
+
+.esbd-founder-avatar-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.esbd-circle-cta-hint {
+  margin-top: 0.65rem;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.48);
+  color: #34d399;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.esbd-circle-cta-hint:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.65);
+  color: #fca5a5;
 }
 
 .esbd-role-pill-row {
@@ -550,8 +591,8 @@
 }
 
 .esbd-leader-modal-box {
-  width: min(820px, 100%);
-  max-height: 90vh;
+  width: min(960px, 100%);
+  max-height: 92vh;
   overflow-y: auto;
   background: #0b0f16;
   border: 1px solid rgba(16, 185, 129, 0.48);
@@ -561,20 +602,267 @@
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
 }
 
+.esbd-modal-profile-grid {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 1.6rem;
+  align-items: start;
+}
+
+.esbd-modal-poster-grid {
+  grid-template-columns: 340px 1fr;
+}
+
+.esbd-modal-portrait-frame {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.esbd-modal-portrait-frame img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.esbd-modal-poster-frame {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid rgba(16, 185, 129, 0.52);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.8), 0 0 32px rgba(56, 189, 248, 0.18);
+  background: #07090c;
+}
+
+.esbd-modal-poster-frame img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* ---------- 6. FOUNDER SOCIAL LINKS ---------- */
+.esbd-social-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.05rem;
+}
+
+.esbd-social-row-compact {
+  margin-top: 0;
+  gap: 0.45rem;
+}
+
+.esbd-social-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f8fafc;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.esbd-social-chip:hover {
+  transform: translateY(-2px);
+}
+
+.esbd-social-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.esbd-soc-fb {
+  border-color: rgba(24, 119, 242, 0.55);
+  background: rgba(24, 119, 242, 0.16);
+  color: #93c5fd;
+}
+.esbd-soc-fb:hover {
+  background: rgba(24, 119, 242, 0.28);
+  box-shadow: 0 0 18px rgba(24, 119, 242, 0.38);
+  color: #ffffff;
+}
+
+.esbd-soc-ig {
+  border-color: rgba(236, 72, 153, 0.55);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(236, 72, 153, 0.18));
+  color: #f9a8d4;
+}
+.esbd-soc-ig:hover {
+  border-color: rgba(236, 72, 153, 0.85);
+  box-shadow: 0 0 18px rgba(236, 72, 153, 0.38);
+  color: #ffffff;
+}
+
+.esbd-soc-in {
+  border-color: rgba(14, 165, 233, 0.55);
+  background: rgba(14, 165, 233, 0.16);
+  color: #7dd3fc;
+}
+.esbd-soc-in:hover {
+  background: rgba(14, 165, 233, 0.28);
+  box-shadow: 0 0 18px rgba(14, 165, 233, 0.38);
+  color: #ffffff;
+}
+
+.esbd-soc-yt {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+}
+.esbd-soc-yt:hover {
+  background: rgba(239, 68, 68, 0.28);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.38);
+  color: #ffffff;
+}
+
+.esbd-soc-dc {
+  border-color: rgba(99, 102, 241, 0.55);
+  background: rgba(99, 102, 241, 0.16);
+  color: #c7d2fe;
+}
+.esbd-soc-dc:hover {
+  background: rgba(99, 102, 241, 0.28);
+  box-shadow: 0 0 18px rgba(99, 102, 241, 0.38);
+  color: #ffffff;
+}
+
+/* ---------- 7. BRANDS IN THE WINNER'S CIRCLE (VIBRANT COLORS) ---------- */
+.esbd-winners-circle-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 1rem !important;
+  background: transparent !important;
+  border: none !important;
+  overflow: visible !important;
+}
+
+.esbd-winners-brand-card {
+  position: relative;
+  height: 7.2rem !important;
+  border-radius: 16px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  overflow: hidden !important;
+  padding: 1.25rem !important;
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease !important;
+}
+
+.esbd-winners-brand-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  opacity: 0.9;
+}
+
+.esbd-winners-brand-card:hover {
+  transform: translateY(-4px) scale(1.03);
+}
+
+.esbd-winners-brand-card img {
+  max-height: 2.75rem !important;
+  opacity: 1 !important;
+  transition: transform 0.28s ease, filter 0.28s ease !important;
+}
+
+.esbd-winners-brand-card:hover img {
+  transform: scale(1.08);
+}
+
+/* Brand-specific authentic color gradients & colored logo filters */
+.esbd-winners-brand-card[data-brand-key="asus"] {
+  background: linear-gradient(145deg, rgba(239, 68, 68, 0.24), rgba(14, 20, 32, 0.94)) !important;
+  border-color: rgba(239, 68, 68, 0.58) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(239, 68, 68, 0.18) !important;
+}
+.esbd-winners-brand-card[data-brand-key="asus"]::before { background: linear-gradient(90deg, #ef4444, #38bdf8); }
+.esbd-winners-brand-card[data-brand-key="asus"] img {
+  filter: brightness(0.66) sepia(1) hue-rotate(316deg) saturate(6.5) drop-shadow(0 0 14px rgba(239, 68, 68, 0.85)) !important;
+}
+
+.esbd-winners-brand-card[data-brand-key="gigabyte"] {
+  background: linear-gradient(145deg, rgba(249, 115, 22, 0.24), rgba(14, 20, 32, 0.94)) !important;
+  border-color: rgba(249, 115, 22, 0.58) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(249, 115, 22, 0.18) !important;
+}
+.esbd-winners-brand-card[data-brand-key="gigabyte"]::before { background: linear-gradient(90deg, #f97316, #facc15); }
+.esbd-winners-brand-card[data-brand-key="gigabyte"] img {
+  filter: brightness(0.72) sepia(1) hue-rotate(348deg) saturate(7.5) drop-shadow(0 0 14px rgba(249, 115, 22, 0.88)) !important;
+}
+
+.esbd-winners-brand-card[data-brand-key="msi"] {
+  background: linear-gradient(145deg, rgba(225, 29, 72, 0.24), rgba(14, 20, 32, 0.94)) !important;
+  border-color: rgba(244, 63, 94, 0.58) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(244, 63, 94, 0.18) !important;
+}
+.esbd-winners-brand-card[data-brand-key="msi"]::before { background: linear-gradient(90deg, #e11d48, #f97316); }
+.esbd-winners-brand-card[data-brand-key="msi"] img {
+  filter: brightness(0.68) sepia(1) hue-rotate(318deg) saturate(7) contrast(1.15) drop-shadow(0 0 14px rgba(225, 29, 72, 0.88)) !important;
+}
+
+.esbd-winners-brand-card[data-brand-key="thermaltake"] {
+  background: linear-gradient(145deg, rgba(168, 85, 247, 0.24), rgba(14, 20, 32, 0.94)) !important;
+  border-color: rgba(168, 85, 247, 0.58) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(168, 85, 247, 0.18) !important;
+}
+.esbd-winners-brand-card[data-brand-key="thermaltake"]::before { background: linear-gradient(90deg, #a855f7, #ec4899); }
+.esbd-winners-brand-card[data-brand-key="thermaltake"] img {
+  filter: brightness(0.7) sepia(1) hue-rotate(232deg) saturate(5.5) drop-shadow(0 0 14px rgba(168, 85, 247, 0.88)) !important;
+}
+
+.esbd-winners-brand-card[data-brand-key="viewsonic"] {
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.24), rgba(14, 20, 32, 0.94)) !important;
+  border-color: rgba(56, 189, 248, 0.58) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(56, 189, 248, 0.18) !important;
+}
+.esbd-winners-brand-card[data-brand-key="viewsonic"]::before { background: linear-gradient(90deg, #38bdf8, #06b6d4); }
+.esbd-winners-brand-card[data-brand-key="viewsonic"] img {
+  filter: brightness(0.72) sepia(1) hue-rotate(155deg) saturate(5.8) drop-shadow(0 0 14px rgba(56, 189, 248, 0.88)) !important;
+}
+
+.esbd-winners-brand-card[data-brand-key="zotac"] {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(14, 20, 32, 0.94)) !important;
+  border-color: rgba(16, 185, 129, 0.58) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(16, 185, 129, 0.18) !important;
+}
+.esbd-winners-brand-card[data-brand-key="zotac"]::before { background: linear-gradient(90deg, #10b981, #facc15); }
+.esbd-winners-brand-card[data-brand-key="zotac"] img {
+  filter: brightness(0.72) sepia(1) hue-rotate(85deg) saturate(5.5) drop-shadow(0 0 14px rgba(16, 185, 129, 0.88)) !important;
+}
+
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 1024px) {
   .esbd-founder-grid { grid-template-columns: 1fr; }
-  .esbd-founder-portrait-wrap { max-width: 360px; }
-  .esbd-coo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .esbd-founder-circle-wrap { width: 250px; height: 250px; }
+  .esbd-modal-poster-grid { grid-template-columns: 280px 1fr; }
   .esbd-ambassador-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .esbd-modal-profile-grid,
+  .esbd-modal-poster-grid {
+    grid-template-columns: 1fr;
+  }
+  .esbd-winners-circle-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
 
 @media (max-width: 680px) {
   .esbd-founder-card { padding: 1.25rem; }
+  .esbd-founder-circle-wrap { width: 215px; height: 215px; }
   .esbd-founder-stats,
   .esbd-ptab-list,
-  .esbd-founder-gallery-strip,
-  .esbd-coo-grid {
+  .esbd-founder-gallery-strip {
     grid-template-columns: 1fr;
   }
   .esbd-ambassador-card {

@@ -1,15 +1,61 @@
 /**
  * E-SPORTS BANGLADESH (ESBD) — FOUNDER PORTFOLIO & LEADERSHIP SHOWCASE
- * Enhances /about -> LEADERSHIP ("The people behind ESBD") with:
- *   1. Big in-depth profile view of Sumit Saha Ron (CEO & FOUNDER)
- *   2. Dedicated 3 COOs Executive Operations section
- *   3. Dedicated Bigger-View ESBD Ambassadors section
+ * Enhances /about & /team -> LEADERSHIP ("The people behind ESBD") with:
+ *   1. Main CEO & Founder card featuring circular headshot + social links
+ *   2. Inner full-profile / portfolio modal featuring the full WCG x ESBD Founder poster
+ *   3. Dedicated Bigger-View ESBD Ambassadors section (COOs removed per latest mandate)
+ *   4. Vivid brand colors on "Brands we've put in the winner's circle"
  */
 (function () {
   'use strict';
 
   if (window.__ESBD_LEADERSHIP_INIT__) return;
   window.__ESBD_LEADERSHIP_INIT__ = true;
+
+  const FOUNDER_SOCIALS = [
+    {
+      id: 'facebook',
+      label: 'Facebook',
+      url: 'https://www.facebook.com/esportsbd',
+      colorClass: 'esbd-soc-fb',
+      icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99C18.34 21.13 22 16.99 22 12z"/></svg>',
+    },
+    {
+      id: 'fb-group',
+      label: 'FB Community',
+      url: 'https://facebook.com/groups/esbd',
+      colorClass: 'esbd-soc-fb',
+      icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    },
+    {
+      id: 'instagram',
+      label: 'Instagram',
+      url: 'https://www.instagram.com/esportsbd',
+      colorClass: 'esbd-soc-ig',
+      icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+    },
+    {
+      id: 'linkedin',
+      label: 'LinkedIn',
+      url: 'https://www.linkedin.com/company/esports-bangladesh',
+      colorClass: 'esbd-soc-in',
+      icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>',
+    },
+    {
+      id: 'youtube',
+      label: 'YouTube',
+      url: 'https://www.youtube.com/@esportsbd',
+      colorClass: 'esbd-soc-yt',
+      icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/></svg>',
+    },
+    {
+      id: 'discord',
+      label: 'Discord',
+      url: 'https://discord.gg/esbd',
+      colorClass: 'esbd-soc-dc',
+      icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>',
+    },
+  ];
 
   const FOUNDER_DATA = {
     id: 'sumit-s-ron',
@@ -18,18 +64,20 @@
     role: 'CEO & FOUNDER',
     secondaryRole: "Country Head — Let's Game Now (LGN) Bangladesh",
     tagline: '"The Architect of Bangladesh\'s Esports Ecosystem"',
-    imageUrl: '/img/team/sumit-s-ron.jpg',
+    imageUrl: '/img/team/sumit-s-ron-circle.jpg',
+    portfolioImageUrl: '/img/team/sumit-s-ron-portfolio.jpg',
     phone: '+880 1892 575999',
     email: 'sumit@e-sportsbd.com',
     location: 'Dhaka, Bangladesh',
     summary:
       "Sumit isn't just a former champion—he's a builder. A former professional FIFA player active since 2009 and CEO & Founder of E-SPORTS BANGLADESH since 2012, he brings the mindset of a top athlete into running high-impact events, shaping campus & creator communities, and positioning Bangladesh to stand shoulder-to-shoulder with Asia's leading esports hubs.",
     stats: [
-      { value: '2009+', label: 'Active in Esports' },
-      { value: '100+', label: 'Major Tournaments' },
+      { value: '16+', label: 'Years in Esports' },
+      { value: '500+', label: 'Events Organized' },
       { value: '18+', label: 'Countries Reached' },
       { value: '11+', label: 'University Hubs' },
     ],
+    socials: FOUNDER_SOCIALS,
     tabs: {
       roles: [
         {
@@ -56,7 +104,7 @@
         },
         {
           title: 'Esports Summit Atlanta, USA (2023) — 1st Asian Speaker',
-          desc: 'Represented Bangladesh alongside NASEF, Twitch, DreamHack & Lenovo; the only Asian speaker spotlighting South Asia\'s esports future.',
+          desc: "Represented Bangladesh alongside NASEF, Twitch, DreamHack & Lenovo; the only Asian speaker spotlighting South Asia's esports future.",
         },
         {
           title: 'World Cyber Games (WCG) — Since 2012 to South Asia 2026',
@@ -70,7 +118,7 @@
       events: [
         {
           title: 'Digital World Gaming Championship 2017',
-          desc: 'Flagship large-scale LAN bringing together 1,000+ gamers—a landmark milestone in Bangladesh\'s competitive gaming history.',
+          desc: "Flagship large-scale LAN bringing together 1,000+ gamers—a landmark milestone in Bangladesh's competitive gaming history.",
         },
         {
           title: 'Valorant Cup Bangladesh & National Telco Warfare 2024',
@@ -93,48 +141,6 @@
       ],
     },
   };
-
-  const DEFAULT_COOS = [
-    {
-      id: 'taksib-amin-khan',
-      name: 'TAKSIB AMIN KHAN',
-      role: 'COO',
-      division: 'Partnerships, Hardware & Creator Relations',
-      imageUrl: '/img/team/taksib-amin-khan.jpg',
-      bio: 'Chief Operating Officer managing enterprise hardware partnerships, creator roster relations, and nationwide tournament event operations.',
-      highlights: [
-        'Leads ESBD Pro Armory OEM alliances (ASUS ROG, MSI, Gigabyte, ViewSonic, Thermaltake, ZOTAC)',
-        'Directs 50M+ combined creator & influencer activations across Bangladesh',
-        'Oversees nationwide LAN logistics, venue partners & campus festivals',
-      ],
-    },
-    {
-      id: 'md-mahdiul-alam',
-      name: 'Md. Mahdiul Alam',
-      role: 'COO',
-      division: '4K Broadcast, Stage Tech & Global Ops',
-      imageUrl: '/img/team/md-mahdiul-alam.jpg',
-      bio: 'Chief Operating Officer directing 4K multi-stream arena broadcasting, stage visual engineering, and Commonwealth Esports Championships team operations.',
-      highlights: [
-        'Architects 4K multi-camera simulcast production to YouTube, Facebook & Twitch',
-        'Directs real-time AR broadcast HUDs, LED arena stages & caster desks',
-        'Led Team Bangladesh operations for Commonwealth & IESF international championships',
-      ],
-    },
-    {
-      id: 'gazi-rahman',
-      name: 'GAZI RAHMAN',
-      role: 'COO',
-      division: 'Tournament Integrity, Rulesets & Refereeing',
-      imageUrl: '/img/team/gazi-rahman.jpg',
-      bio: 'Chief Operating Officer overseeing tournament rulesets, live refereeing panels, anti-cheat validation, and national competitive integrity.',
-      highlights: [
-        'Governs official competitive rulebooks across Free Fire, PUBG Mobile, Valorant, CS2 & eFootball',
-        'Leads live match refereeing, screenshot score verification & dispute rulings',
-        'Enforces anti-cheat, emulator bans & fair-play standards across all brackets',
-      ],
-    },
-  ];
 
   const DEFAULT_AMBASSADORS = [
     {
@@ -191,6 +197,23 @@
     return cachedStaff;
   }
 
+  function renderSocialLinks(socials, compact) {
+    return `
+      <div class="esbd-social-row ${compact ? 'esbd-social-row-compact' : ''}">
+        ${(socials || FOUNDER_SOCIALS)
+          .map(
+            (s) => `
+          <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="esbd-social-chip ${s.colorClass || ''}" aria-label="${s.label}" title="${s.label}">
+            <span class="esbd-social-ico">${s.icon}</span>
+            <span>${s.label}</span>
+          </a>
+        `
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
   function ensureModal() {
     let modal = document.getElementById('esbd-leader-modal');
     if (!modal) {
@@ -209,15 +232,17 @@
     const modal = ensureModal();
     const body = document.getElementById('esbd-leader-modal-body');
     const highlights = (person.highlights || []).map((h) => `<li><strong>Verified Mandate</strong>${h}</li>`).join('');
+    const modalImg = person.portfolioImageUrl || person.imageUrl;
+    const isPoster = Boolean(person.portfolioImageUrl);
 
     body.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:1.2rem; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.8rem;">
         <span class="esbd-pill-emerald">${kindLabel}</span>
         <button type="button" id="esbd-close-leader-modal" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#fff; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:700;">Close ✕</button>
       </div>
-      <div style="display:grid; grid-template-columns:220px 1fr; gap:1.5rem; align-items:start;">
-        <div style="border-radius:14px; overflow:hidden; border:1px solid rgba(16,185,129,0.45);">
-          <img src="${person.imageUrl}" alt="${person.name}" style="width:100%; aspect-ratio:4/5; object-fit:cover; object-position:top center; display:block;" />
+      <div class="esbd-modal-profile-grid ${isPoster ? 'esbd-modal-poster-grid' : ''}">
+        <div class="${isPoster ? 'esbd-modal-poster-frame' : 'esbd-modal-portrait-frame'}">
+          <img src="${modalImg}" alt="${person.name} — Full Portfolio" />
         </div>
         <div>
           <h3 style="font-family:'Oxanium',sans-serif; font-size:1.75rem; font-weight:800; color:#fff;">${person.name}</h3>
@@ -225,6 +250,7 @@
             ${person.handle ? `${person.handle} · ` : ''}${person.division || person.specialty || person.role}
           </div>
           <p style="color:#cbd5e1; font-size:0.92rem; line-height:1.65; margin-top:0.9rem;">${person.bio || person.summary || ''}</p>
+          ${person.socials ? `<div style="margin-top:1rem;"><div style="font-family:'JetBrains Mono',monospace; font-size:0.68rem; text-transform:uppercase; letter-spacing:0.14em; color:#94a3b8; margin-bottom:0.5rem;">Official Socials &amp; Channels</div>${renderSocialLinks(person.socials, true)}</div>` : ''}
           ${highlights ? `<ul class="esbd-ptab-list" style="grid-template-columns:1fr; margin-top:1rem;">${highlights}</ul>` : ''}
         </div>
       </div>
@@ -268,22 +294,23 @@
   }
 
   function buildPortfolioHTML(staffList) {
-    const apiCoos = staffList.filter((m) => m.kind === 'team' && m.id !== 'sumit-s-ron');
-    const coos = apiCoos.length >= 3 ? apiCoos : DEFAULT_COOS;
     const apiAmbassadors = staffList.filter((m) => m.kind === 'ambassador');
     const ambassadors = apiAmbassadors.length > 0 ? apiAmbassadors : DEFAULT_AMBASSADORS;
 
     return `
-      <!-- 1. IN-DEPTH FOUNDER PORTFOLIO: SUMIT SAHA RON -->
+      <!-- 1. IN-DEPTH FOUNDER PORTFOLIO: SUMIT SAHA RON (CIRCLE PORTRAIT -> FULL POSTER MODAL) -->
       <article class="esbd-founder-card bg-card">
         <div class="esbd-founder-grid">
-          <div>
-            <div class="esbd-founder-portrait-wrap">
+          <div class="esbd-founder-avatar-col">
+            <div class="esbd-founder-circle-wrap" id="esbd-open-founder-photo" role="button" tabindex="0" title="Click to open full Founder Portfolio & Profile">
               <img src="${FOUNDER_DATA.imageUrl}" alt="${FOUNDER_DATA.name} — CEO & Founder" />
-              <div class="esbd-founder-portrait-overlay">
-                <div class="esbd-pill-emerald" style="margin-bottom:6px;">● CEO &amp; FOUNDER · SINCE 2012</div>
-                <div style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:#cbd5e1;">${FOUNDER_DATA.location}</div>
-              </div>
+            </div>
+            <div class="esbd-founder-avatar-meta">
+              <div class="esbd-pill-emerald" style="justify-content:center;">● CEO &amp; FOUNDER · SINCE 2012</div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:0.74rem; color:#cbd5e1; margin-top:6px;">${FOUNDER_DATA.location}</div>
+              <button type="button" class="esbd-circle-cta-hint" id="esbd-open-founder-photo-btn">
+                View Full Portfolio Poster ↗
+              </button>
             </div>
           </div>
 
@@ -291,7 +318,7 @@
             <div class="esbd-role-pill-row">
               <span class="esbd-pill-emerald">CEO &amp; Founder — E-SPORTS BANGLADESH</span>
               <span class="esbd-pill-crimson">Country Head — Let's Game Now (LGN)</span>
-              <span class="esbd-pill-gold">Commonwealth &amp; Atlanta Summit Delegate</span>
+              <span class="esbd-pill-gold">Commonwealth &amp; WCG Delegate</span>
             </div>
 
             <h3 class="esbd-founder-name">${FOUNDER_DATA.name}</h3>
@@ -314,7 +341,7 @@
             <div class="esbd-portfolio-tabs" role="tablist">
               <button type="button" class="esbd-ptab-btn ${activeFounderTab === 'roles' ? 'active' : ''}" data-ftab="roles">Executive Roles</button>
               <button type="button" class="esbd-ptab-btn ${activeFounderTab === 'global' ? 'active' : ''}" data-ftab="global">Global Stages</button>
-              <button type="button" class="esbd-ptab-btn ${activeFounderTab === 'events' ? 'active' : ''}" data-ftab="events">100+ Events &amp; LGN</button>
+              <button type="button" class="esbd-ptab-btn ${activeFounderTab === 'events' ? 'active' : ''}" data-ftab="events">500+ Events &amp; LGN</button>
               <button type="button" class="esbd-ptab-btn ${activeFounderTab === 'gallery' ? 'active' : ''}" data-ftab="gallery">Stage Archive</button>
             </div>
 
@@ -322,58 +349,18 @@
               ${renderFounderTabContent(activeFounderTab)}
             </div>
 
+            ${renderSocialLinks(FOUNDER_DATA.socials, false)}
+
             <div class="esbd-founder-actions">
               <a class="esbd-contact-chip" href="tel:+8801892575999">📞 ${FOUNDER_DATA.phone}</a>
               <a class="esbd-contact-chip" href="mailto:${FOUNDER_DATA.email}">✉️ ${FOUNDER_DATA.email}</a>
-              <button type="button" class="esbd-btn-emerald" id="esbd-open-founder-modal">View Full Founder Dossier →</button>
+              <button type="button" class="esbd-btn-emerald" id="esbd-open-founder-modal">Open Full Founder Portfolio →</button>
             </div>
           </div>
         </div>
       </article>
 
-      <!-- 2. THE 3 COOs — EXECUTIVE OPERATIONS -->
-      <section aria-label="ESBD Chief Operating Officers">
-        <div class="esbd-tier-header">
-          <div>
-            <div class="esbd-tier-eyebrow">Executive Operations · Core Command</div>
-            <h3 class="esbd-tier-title">The 3 COOs Driving ESBD</h3>
-          </div>
-          <span class="esbd-pill-emerald">Partnerships · 4K Broadcast · Integrity</span>
-        </div>
-
-        <div class="esbd-coo-grid">
-          ${coos
-            .map((coo, idx) => {
-              const fallback = DEFAULT_COOS[idx] || DEFAULT_COOS[0];
-              const division = coo.division || fallback.division;
-              const bullets = coo.highlights || fallback.highlights || [];
-              return `
-              <article class="esbd-coo-card bg-card" data-coo-idx="${idx}">
-                <div class="esbd-coo-media">
-                  <img src="${coo.imageUrl || fallback.imageUrl}" alt="${coo.name}" />
-                  <span class="esbd-coo-media-badge">COO · ESBD</span>
-                </div>
-                <div class="esbd-coo-body">
-                  <div>
-                    <h4>${coo.name}</h4>
-                    <div class="esbd-coo-division">${division}</div>
-                  </div>
-                  <p class="esbd-coo-bio">${coo.bio || fallback.bio}</p>
-                  <ul class="esbd-coo-bullets">
-                    ${bullets.slice(0, 3).map((b) => `<li>${b}</li>`).join('')}
-                  </ul>
-                  <button type="button" class="esbd-btn-emerald" style="margin-top:0.5rem; width:100%;" data-open-coo="${idx}">
-                    Inspect COO Mandate
-                  </button>
-                </div>
-              </article>
-            `;
-            })
-            .join('')}
-        </div>
-      </section>
-
-      <!-- 3. AMBASSADORS — BIGGER SPOTLIGHT VIEW -->
+      <!-- 2. AMBASSADORS — BIGGER SPOTLIGHT VIEW -->
       <section aria-label="ESBD Ambassadors">
         <div class="esbd-tier-header">
           <div>
@@ -419,8 +406,39 @@
     `;
   }
 
+  function enhanceWinnersCircleBrands() {
+    const headings = Array.from(document.querySelectorAll('h2'));
+    const winnerHeading = headings.find((h) => /winner.?s circle/i.test(h.textContent || ''));
+    if (!winnerHeading) return;
+
+    const section = winnerHeading.closest('section');
+    if (!section) return;
+    section.classList.add('esbd-winners-circle-section');
+
+    const grid = section.querySelector('.grid');
+    if (!grid) return;
+    grid.classList.add('esbd-winners-circle-grid');
+
+    Array.from(grid.children).forEach((card) => {
+      card.classList.add('esbd-winners-brand-card');
+      const img = card.querySelector('img');
+      const labelSource = ((img && (img.alt || img.getAttribute('src'))) || card.textContent || '').toLowerCase();
+      let brandKey = 'default';
+      if (labelSource.includes('asus')) brandKey = 'asus';
+      else if (labelSource.includes('gigabyte') || labelSource.includes('aorus')) brandKey = 'gigabyte';
+      else if (labelSource.includes('msi')) brandKey = 'msi';
+      else if (labelSource.includes('thermaltake')) brandKey = 'thermaltake';
+      else if (labelSource.includes('viewsonic')) brandKey = 'viewsonic';
+      else if (labelSource.includes('zotac')) brandKey = 'zotac';
+      card.setAttribute('data-brand-key', brandKey);
+    });
+  }
+
   async function mountLeadershipPortfolio() {
-    if (!window.location.pathname.startsWith('/about')) return;
+    const path = window.location.pathname;
+    if (!path.startsWith('/about') && !path.startsWith('/team')) return;
+
+    enhanceWinnersCircleBrands();
 
     const headings = Array.from(document.querySelectorAll('h2'));
     const leadershipHeading = headings.find((h) => h.textContent.includes('The people behind ESBD'));
@@ -443,14 +461,30 @@
     section.appendChild(container);
 
     const staffList = await fetchStaffOnce();
-    const apiCoos = staffList.filter((m) => m.kind === 'team' && m.id !== 'sumit-s-ron');
-    const coos = apiCoos.length >= 3 ? apiCoos : DEFAULT_COOS;
     const apiAmbassadors = staffList.filter((m) => m.kind === 'ambassador');
     const ambassadors = apiAmbassadors.length > 0 ? apiAmbassadors : DEFAULT_AMBASSADORS;
 
     container.innerHTML = buildPortfolioHTML(staffList);
 
-    // Interactive Tabs & Modal wiring
+    function openFounderModal() {
+      openLeaderModal(
+        {
+          name: FOUNDER_DATA.name,
+          role: FOUNDER_DATA.role,
+          division: `${FOUNDER_DATA.role} · ${FOUNDER_DATA.secondaryRole}`,
+          imageUrl: FOUNDER_DATA.imageUrl,
+          portfolioImageUrl: FOUNDER_DATA.portfolioImageUrl,
+          bio: FOUNDER_DATA.summary,
+          socials: FOUNDER_DATA.socials,
+          highlights: [
+            ...FOUNDER_DATA.tabs.roles.map((r) => `${r.title} — ${r.desc}`),
+            ...FOUNDER_DATA.tabs.global.map((g) => `${g.title} — ${g.desc}`),
+          ],
+        },
+        'CEO & FOUNDER PORTFOLIO'
+      );
+    }
+
     container.addEventListener('click', (e) => {
       const tabBtn = e.target.closest('[data-ftab]');
       if (tabBtn) {
@@ -461,37 +495,27 @@
         return;
       }
 
-      if (e.target.closest('#esbd-open-founder-modal')) {
-        openLeaderModal(
-          {
-            name: FOUNDER_DATA.name,
-            role: FOUNDER_DATA.role,
-            division: `${FOUNDER_DATA.role} · ${FOUNDER_DATA.secondaryRole}`,
-            imageUrl: FOUNDER_DATA.imageUrl,
-            bio: FOUNDER_DATA.summary,
-            highlights: [
-              ...FOUNDER_DATA.tabs.roles.map((r) => `${r.title} — ${r.desc}`),
-              ...FOUNDER_DATA.tabs.global.map((g) => `${g.title} — ${g.desc}`),
-            ],
-          },
-          'CEO & FOUNDER DOSSIER'
-        );
-        return;
-      }
-
-      const cooBtn = e.target.closest('[data-open-coo]');
-      if (cooBtn) {
-        const idx = Number(cooBtn.dataset.openCoo);
-        const item = { ...DEFAULT_COOS[idx], ...(coos[idx] || {}) };
-        openLeaderModal(item, 'CHIEF OPERATING OFFICER · ESBD');
+      if (
+        e.target.closest('#esbd-open-founder-modal') ||
+        e.target.closest('#esbd-open-founder-photo') ||
+        e.target.closest('#esbd-open-founder-photo-btn')
+      ) {
+        openFounderModal();
         return;
       }
 
       const ambBtn = e.target.closest('[data-open-amb]');
       if (ambBtn) {
         const idx = Number(ambBtn.dataset.openAmb);
-        const item = { ...DEFAULT_AMBASSADORS[idx], ...(ambassadors[idx] || {}) };
+        const item = { ...DEFAULT_AMBASSADORS[idx], ...(ambassadors[idx] || {}), socials: FOUNDER_SOCIALS };
         openLeaderModal(item, 'OFFICIAL ESBD AMBASSADOR');
+      }
+    });
+
+    container.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('#esbd-open-founder-photo')) {
+        e.preventDefault();
+        openFounderModal();
       }
     });
   }
