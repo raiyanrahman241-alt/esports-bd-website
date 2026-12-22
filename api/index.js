@@ -67,6 +67,8 @@ app.use(cors({
     if (!origin) return callback(null, true);
     const allowed = [
       process.env.SITE_URL,
+      'https://e-sportsbd.com',
+      'https://www.e-sportsbd.com',
       'https://esports-bd-website.vercel.app',
       'https://esportsbd.vercel.app',
       'http://localhost',
