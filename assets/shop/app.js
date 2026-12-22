@@ -351,6 +351,13 @@ function getProductArtworkSVG(product) {
   </svg>`;
 }
 
+function renderProductPhoto(product, cls = 'shop-product-img') {
+  if (product && product.image) {
+    return `<img src="${product.image}" alt="${(product.title || product.brand || 'Product').replace(/"/g, '&quot;')}" class="${cls}" loading="lazy" decoding="async" />`;
+  }
+  return getProductArtworkSVG(product);
+}
+
 function renderProductCard(product) {
   const badgeClass =
     product.badgeTone === 'amber'
@@ -375,7 +382,7 @@ function renderProductCard(product) {
           <span class="badge ${badgeClass}">${product.badge}</span>
           ${discountPct > 0 ? `<span class="badge badge-amber">-${discountPct}%</span>` : ''}
         </div>
-        ${getProductArtworkSVG(product)}
+        ${renderProductPhoto(product, 'shop-product-img')}
         <button type="button" class="quick-view-btn" data-quickview="${product.id}">3D Quick View + EMI</button>
       </div>
       <div class="product-body">
@@ -578,10 +585,18 @@ function renderHomeView() {
 
         <div class="arena-strip-grid">
           ${ARENA_EVENTS_AND_LOADOUTS.map((l) => {
-            const bundleTotal = l.items.reduce((sum, id) => sum + (findItem(id)?.price || 0), 0);
+            const bundleItems = l.items.map(findItem).filter(Boolean);
+            const bundleTotal = bundleItems.reduce((sum, item) => sum + (item.price || 0), 0);
             return `
             <div class="arena-card tilt-3d">
               <div class="arena-live-tag"><span class="esbd-radar-dot"></span>${l.badge}</div>
+              <div class="loadout-thumbs">
+                ${bundleItems
+                  .map(
+                    (it) => `<div class="loadout-thumb-box" title="${it.title}"><img src="${it.image}" alt="${it.title}" loading="lazy" /></div>`
+                  )
+                  .join('')}
+              </div>
               <h3 style="font-size:21px; margin-bottom:6px;">${l.title}</h3>
               <p style="font-size:13px; color:var(--color-text-muted); margin:0 0 12px;">${l.subtitle}</p>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -613,7 +628,9 @@ function renderHomeView() {
           ${CATEGORIES.map(
             (cat) => `
             <button type="button" class="category-card tilt-3d" data-cat="${cat.id}">
-              <div class="category-icon">${getCategoryIconSVG(cat.icon)}</div>
+              <div class="category-icon category-thumb">
+                ${cat.image ? `<img src="${cat.image}" alt="${cat.name}" loading="lazy" />` : getCategoryIconSVG(cat.icon)}
+              </div>
               <div>
                 <h4>${cat.name}</h4>
                 <span>${cat.count}</span>
@@ -709,6 +726,11 @@ function renderHomeView() {
             (v) => `
             <div class="voucher-card tilt-3d">
               <div>
+                ${
+                  v.image
+                    ? `<div class="voucher-thumb"><img src="${v.image}" alt="${v.title}" loading="lazy" /></div>`
+                    : ''
+                }
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                   <span class="badge badge-cyan">${v.badge}</span>
                   <span style="font-size:11.5px; color:var(--color-text-muted); font-weight:700;">${v.brand}</span>
@@ -1271,8 +1293,8 @@ function renderCartDrawer() {
         if (!p) return '';
         return `
         <div class="cart-item">
-          <div style="background:var(--color-card-bg); border-radius:var(--radius-sm); padding:6px; display:grid; place-items:center;">
-            ${getProductArtworkSVG(p)}
+          <div class="cart-thumb-box">
+            ${renderProductPhoto(p, 'shop-cart-img')}
           </div>
           <div>
             <div style="font-weight:700; font-size:13.5px; line-height:1.25;">${p.title}</div>
@@ -1324,8 +1346,8 @@ function openQuickView(productId) {
   document.getElementById('qv-header-title').textContent = p.brand + ' • ' + p.category.toUpperCase();
   document.getElementById('qv-body').innerHTML = `
     <div style="display:grid; grid-template-columns:1fr 1.25fr; gap:24px; align-items:center;">
-      <div class="tilt-3d" style="background:var(--color-elevated-bg); border:1px solid var(--color-border-strong); border-radius:var(--radius-md); padding:28px; display:grid; place-items:center;">
-        ${getProductArtworkSVG(p)}
+      <div class="tilt-3d qv-media-box">
+        ${renderProductPhoto(p, 'shop-qv-img')}
       </div>
       <div>
         <span class="badge badge-cyan" style="margin-bottom:8px; display:inline-block;">${p.badge}</span>
@@ -1399,7 +1421,7 @@ function openWishlistModal() {
           .map(
             (p) => `
           <div class="cart-item">
-            <div style="background:var(--color-card-bg); border-radius:var(--radius-sm); padding:6px;">${getProductArtworkSVG(p)}</div>
+            <div class="cart-thumb-box">${renderProductPhoto(p, 'shop-cart-img')}</div>
             <div>
               <strong>${p.title}</strong>
               <div class="font-mono" style="color:var(--color-accent); font-weight:700;">${formatBDT(p.price)}</div>
@@ -1697,11 +1719,14 @@ searchInput.addEventListener('input', () => {
         .map(
           (m) => `
         <div class="search-result-item" data-search-pick="${m.id}">
-          <div>
-            <div style="font-weight:700; font-size:13.5px;">${m.title}</div>
-            <div style="font-size:12px; color:var(--color-text-muted);">${m.brand} • ${m.warranty}</div>
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            ${m.image ? `<img src="${m.image}" alt="" class="search-result-thumb" />` : ''}
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.title}</div>
+              <div style="font-size:12px; color:var(--color-text-muted);">${m.brand} • ${m.warranty}</div>
+            </div>
           </div>
-          <strong class="font-mono" style="color:var(--color-accent);">${formatBDT(m.price)}</strong>
+          <strong class="font-mono" style="color:var(--color-accent); white-space:nowrap;">${formatBDT(m.price)}</strong>
         </div>`
         )
         .join('')
