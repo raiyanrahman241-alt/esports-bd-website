@@ -102,26 +102,75 @@
     firstSection.parentElement.insertBefore(ticker, firstSection.nextSibling);
   }
 
-  // 5. Live CMS Site-Config Overrides (Logos, Ticker, Writings)
+  // 5. Live CMS Site-Config Overrides (Logos, Ticker, Writings, Section Titles)
   let cachedSiteConfig = null;
   function applySiteConfigOverrides(cfg) {
     if (!cfg) return;
+    const custom = cfg._customized || {};
+
     if (cfg.brand) {
       if (cfg.brand.navbarLogoUrl) {
-        document.querySelectorAll('header .logo-group img, .esbd-nav .logo-group img, [data-testid="logo-esbd"] img').forEach(img => {
-          if (img.src !== cfg.brand.navbarLogoUrl && !img.src.endsWith(cfg.brand.navbarLogoUrl)) {
+        document.querySelectorAll('header [data-testid="logo-esbd"] img, header .logo-group img, .esbd-nav .logo-group img').forEach(img => {
+          if (img.getAttribute('src') !== cfg.brand.navbarLogoUrl) {
             img.src = cfg.brand.navbarLogoUrl;
           }
         });
       }
       if (cfg.brand.footerLogoUrl) {
-        document.querySelectorAll('footer img').forEach(img => {
-          if (img.alt && img.alt.toLowerCase().includes('esports') || img.alt.toLowerCase().includes('e-sports')) {
+        document.querySelectorAll('footer [data-testid="logo-esbd"] img, footer img').forEach(img => {
+          const isBrandLogo = Boolean(img.closest('[data-testid="logo-esbd"]')) ||
+            (img.alt && (img.alt.toLowerCase().includes('esports') || img.alt.toLowerCase().includes('e-sports') || img.alt.toLowerCase().includes('esbd')));
+          if (isBrandLogo && img.getAttribute('src') !== cfg.brand.footerLogoUrl) {
             img.src = cfg.brand.footerLogoUrl;
           }
         });
       }
+      if (custom.brand && cfg.brand.siteName && document.title !== cfg.brand.siteName) {
+        document.title = cfg.brand.siteName;
+      }
+      if (custom.brand && cfg.brand.footerTagline) {
+        const fp = document.querySelector('footer p');
+        if (fp && fp.textContent !== cfg.brand.footerTagline) {
+          fp.textContent = cfg.brand.footerTagline;
+        }
+      }
     }
+
+    if (custom.hero && cfg.hero) {
+      const heroSec = document.querySelector('#root section');
+      if (heroSec && (window.location.pathname === '/' || window.location.pathname === '/index.html')) {
+        if (cfg.hero.headline) {
+          const h1 = heroSec.querySelector('h1');
+          if (h1 && h1.dataset.esbdCmsHeadline !== cfg.hero.headline) {
+            h1.dataset.esbdCmsHeadline = cfg.hero.headline;
+            h1.textContent = cfg.hero.headline;
+          }
+        }
+        if (cfg.hero.subtitle) {
+          const sub = heroSec.querySelector('p');
+          if (sub && sub.textContent !== cfg.hero.subtitle) {
+            sub.textContent = cfg.hero.subtitle;
+          }
+        }
+      }
+    }
+
+    if (custom.sections && cfg.sections) {
+      if (cfg.sections.trustedBrandsTitle) {
+        document.querySelectorAll('#root section p').forEach(p => {
+          if (p.textContent && p.textContent.includes('Trusted by 100+ brands') && p.textContent !== cfg.sections.trustedBrandsTitle) {
+            p.textContent = cfg.sections.trustedBrandsTitle;
+          }
+        });
+      }
+      if (cfg.sections.partnersTitle) {
+        const pt = document.querySelector('#esbd-sponsors-showcase h2');
+        if (pt && pt.textContent !== cfg.sections.partnersTitle) {
+          pt.textContent = cfg.sections.partnersTitle;
+        }
+      }
+    }
+
     if (Array.isArray(cfg.tickerItems) && cfg.tickerItems.length > 0) {
       const track = document.querySelector('#esbd-armory-ticker .esbd-armory-ticker-track');
       if (track) {

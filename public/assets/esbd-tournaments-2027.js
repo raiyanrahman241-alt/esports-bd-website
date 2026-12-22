@@ -99,6 +99,49 @@
     },
   ];
 
+  let liveApiTournaments = null;
+
+  async function fetchLiveTournaments() {
+    try {
+      const res = await fetch('/api/tournaments');
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) liveApiTournaments = data;
+      }
+    } catch (_) {}
+  }
+
+  function mergeEventWithApi(ev) {
+    if (!Array.isArray(liveApiTournaments)) return ev;
+    const match = liveApiTournaments.find(t => t.id === ev.id || t.slug === ev.slug);
+    if (!match) return null; // Removed in admin CMS
+    const statusMap = {
+      live: 'Live Now',
+      registration_open: ev.statusLabel || 'Registration Open',
+      check_in_open: 'Check-In Open',
+      completed: 'Completed',
+      cancelled: 'Cancelled',
+      draft: 'Draft',
+      upcoming: 'Upcoming'
+    };
+    const mergedTags = Array.isArray(match.titles) && match.titles.length ? match.titles : ev.tags;
+    const mergedFeatures = Array.isArray(match.highlights) && match.highlights.length
+      ? match.highlights
+      : (Array.isArray(match.rules) && match.rules.length ? match.rules.slice(0, 5) : ev.features);
+    return {
+      ...ev,
+      title: match.title || ev.title,
+      logoUrl: match.logoUrl || (match.game && match.game.iconUrl) || ev.logoUrl,
+      bannerUrl: match.bannerUrl || ev.bannerUrl,
+      prizePool: match.prizePool || ev.prizePool,
+      statusLabel: statusMap[match.status] || match.status || ev.statusLabel,
+      slots: match.maxSlots || match.slots ? `${match.registeredCount || 0} / ${match.maxSlots || match.slots} Slots` : ev.slots,
+      kicker: match.tagline || match.description || ev.kicker,
+      features: mergedFeatures,
+      tags: mergedTags
+    };
+  }
+
   function spaNavigate(href) {
     if (!href) return;
     window.history.pushState({}, '', href);
@@ -107,6 +150,12 @@
   }
 
   function buildSectionHTML() {
+    const cards = Array.isArray(liveApiTournaments)
+      ? MAJOR_EVENTS_2027.map(mergeEventWithApi).filter(Boolean)
+      : MAJOR_EVENTS_2027;
+
+    if (!cards.length) return '';
+
     return `
       <div class="esbd-2027-header">
         <div>
@@ -117,13 +166,13 @@
           </p>
         </div>
         <div class="esbd-2027-badge-strip">
-          <span class="esbd-2027-pill">4 Major 2027 Circuits</span>
+          <span class="esbd-2027-pill">${cards.length} Major 2027 Circuits</span>
           <span class="esbd-2027-pill esbd-2027-pill-red">Free Player Entry · Pro Broadcast</span>
         </div>
       </div>
 
       <div class="esbd-2027-grid">
-        ${MAJOR_EVENTS_2027.map(
+        ${cards.map(
           (ev) => `
           <article class="esbd-t27-card" data-accent="${ev.accent}" data-testid="card-major-2027-${ev.id}">
             <div class="esbd-t27-banner">
@@ -203,7 +252,19 @@
       return;
     }
 
-    if (existing) return;
+    const html = buildSectionHTML();
+    if (!html) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    if (existing) {
+      if (liveApiTournaments && !existing.dataset.apiSynced) {
+        existing.innerHTML = html;
+        existing.dataset.apiSynced = '1';
+      }
+      return;
+    }
 
     const h1 = document.querySelector('#root h1');
     if (!h1) return;
@@ -214,7 +275,8 @@
     const section = document.createElement('section');
     section.id = 'esbd-2027-major-events';
     section.setAttribute('aria-label', 'E-sports Bangladesh 2027 Major Events');
-    section.innerHTML = buildSectionHTML();
+    section.innerHTML = html;
+    if (liveApiTournaments) section.dataset.apiSynced = '1';
 
     section.addEventListener('click', (e) => {
       const link = e.target.closest('[data-esbd-nav]');
@@ -237,6 +299,7 @@
     const obs = new MutationObserver(scheduleSync);
     obs.observe(root, { childList: true, subtree: true });
     window.addEventListener('popstate', scheduleSync);
+    fetchLiveTournaments().then(scheduleSync);
     scheduleSync();
   }
 

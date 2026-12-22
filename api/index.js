@@ -74,7 +74,7 @@ app.use(cors({
     ].filter(Boolean);
     const isAllowed =
       allowed.some(o => origin.startsWith(o)) ||
-      /^https:\/\/esports-bd-website[a-z0-9-]*\.vercel\.app$/i.test(origin);
+      /^https:\/\/esports-bd-[a-z0-9-]*\.vercel\.app$/i.test(origin);
     if (isAllowed) return callback(null, true);
     callback(new Error('Not allowed by CORS'));
   },
@@ -254,8 +254,15 @@ const memoryStore = {
       partnersSubtitle: "Official Partners Coming Soon",
       newsroomTitle: "ESBD Newsroom",
       shopPromoTitle: "ESBD Gaming Shop"
+    },
+    _customized: {
+      hero: false,
+      sections: false,
+      brand: false,
+      ticker: false
     }
   },
+  uploadedMedia: {},
   streams: [
     {
       id: "stream-01",
@@ -419,7 +426,7 @@ function requireAdmin(req, res, next) {
   }
 
   const user = authenticateUser(req);
-  if (!user || (user.role !== 'admin' && user.role !== 'organizer')) {
+  if (!user || !['admin', 'organizer', 'moderator'].includes(user.role)) {
     return res.status(403).json({ error: "Access denied. Administrator privileges required." });
   }
   req.user = user;
@@ -1138,67 +1145,99 @@ router.get('/games', async (req, res) => {
   return res.json(memoryStore.games);
 });
 
-router.get('/tournaments', async (req, res) => {
-  // Helper: build a nested game object the frontend card expects (e.game?.iconUrl)
-  function buildGameObj(t) {
-    const gameKey = t.gameId || (typeof t.game === 'string' ? t.game : t.game?.id) || '';
-    const gameInfo = memoryStore.games.find(g => g.id === gameKey || g.slug === gameKey || g.title?.toLowerCase() === String(gameKey).toLowerCase());
-    if (gameInfo) {
-      return {
-        ...gameInfo,
-        shortName: t.shortTitle || gameInfo.shortName || gameInfo.title,
-        iconUrl: t.logoUrl || gameInfo.iconUrl
-      };
-    }
+const GAME_BANNER_FALLBACKS = {
+  'free-fire': '/img/games/free-fire.png',
+  'pubg-mobile': '/img/games/pubg-mobile.png',
+  'valorant': '/img/games/valorant.png',
+  'cs2': '/img/games/cs2.png',
+  'efootball': '/img/games/efootball.png',
+  'ea-fc26': '/img/games/ea-fc26.png',
+  'mobile-legends': '/img/games/mobile-legends.png',
+  'honor-of-kings': '/img/games/honor-of-kings.png',
+  'cod-mobile': '/img/games/cod-mobile.png',
+  'bsgl-2027': '/img/gallery/arena-stage.jpg',
+  'wcg-2027': '/img/events/wcg-2012.jpg',
+  'multi-title': '/img/gallery/arena-stage.jpg'
+};
+
+function resolveGameBanner(gameId) {
+  return GAME_BANNER_FALLBACKS[gameId] || '/img/gallery/arena-stage.jpg';
+}
+
+function buildTournamentGameObj(t) {
+  const gameKey = t.gameId || (typeof t.game === 'string' ? t.game : t.game && t.game.id) || '';
+  const gameInfo = (memoryStore.games || []).find(
+    g => g.id === gameKey || g.slug === gameKey || (g.title && g.title.toLowerCase() === String(gameKey).toLowerCase())
+  );
+  if (gameInfo) {
     return {
-      id: gameKey || t.id,
-      slug: gameKey || t.slug,
-      name: typeof t.game === 'string' ? t.game : (t.shortTitle || t.title),
-      shortName: t.shortTitle || (typeof t.game === 'string' ? t.game : 'Multi-title'),
-      iconUrl: t.logoUrl || '/img/esbd-logo-512.png',
-      bannerUrl: t.bannerUrl || '/img/gallery/arena-stage.jpg'
+      ...gameInfo,
+      shortName: t.shortTitle || gameInfo.shortName || gameInfo.title,
+      iconUrl: t.logoUrl || gameInfo.iconUrl
     };
   }
+  return {
+    id: gameKey || t.id,
+    slug: gameKey || t.slug,
+    name: typeof t.game === 'string' ? t.game : (t.shortTitle || t.title),
+    shortName: t.shortTitle || (typeof t.game === 'string' ? t.game : 'Multi-title'),
+    iconUrl: t.logoUrl || '/img/esbd-logo-512.png',
+    bannerUrl: t.bannerUrl || resolveGameBanner(gameKey),
+    platform: t.region || 'PC / Console / Mobile'
+  };
+}
 
+function enrichTournamentRecord(t) {
+  return {
+    ...t,
+    maxSlots: t.maxSlots || t.slots || 64,
+    slots: t.slots || t.maxSlots || 64,
+    bannerUrl: t.bannerUrl || resolveGameBanner(t.gameId),
+    logoUrl: t.logoUrl || (t.game && t.game.iconUrl) || GAME_BANNER_FALLBACKS[t.gameId] || '/img/esbd-logo-512.png',
+    game: buildTournamentGameObj(t)
+  };
+}
+
+router.get('/tournaments', async (req, res) => {
   if (isSupabaseConfigured && supabase) {
     try {
       const { data } = await supabase.from('tournaments').select('*');
       if (data && data.length > 0) {
-        return res.json(data.map(t => ({
-          id: t.id,
-          slug: t.slug,
-          title: t.title,
-          game: buildGameObj({ gameId: t.game_id, title: t.title, bannerUrl: t.banner_url }),
-          gameId: t.game_id,
-          format: t.format,
-          status: t.status,
-          prizePool: `BDT ${(t.prize_pool_minor / 100).toLocaleString()}`,
-          prizePoolMinor: t.prize_pool_minor,
-          currency: t.currency || 'BDT',
-          entryFee: t.entry_fee_minor === 0 ? 'Free' : `BDT ${t.entry_fee_minor / 100}`,
-          entryFeeMinor: t.entry_fee_minor || 0,
-          sponsor: t.sponsor || 'ESBD & Partners',
-          startDate: t.start_date,
-          endDate: t.end_date,
-          slots: t.max_slots,
-          maxSlots: t.max_slots,
-          registeredCount: t.registered_count || 0,
-          bannerUrl: t.banner_url || `/img/games/${t.game_id}.png`,
-          rules: t.rules || [],
-          bracket: t.bracket_data || { rounds: [] },
-          registeredTeams: []
-        })));
+        return res.json(data.map(t => {
+          const localMatch = (memoryStore.tournaments || []).find(lt => lt.id === t.id || lt.slug === t.slug);
+          const merged = {
+            ...(localMatch || {}),
+            id: t.id,
+            slug: t.slug,
+            title: t.title || (localMatch && localMatch.title),
+            gameId: t.game_id || (localMatch && localMatch.gameId),
+            format: t.format || (localMatch && localMatch.format),
+            status: t.status || (localMatch && localMatch.status),
+            prizePool: `BDT ${(t.prize_pool_minor / 100).toLocaleString()}`,
+            prizePoolMinor: t.prize_pool_minor,
+            currency: t.currency || 'BDT',
+            entryFee: t.entry_fee_minor === 0 ? 'Free' : `BDT ${t.entry_fee_minor / 100}`,
+            entryFeeMinor: t.entry_fee_minor || 0,
+            sponsor: t.sponsor || (localMatch && localMatch.sponsor) || 'ESBD & Partners',
+            startDate: t.start_date,
+            endDate: t.end_date,
+            slots: t.max_slots,
+            maxSlots: t.max_slots,
+            registeredCount: t.registered_count || 0,
+            bannerUrl: t.banner_url || (localMatch && localMatch.bannerUrl) || resolveGameBanner(t.game_id),
+            logoUrl: t.logo_url || (localMatch && localMatch.logoUrl),
+            rules: t.rules || (localMatch && localMatch.rules) || [],
+            bracket: t.bracket_data || (localMatch && localMatch.bracket) || { rounds: [] },
+            registeredTeams: (localMatch && localMatch.registeredTeams) || []
+          };
+          return enrichTournamentRecord(merged);
+        }));
       }
     } catch (err) {
       console.warn('Supabase tournaments query fallback:', err.message);
     }
   }
-  // Fallback: attach nested game objects & maxSlots
-  return res.json(memoryStore.tournaments.map(t => ({
-    ...t,
-    maxSlots: t.maxSlots || t.slots || 64,
-    game: typeof t.game === 'object' && t.game !== null ? { ...t.game, iconUrl: t.logoUrl || t.game.iconUrl } : buildGameObj(t)
-  })));
+  return res.json(memoryStore.tournaments.map(enrichTournamentRecord));
 });
 
 router.get('/tournaments/:slug', async (req, res) => {
@@ -1209,33 +1248,7 @@ router.get('/tournaments/:slug', async (req, res) => {
     return res.status(404).json({ error: "Tournament not found." });
   }
 
-  function buildDetailGame(t) {
-    const gameKey = t.gameId || (typeof t.game === 'string' ? t.game : t.game?.id) || '';
-    const gameInfo = memoryStore.games.find(g => g.id === gameKey || g.slug === gameKey || g.title?.toLowerCase() === String(gameKey).toLowerCase());
-    if (gameInfo) {
-      return {
-        ...gameInfo,
-        shortName: t.shortTitle || gameInfo.shortName || gameInfo.title,
-        iconUrl: t.logoUrl || gameInfo.iconUrl
-      };
-    }
-    return {
-      id: gameKey || t.id,
-      slug: gameKey || t.slug,
-      name: typeof t.game === 'string' ? t.game : (t.shortTitle || t.title),
-      shortName: t.shortTitle || (typeof t.game === 'string' ? t.game : 'Multi-title'),
-      iconUrl: t.logoUrl || '/img/esbd-logo-512.png',
-      platform: t.region || 'PC / Console / Mobile'
-    };
-  }
-
-  const enrichedTournament = {
-    ...tournament,
-    maxSlots: tournament.maxSlots || tournament.slots || 64,
-    game: typeof tournament.game === 'object' && tournament.game !== null
-      ? { ...tournament.game, iconUrl: tournament.logoUrl || tournament.game.iconUrl }
-      : buildDetailGame(tournament)
-  };
+  const enrichedTournament = enrichTournamentRecord(tournament);
 
   const myReg = user ? (memoryStore.registrations || []).find(r => r.tournamentId === tournament.id && r.userId === user.id) : null;
 
@@ -1880,12 +1893,12 @@ router.get('/admin/overview', requireAdmin, (req, res) => {
 });
 
 router.get('/admin/tournaments', requireAdmin, (req, res) => {
-  return res.json(memoryStore.tournaments);
+  return res.json(memoryStore.tournaments.map(enrichTournamentRecord));
 });
 
 router.post('/admin/tournaments', requireAdmin, async (req, res) => {
   const {
-    title, shortTitle, gameId, format, type, status,
+    title, shortTitle, tagline, gameId, format, type, status,
     prizePoolMinor, prizePoolText, entryFeeMinor, maxSlots,
     sponsor, startDate, endDate, bannerUrl, logoUrl, description, rules
   } = req.body || {};
@@ -1894,27 +1907,31 @@ router.post('/admin/tournaments', requireAdmin, async (req, res) => {
     return res.status(400).json({ error: 'Tournament Title and Game are required.' });
   }
 
-  const slugBase = String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const slugBase = String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'event';
   const id = `esbd-${slugBase.slice(0, 28)}-${Date.now().toString().slice(-4)}`;
-  const prizeMinor = Number(prizePoolMinor) || 5000000; // default 50,000 BDT
+  const prizeMinor = prizePoolMinor !== undefined ? Number(prizePoolMinor) || 0 : 5000000;
   const feeMinor = Number(entryFeeMinor) || 0;
   const slotsNum = Number(maxSlots) || 64;
-  const gameObj = (memoryStore.games || []).find(g => g.id === gameId || g.slug === gameId);
+  const cleanGameId = String(gameId).trim();
+  const gameObj = (memoryStore.games || []).find(g => g.id === cleanGameId || g.slug === cleanGameId);
+  const resolvedBanner = bannerUrl ? String(bannerUrl).trim() : resolveGameBanner(cleanGameId);
+  const resolvedLogo = logoUrl ? String(logoUrl).trim() : (gameObj ? gameObj.iconUrl : (GAME_BANNER_FALLBACKS[cleanGameId] || '/img/esbd-logo-512.png'));
 
   const newTournament = {
     id,
     slug: id,
     title: String(title).trim(),
     shortTitle: shortTitle ? String(shortTitle).trim() : String(title).trim(),
-    gameId: String(gameId).trim(),
-    game: gameObj ? { ...gameObj, iconUrl: logoUrl || gameObj.iconUrl } : String(gameId).trim(),
-    format: format || 'Squad (4v4)',
+    tagline: tagline ? String(tagline).trim() : (description ? String(description).trim().slice(0, 140) : ''),
+    gameId: cleanGameId,
+    game: gameObj ? { ...gameObj, iconUrl: resolvedLogo } : cleanGameId,
+    format: format || 'single_elim',
     category: type || 'tournament',
     status: status || 'registration_open',
-    prizePool: prizePoolText || `৳ ${(prizeMinor / 100).toLocaleString('en-BD')}`,
+    prizePool: prizePoolText || `BDT ${(prizeMinor / 100).toLocaleString()}`,
     prizePoolMinor: prizeMinor,
     currency: 'BDT',
-    entryFee: feeMinor === 0 ? 'Free' : `৳ ${(feeMinor / 100).toLocaleString('en-BD')}`,
+    entryFee: feeMinor === 0 ? 'Free' : `BDT ${(feeMinor / 100).toLocaleString()}`,
     entryFeeMinor: feeMinor,
     sponsor: sponsor || 'ESBD Official',
     startDate: startDate || new Date(Date.now() + 7 * 86400000).toISOString(),
@@ -1923,8 +1940,8 @@ router.post('/admin/tournaments', requireAdmin, async (req, res) => {
     maxSlots: slotsNum,
     registeredCount: 0,
     registeredTeams: [],
-    bannerUrl: bannerUrl || `/img/games/${gameId}.png`,
-    logoUrl: logoUrl || (gameObj ? gameObj.iconUrl : '/img/esbd-logo-512.png'),
+    bannerUrl: resolvedBanner,
+    logoUrl: resolvedLogo,
     description: description || 'Official E-SPORTS BANGLADESH sanctioned competition.',
     rules: Array.isArray(rules) ? rules : String(rules || 'Standard ESBD Fair-Play Rules\nScreenshot proof required').split('\n').filter(Boolean),
     bracket: { rounds: [] },
@@ -1955,24 +1972,24 @@ router.post('/admin/tournaments', requireAdmin, async (req, res) => {
     }
   }
 
-  return res.json({ success: true, message: 'Custom tournament/league created!', tournament: newTournament });
+  return res.json({ success: true, message: 'Custom tournament/league created!', tournament: enrichTournamentRecord(newTournament) });
 });
 
-router.put('/admin/tournaments/:id', requireAdmin, (req, res) => {
+router.put('/admin/tournaments/:id', requireAdmin, async (req, res) => {
   const tournament = memoryStore.tournaments.find(t => t.id === req.params.id || t.slug === req.params.id);
   if (!tournament) return res.status(404).json({ error: 'Tournament not found.' });
 
-  const fields = ['title', 'shortTitle', 'gameId', 'format', 'category', 'status', 'sponsor', 'bannerUrl', 'logoUrl', 'description', 'startDate', 'endDate'];
+  const fields = ['title', 'shortTitle', 'tagline', 'gameId', 'format', 'category', 'status', 'sponsor', 'bannerUrl', 'logoUrl', 'description', 'startDate', 'endDate'];
   fields.forEach(f => {
     if (req.body[f] !== undefined) tournament[f] = req.body[f];
   });
   if (req.body.prizePoolMinor !== undefined) {
     tournament.prizePoolMinor = Number(req.body.prizePoolMinor) || 0;
-    tournament.prizePool = req.body.prizePoolText || `৳ ${(tournament.prizePoolMinor / 100).toLocaleString('en-BD')}`;
+    tournament.prizePool = req.body.prizePoolText || `BDT ${(tournament.prizePoolMinor / 100).toLocaleString()}`;
   }
   if (req.body.entryFeeMinor !== undefined) {
     tournament.entryFeeMinor = Number(req.body.entryFeeMinor) || 0;
-    tournament.entryFee = tournament.entryFeeMinor === 0 ? 'Free' : `৳ ${(tournament.entryFeeMinor / 100).toLocaleString('en-BD')}`;
+    tournament.entryFee = tournament.entryFeeMinor === 0 ? 'Free' : `BDT ${(tournament.entryFeeMinor / 100).toLocaleString()}`;
   }
   if (req.body.maxSlots !== undefined) {
     tournament.maxSlots = Number(req.body.maxSlots) || 64;
@@ -1981,13 +1998,46 @@ router.put('/admin/tournaments/:id', requireAdmin, (req, res) => {
   if (req.body.rules !== undefined) {
     tournament.rules = Array.isArray(req.body.rules) ? req.body.rules : String(req.body.rules).split('\n').filter(Boolean);
   }
-  return res.json({ success: true, message: 'Tournament updated!', tournament });
+  if (!tournament.tagline && tournament.description) {
+    tournament.tagline = String(tournament.description).slice(0, 140);
+  }
+  // Rebuild nested game metadata so game icons, logos, and banners stay consistent everywhere
+  tournament.game = buildTournamentGameObj(tournament);
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      await supabase.from('tournaments').update({
+        title: tournament.title,
+        game_id: tournament.gameId,
+        format: tournament.format,
+        status: tournament.status,
+        prize_pool_minor: tournament.prizePoolMinor,
+        entry_fee_minor: tournament.entryFeeMinor,
+        max_slots: tournament.maxSlots,
+        sponsor: tournament.sponsor,
+        banner_url: tournament.bannerUrl
+      }).eq('id', tournament.id);
+    } catch (err) {
+      console.warn('Supabase tournament update fallback:', err.message);
+    }
+  }
+
+  return res.json({ success: true, message: 'Tournament updated!', tournament: enrichTournamentRecord(tournament) });
 });
 
-router.delete('/admin/tournaments/:id', requireAdmin, (req, res) => {
+router.delete('/admin/tournaments/:id', requireAdmin, async (req, res) => {
   const idx = memoryStore.tournaments.findIndex(t => t.id === req.params.id || t.slug === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Tournament not found.' });
   const [removed] = memoryStore.tournaments.splice(idx, 1);
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      await supabase.from('tournaments').delete().eq('id', removed.id);
+    } catch (err) {
+      console.warn('Supabase tournament delete fallback:', err.message);
+    }
+  }
+
   return res.json({ success: true, message: `Deleted ${removed.title}` });
 });
 
@@ -2101,12 +2151,24 @@ router.get('/admin/registrations', requireAdmin, (req, res) => {
         gameId: t.gameId,
         teamId: team.id,
         teamName: team.name,
-        captain: team.captain || team.ign || 'Captain',
+        captain: team.captainIgn || team.captain || team.ign || 'Captain',
         registeredAt: team.registeredAt || t.createdAt
       });
     });
   });
-  return res.json({ success: true, registrations: regs.concat(memoryStore.registrations || []) });
+  (memoryStore.registrations || []).forEach(r => {
+    const t = (memoryStore.tournaments || []).find(x => x.id === r.tournamentId || x.slug === r.tournamentId);
+    regs.push({
+      tournamentId: r.tournamentId,
+      tournamentTitle: r.tournamentTitle || (t && t.title) || r.tournamentId,
+      gameId: r.gameId || (t && t.gameId) || '—',
+      teamId: r.teamId || r.id,
+      teamName: r.teamName || 'Solo',
+      captain: r.captainIgn || r.captain || r.ign || 'Player',
+      registeredAt: r.registeredAt || r.createdAt
+    });
+  });
+  return res.json({ success: true, registrations: regs });
 });
 
 // -----------------------------------------------------------------------------
@@ -2118,37 +2180,83 @@ router.get('/admin/site-config', requireAdmin, (req, res) => {
 
 router.put('/admin/site-config', requireAdmin, (req, res) => {
   const body = req.body || {};
-  if (body.brand) memoryStore.siteConfig.brand = { ...memoryStore.siteConfig.brand, ...body.brand };
-  if (body.hero) memoryStore.siteConfig.hero = { ...memoryStore.siteConfig.hero, ...body.hero };
-  if (Array.isArray(body.tickerItems)) memoryStore.siteConfig.tickerItems = body.tickerItems.filter(Boolean);
-  if (body.sections) memoryStore.siteConfig.sections = { ...memoryStore.siteConfig.sections, ...body.sections };
+  memoryStore.siteConfig._customized = memoryStore.siteConfig._customized || {};
+  if (body.brand) {
+    memoryStore.siteConfig.brand = { ...memoryStore.siteConfig.brand, ...body.brand };
+    memoryStore.siteConfig._customized.brand = true;
+  }
+  if (body.hero) {
+    memoryStore.siteConfig.hero = { ...memoryStore.siteConfig.hero, ...body.hero };
+    memoryStore.siteConfig._customized.hero = true;
+  }
+  if (Array.isArray(body.tickerItems)) {
+    memoryStore.siteConfig.tickerItems = body.tickerItems.filter(Boolean);
+    memoryStore.siteConfig._customized.ticker = true;
+  }
+  if (body.sections) {
+    memoryStore.siteConfig.sections = { ...memoryStore.siteConfig.sections, ...body.sections };
+    memoryStore.siteConfig._customized.sections = true;
+  }
   return res.json({ success: true, message: 'Site writings, logos & section settings updated!', config: memoryStore.siteConfig });
+});
+
+router.get('/media/:key', (req, res) => {
+  const entry = memoryStore.uploadedMedia && memoryStore.uploadedMedia[req.params.key];
+  if (!entry) return res.status(404).json({ error: 'Media asset not found.' });
+  res.setHeader('Content-Type', entry.contentType || 'image/png');
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  return res.send(entry.buffer);
 });
 
 router.post('/admin/upload-media', requireAdmin, async (req, res) => {
   try {
     const { imageBase64, filename, folder } = req.body || {};
     if (!imageBase64) return res.status(400).json({ error: 'Image data is required.' });
-    const matches = String(imageBase64).match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
-    const ext = matches ? matches[1].replace('svg+xml', 'svg') : 'png';
-    const base64Data = matches ? matches[2] : imageBase64;
+    const rawStr = String(imageBase64).trim();
+    const matches = rawStr.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    const contentType = matches ? matches[1] : 'image/png';
+    const rawExt = contentType.split('/')[1] || 'png';
+    const ext = rawExt.replace('svg+xml', 'svg').replace('jpeg', 'jpg');
+    const base64Data = matches ? matches[2] : rawStr;
     const buffer = Buffer.from(base64Data, 'base64');
-    const cleanFolder = String(folder || 'uploads').replace(/[^a-zA-Z0-9_-]/g, '');
-    const safeName = `${Date.now()}-${String(filename || 'asset').replace(/[^a-zA-Z0-9._-]/g, '_').replace(/\.(png|jpg|jpeg|webp|svg)$/i, '')}.${ext}`;
+
+    if (!buffer || buffer.length === 0) {
+      return res.status(400).json({ error: 'Uploaded image file is empty or corrupted.' });
+    }
+    if (buffer.length > 6 * 1024 * 1024) {
+      return res.status(400).json({ error: 'Image exceeds 6MB size limit.' });
+    }
+
+    const cleanFolder = String(folder || 'uploads').replace(/[^a-zA-Z0-9_-]/g, '') || 'uploads';
+    const safeName = `${Date.now()}-${String(filename || 'asset').replace(/[^a-zA-Z0-9._-]/g, '_').replace(/\.(png|jpg|jpeg|webp|svg|gif)$/i, '')}.${ext}`;
 
     if (isSupabaseConfigured && supabase) {
       try {
-        const { data: uploadData, error: uploadErr } = await supabase.storage
+        let { data: uploadData, error: uploadErr } = await supabase.storage
           .from('match-proofs')
-          .upload(`cms/${cleanFolder}/${safeName}`, buffer, { contentType: `image/${ext === 'svg' ? 'svg+xml' : ext}`, upsert: true });
+          .upload(`cms/${cleanFolder}/${safeName}`, buffer, { contentType, upsert: true });
+        if (uploadErr && /not found|bucket/i.test(uploadErr.message || '')) {
+          await supabase.storage.createBucket('match-proofs', { public: true }).catch(() => {});
+          const retry = await supabase.storage
+            .from('match-proofs')
+            .upload(`cms/${cleanFolder}/${safeName}`, buffer, { contentType, upsert: true });
+          uploadData = retry.data;
+          uploadErr = retry.error;
+        }
         if (!uploadErr && uploadData) {
           const { data: pub } = supabase.storage.from('match-proofs').getPublicUrl(`cms/${cleanFolder}/${safeName}`);
           if (pub && pub.publicUrl) {
             return res.json({ success: true, url: pub.publicUrl, storage: 'supabase' });
           }
         }
-      } catch (_) {}
+      } catch (sbErr) {
+        console.warn('Supabase CMS upload fallback:', sbErr.message);
+      }
     }
+
+    const mediaKey = `${cleanFolder}-${safeName}`;
+    memoryStore.uploadedMedia = memoryStore.uploadedMedia || {};
+    memoryStore.uploadedMedia[mediaKey] = { buffer, contentType };
 
     const dirPub = path.join(__dirname, '..', 'public', 'img', cleanFolder);
     const dirRoot = path.join(__dirname, '..', 'img', cleanFolder);
@@ -2157,11 +2265,13 @@ router.post('/admin/upload-media', requireAdmin, async (req, res) => {
       if (!fs.existsSync(dirRoot)) fs.mkdirSync(dirRoot, { recursive: true });
       fs.writeFileSync(path.join(dirPub, safeName), buffer);
       fs.writeFileSync(path.join(dirRoot, safeName), buffer);
+      return res.json({ success: true, url: `/img/${cleanFolder}/${safeName}`, storage: 'local' });
     } catch (e) {
-      console.warn('CMS local write warning:', e.message);
+      // Serverless deployments (Vercel) have a read-only filesystem: return inline data URI so the image never 404s
+      console.warn('CMS local write unavailable (using data URI fallback):', e.message);
+      const dataUrl = `data:${contentType};base64,${buffer.toString('base64')}`;
+      return res.json({ success: true, url: dataUrl, storage: 'inline-data-uri' });
     }
-
-    return res.json({ success: true, url: `/img/${cleanFolder}/${safeName}`, storage: 'local' });
   } catch (err) {
     return res.status(500).json({ error: 'Media upload failed: ' + err.message });
   }
@@ -2450,8 +2560,11 @@ router.post('/streams/submit', (req, res) => {
   return res.json({ success: true, stream: newStream });
 });
 
-router.post('/admin/streams', (req, res) => {
+router.post('/admin/streams', requireAdmin, (req, res) => {
   const { tournamentId, title, caster, streamUrl, quality, featured } = req.body;
+  if (!streamUrl) {
+    return res.status(400).json({ error: 'Stream embed URL is required.' });
+  }
   const stream = {
     id: `stream-admin-${Date.now()}`,
     tournamentId: tournamentId || "esbd-ff-pro-s4",
@@ -2469,6 +2582,13 @@ router.post('/admin/streams', (req, res) => {
   };
   memoryStore.streams.unshift(stream);
   return res.json({ success: true, stream });
+});
+
+router.delete('/admin/streams/:id', requireAdmin, (req, res) => {
+  const idx = (memoryStore.streams || []).findIndex(s => s.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Stream not found.' });
+  memoryStore.streams.splice(idx, 1);
+  return res.json({ success: true, message: 'Stream removed.' });
 });
 
 // -----------------------------------------------------------------------------
@@ -2543,7 +2663,7 @@ router.post('/matches/submit-result', (req, res) => {
   return res.json({ success: true, result: newResult });
 });
 
-router.post('/admin/matches/verify-result', (req, res) => {
+router.post('/admin/matches/verify-result', requireAdmin, (req, res) => {
   const { resultId, status, verifiedBy } = req.body;
   const result = memoryStore.matchResults.find(r => r.id === resultId);
   if (result) {

@@ -330,10 +330,10 @@
             </div>
           </div>
 
-          <div class="panel-card">
+          <div class="panel-card" id="tournament-form-card">
             <div class="panel-header">
               <div class="panel-title" id="tourn-form-title">➕ Create Custom Tournament / League</div>
-              <button class="btn btn-sm btn-outline" onclick="resetTournamentForm()">Clear Form</button>
+              <button class="btn btn-sm btn-outline" type="button" onclick="resetTournamentForm()">Clear Form</button>
             </div>
             <form id="tournament-form">
               <input type="hidden" id="t-edit-id">
@@ -354,9 +354,12 @@
                     <option value="valorant">Valorant</option>
                     <option value="cs2">CS2</option>
                     <option value="efootball">eFootball</option>
-                    <option value="ea-fc26">EA FC 26</option>
+                    <option value="ea-fc26">EA SPORTS FC 26</option>
                     <option value="mobile-legends">Mobile Legends (MLBB)</option>
+                    <option value="honor-of-kings">Honor of Kings</option>
                     <option value="cod-mobile">COD Mobile</option>
+                    <option value="bsgl-2027">BSGL Multi-Title (8 Titles)</option>
+                    <option value="wcg-2027">WCG Multi-Title &amp; Creators</option>
                     <option value="multi-title">Multi-Title League</option>
                   </select>
                 </div>
@@ -370,15 +373,18 @@
                 </div>
                 <div class="form-group">
                   <label>Format</label>
-                  <input type="text" id="t-format" class="form-control" value="Squad (4v4)">
+                  <input type="text" id="t-format" class="form-control" value="single_elim" placeholder="single_elim / double_elim / group_playoff / br_points">
                 </div>
                 <div class="form-group">
                   <label>Status</label>
                   <select id="t-status" class="form-control">
                     <option value="registration_open">Registration Open</option>
                     <option value="live">Live Now</option>
+                    <option value="check_in_open">Check-In Open</option>
                     <option value="upcoming">Upcoming</option>
                     <option value="completed">Completed</option>
+                    <option value="draft">Draft</option>
+                    <option value="cancelled">Cancelled</option>
                   </select>
                 </div>
                 <div class="form-group">
@@ -400,17 +406,23 @@
                 <div class="form-group">
                   <label>Banner Image URL or Upload</label>
                   <div class="upload-row">
-                    <input type="text" id="t-banner" class="form-control" placeholder="/img/gallery/arena-stage.jpg">
-                    <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 't-banner', 'tournaments')"></label>
+                    <img id="prev-t-banner" class="img-preview-box" src="/img/gallery/arena-stage.jpg" alt="" onerror="this.src='/img/esbd-logo-512.png'">
+                    <input type="text" id="t-banner" class="form-control" placeholder="/img/gallery/arena-stage.jpg" oninput="syncImgPreview('t-banner','prev-t-banner')">
+                    <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 't-banner', 'tournaments', 'prev-t-banner')"></label>
                   </div>
                 </div>
                 <div class="form-group">
                   <label>Tournament Logo URL or Upload</label>
                   <div class="upload-row">
-                    <input type="text" id="t-logo" class="form-control" placeholder="/img/esbd-logo-512.png">
-                    <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 't-logo', 'tournaments')"></label>
+                    <img id="prev-t-logo" class="img-preview-box" src="/img/esbd-logo-512.png" alt="" onerror="this.src='/img/esbd-logo-512.png'">
+                    <input type="text" id="t-logo" class="form-control" placeholder="/img/esbd-logo-512.png" oninput="syncImgPreview('t-logo','prev-t-logo')">
+                    <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 't-logo', 'tournaments', 'prev-t-logo')"></label>
                   </div>
                 </div>
+              </div>
+              <div class="form-group">
+                <label>Tagline / Subtitle (Shown on Tournament Cards)</label>
+                <input type="text" id="t-tagline" class="form-control" placeholder="e.g. Open qualifiers, regional playoffs &amp; Dhaka LAN grand finals">
               </div>
               <div class="grid-2">
                 <div class="form-group">
@@ -619,6 +631,7 @@
             </div>
             <div class="cms-subtabs" id="cms-section-tabs">
               <button class="cms-tab active" data-sec="clients" onclick="loadCmsSection('clients', this)">Trusted Brands</button>
+              <button class="cms-tab" data-sec="games" onclick="loadCmsSection('games', this)">Games &amp; Logos</button>
               <button class="cms-tab" data-sec="milestones" onclick="loadCmsSection('milestones', this)">Our Work Milestones</button>
               <button class="cms-tab" data-sec="gallery" onclick="loadCmsSection('gallery', this)">Our Work Gallery</button>
               <button class="cms-tab" data-sec="influencers" onclick="loadCmsSection('influencers', this)">Creator Hub</button>
@@ -659,7 +672,15 @@
               </form>
             </div>
             <div class="panel-card">
-              <div class="panel-header"><div class="panel-title">📺 Active Streams</div></div>
+              <div class="panel-header"><div class="panel-title">📺 Active Streams &amp; Add Feed</div></div>
+              <form id="add-stream-form" style="margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
+                <div class="grid-2" style="margin-bottom:0;">
+                  <div class="form-group"><label>Stream Title *</label><input type="text" id="st-title" class="form-control" placeholder="ESBD Finals Live" required></div>
+                  <div class="form-group"><label>Caster / Host</label><input type="text" id="st-caster" class="form-control" placeholder="Kabbo &amp; ESBD Desk"></div>
+                </div>
+                <div class="form-group"><label>YouTube / Embed URL *</label><input type="url" id="st-url" class="form-control" placeholder="https://www.youtube-nocookie.com/embed/..." required></div>
+                <button type="submit" class="btn btn-sm btn-primary">+ Publish Live Stream</button>
+              </form>
               <div id="streams-list" class="queue-list"></div>
             </div>
           </div>
@@ -687,6 +708,15 @@
     let currentCmsItems = [];
     let cachedTournaments = [];
     let cachedUsers = [];
+
+    function esc(str) {
+      return String(str === undefined || str === null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function showToast(msg, isError = false) {
       const t = document.getElementById('toast');
@@ -718,9 +748,22 @@
       document.getElementById('edit-modal').classList.remove('open');
     }
 
+    function syncImgPreview(inputId, previewId) {
+      const inp = document.getElementById(inputId);
+      const prev = document.getElementById(previewId);
+      if (!inp || !prev) return;
+      const val = inp.value.trim();
+      prev.src = val || '/img/esbd-logo-512.png';
+    }
+
     async function handleFileUpload(inputEl, targetInputId, folder, previewImgId) {
       const file = inputEl.files && inputEl.files[0];
       if (!file) return;
+      if (file.size > 5.5 * 1024 * 1024) {
+        showToast('❌ Image must be smaller than 5.5 MB.', true);
+        inputEl.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = async () => {
         try {
@@ -729,13 +772,16 @@
             method: 'POST',
             body: JSON.stringify({ imageBase64: reader.result, filename: file.name, folder })
           });
-          document.getElementById(targetInputId).value = res.url;
+          const targetEl = document.getElementById(targetInputId);
+          if (targetEl) targetEl.value = res.url;
           if (previewImgId && document.getElementById(previewImgId)) {
             document.getElementById(previewImgId).src = res.url;
           }
-          showToast('✅ Image uploaded: ' + res.url);
+          showToast(res.storage === 'inline-data-uri' ? '✅ Image attached (ready to save)!' : '✅ Image uploaded: ' + res.url);
         } catch (err) {
           showToast('❌ Upload failed: ' + err.message, true);
+        } finally {
+          inputEl.value = '';
         }
       };
       reader.readAsDataURL(file);
@@ -747,7 +793,7 @@
       try {
         const res = await apiFetch('/api/auth/me');
         const user = res.user || res;
-        if (user && (user.role === 'admin' || user.role === 'organizer' || user.role === 'moderator')) {
+        if (user && ['admin', 'organizer', 'moderator'].includes(user.role)) {
           unlockDashboard();
           return true;
         }
@@ -796,7 +842,7 @@
 
     // LOAD ALL DATA
     async function loadAllAdminData() {
-      await Promise.allSettled([
+      const results = await Promise.allSettled([
         loadOverview(),
         loadTournaments(),
         loadUsers(),
@@ -806,6 +852,10 @@
         loadCmsSection(currentCmsSection),
         loadStreamsAndSettings()
       ]);
+      const failed = results.find(r => r.status === 'rejected');
+      if (failed && failed.reason) {
+        showToast('⚠️ Partial load issue: ' + failed.reason.message, true);
+      }
     }
 
     async function loadOverview() {
@@ -820,7 +870,7 @@
       const msgs = await apiFetch('/api/admin/messages').catch(() => []);
       const box = document.getElementById('overview-messages');
       box.innerHTML = msgs.length
-        ? msgs.slice(0, 6).map(m => `<div class="queue-item"><strong>${m.name || m.email}</strong><div style="font-size:0.78rem;color:var(--text-muted);">${m.message || m.subject || ''}</div></div>`).join('')
+        ? msgs.slice(0, 6).map(m => `<div class="queue-item"><strong>${esc(m.name || m.email)}</strong><div style="font-size:0.78rem;color:var(--text-muted);">${esc(m.message || m.subject || '')}</div></div>`).join('')
         : '<div style="color:var(--text-muted);font-size:0.82rem;">No contact inquiries yet.</div>';
     }
 
@@ -830,27 +880,47 @@
       const tbody = document.getElementById('tournaments-tbody');
       tbody.innerHTML = cachedTournaments.map(t => {
         const logo = t.logoUrl || (t.game && t.game.iconUrl) || '/img/esbd-logo-512.png';
+        const banner = t.bannerUrl || '/img/gallery/arena-stage.jpg';
         const statusCls = t.status === 'live' ? 'b-red' : (t.status === 'registration_open' ? 'b-green' : 'b-amber');
         return `
           <tr>
-            <td><img class="thumb-sm" src="${logo}" onerror="this.src='/img/esbd-logo-512.png'"></td>
-            <td><strong>${t.title}</strong><div style="font-size:0.74rem;color:var(--text-muted);">${t.sponsor || 'ESBD'} · ${t.category || 'tournament'}</div></td>
-            <td>${t.gameId || (t.game && t.game.name) || '—'}<div style="font-size:0.74rem;color:var(--text-muted);">${t.format || 'Squad'}</div></td>
-            <td><span style="color:#10b981;font-weight:700;">${t.prizePool || 'TBD'}</span><div style="font-size:0.74rem;color:var(--text-muted);">${t.registeredCount || 0} / ${t.maxSlots || t.slots || 64} slots</div></td>
-            <td><span class="badge ${statusCls}">${t.status}</span></td>
+            <td>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <img class="thumb-sm" src="${esc(logo)}" title="Logo" onerror="this.src='/img/esbd-logo-512.png'">
+                <img class="thumb-sm" src="${esc(banner)}" title="Banner" style="opacity:0.85;" onerror="this.src='/img/gallery/arena-stage.jpg'">
+              </div>
+            </td>
+            <td><strong>${esc(t.title)}</strong><div style="font-size:0.74rem;color:var(--text-muted);">${esc(t.sponsor || 'ESBD')} · ${esc(t.category || 'tournament')}</div></td>
+            <td>${esc(t.gameId || (t.game && t.game.name) || '—')}<div style="font-size:0.74rem;color:var(--text-muted);">${esc(t.format || 'Squad')}</div></td>
+            <td><span style="color:#10b981;font-weight:700;">${esc(t.prizePool || 'TBD')}</span><div style="font-size:0.74rem;color:var(--text-muted);">${t.registeredCount || 0} / ${t.maxSlots || t.slots || 64} slots</div></td>
+            <td><span class="badge ${statusCls}">${esc(t.status)}</span></td>
             <td style="white-space:nowrap;">
-              <button class="btn btn-sm btn-outline" onclick="editTournament('${t.id}')">Edit</button>
-              <button class="btn btn-sm btn-amber" onclick="genBracket('${t.id}')">Bracket</button>
-              <button class="btn btn-sm btn-danger" onclick="deleteTournament('${t.id}')">Del</button>
+              <button class="btn btn-sm btn-outline" onclick="editTournament('${esc(t.id)}')">Edit</button>
+              <button class="btn btn-sm btn-amber" onclick="genBracket('${esc(t.id)}')">Bracket</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteTournament('${esc(t.id)}')">Del</button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
+    function ensureSelectOption(selectEl, val, label) {
+      if (!selectEl || !val) return;
+      const exists = Array.from(selectEl.options).some(o => o.value === val);
+      if (!exists) {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = label || val;
+        selectEl.appendChild(opt);
+      }
+      selectEl.value = val;
+    }
+
     function resetTournamentForm() {
       document.getElementById('tournament-form').reset();
       document.getElementById('t-edit-id').value = '';
+      document.getElementById('prev-t-banner').src = '/img/gallery/arena-stage.jpg';
+      document.getElementById('prev-t-logo').src = '/img/esbd-logo-512.png';
       document.getElementById('tourn-form-title').textContent = '➕ Create Custom Tournament / League';
       document.getElementById('t-submit-btn').textContent = '🚀 Save & Publish Tournament / League';
     }
@@ -861,21 +931,26 @@
       document.getElementById('t-edit-id').value = t.id;
       document.getElementById('t-title').value = t.title || '';
       document.getElementById('t-short').value = t.shortTitle || '';
-      document.getElementById('t-game').value = t.gameId || 'free-fire';
+      ensureSelectOption(document.getElementById('t-game'), t.gameId || 'free-fire');
       document.getElementById('t-type').value = t.category || 'tournament';
-      document.getElementById('t-format').value = t.format || 'Squad (4v4)';
-      document.getElementById('t-status').value = t.status || 'registration_open';
-      document.getElementById('t-prize').value = Math.round((t.prizePoolMinor || 5000000) / 100);
-      document.getElementById('t-fee').value = Math.round((t.entryFeeMinor || 0) / 100);
+      document.getElementById('t-format').value = t.format || 'single_elim';
+      ensureSelectOption(document.getElementById('t-status'), t.status || 'registration_open');
+      const rawPrize = t.prizePoolMinor !== undefined && t.prizePoolMinor !== null ? Number(t.prizePoolMinor) : 5000000;
+      document.getElementById('t-prize').value = Math.round(rawPrize / 100);
+      document.getElementById('t-fee').value = Math.round(Number(t.entryFeeMinor || 0) / 100);
       document.getElementById('t-slots').value = t.maxSlots || t.slots || 64;
       document.getElementById('t-sponsor').value = t.sponsor || '';
       document.getElementById('t-banner').value = t.bannerUrl || '';
-      document.getElementById('t-logo').value = t.logoUrl || '';
-      document.getElementById('t-desc').value = t.description || '';
+      document.getElementById('t-logo').value = t.logoUrl || (t.game && t.game.iconUrl) || '';
+      syncImgPreview('t-banner', 'prev-t-banner');
+      syncImgPreview('t-logo', 'prev-t-logo');
+      document.getElementById('t-tagline').value = t.tagline || '';
+      document.getElementById('t-desc').value = t.description || t.tagline || '';
       document.getElementById('t-rules').value = Array.isArray(t.rules) ? t.rules.join('\n') : '';
       document.getElementById('tourn-form-title').textContent = `✏️ Editing: ${t.title}`;
       document.getElementById('t-submit-btn').textContent = '💾 Update Tournament / League';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const card = document.getElementById('tournament-form-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     document.getElementById('tournament-form').addEventListener('submit', async (e) => {
@@ -884,13 +959,14 @@
       const payload = {
         title: document.getElementById('t-title').value.trim(),
         shortTitle: document.getElementById('t-short').value.trim(),
+        tagline: document.getElementById('t-tagline').value.trim(),
         gameId: document.getElementById('t-game').value,
         type: document.getElementById('t-type').value,
         category: document.getElementById('t-type').value,
         format: document.getElementById('t-format').value.trim(),
         status: document.getElementById('t-status').value,
-        prizePoolMinor: Number(document.getElementById('t-prize').value || 0) * 100,
-        entryFeeMinor: Number(document.getElementById('t-fee').value || 0) * 100,
+        prizePoolMinor: Math.round(Number(document.getElementById('t-prize').value || 0) * 100),
+        entryFeeMinor: Math.round(Number(document.getElementById('t-fee').value || 0) * 100),
         maxSlots: Number(document.getElementById('t-slots').value || 64),
         sponsor: document.getElementById('t-sponsor').value.trim(),
         bannerUrl: document.getElementById('t-banner').value.trim(),
@@ -901,7 +977,7 @@
       try {
         if (editId) {
           await apiFetch(`/api/admin/tournaments/${editId}`, { method: 'PUT', body: JSON.stringify(payload) });
-          showToast('✅ Tournament updated!');
+          showToast('✅ Tournament picture, logo & details updated!');
         } else {
           await apiFetch('/api/admin/tournaments', { method: 'POST', body: JSON.stringify(payload) });
           showToast('✅ Custom Tournament / League created!');
@@ -941,19 +1017,19 @@
         <tr>
           <td>
             <div style="display:flex;align-items:center;gap:10px;">
-              <img class="thumb-sm" src="${u.avatarUrl}" onerror="this.src='/img/esbd-logo-512.png'">
-              <div><strong>${u.ign}</strong><div style="font-size:0.74rem;color:var(--text-muted);">${u.displayName}</div></div>
+              <img class="thumb-sm" src="${esc(u.avatarUrl)}" onerror="this.src='/img/esbd-logo-512.png'">
+              <div><strong>${esc(u.ign)}</strong><div style="font-size:0.74rem;color:var(--text-muted);">${esc(u.displayName)}</div></div>
             </div>
           </td>
-          <td><div>${u.email}</div><div style="font-size:0.74rem;color:var(--text-muted);">${u.phone || '—'}</div></td>
-          <td><div>${u.teamName || 'Solo'}</div><div style="font-size:0.74rem;color:var(--accent-cyan);">${u.gameFocus || 'Multi'}</div></td>
-          <td><span class="badge b-blue">${u.role}</span></td>
+          <td><div>${esc(u.email)}</div><div style="font-size:0.74rem;color:var(--text-muted);">${esc(u.phone || '—')}</div></td>
+          <td><div>${esc(u.teamName || 'Solo')}</div><div style="font-size:0.74rem;color:var(--accent-cyan);">${esc(u.gameFocus || 'Multi')}</div></td>
+          <td><span class="badge b-blue">${esc(u.role)}</span></td>
           <td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#10b981;">৳ ${Math.round((u.walletBalanceMinor || 0) / 100).toLocaleString()}</td>
-          <td><span class="badge ${u.status === 'suspended' ? 'b-red' : 'b-green'}">${u.status || 'active'}</span></td>
+          <td><span class="badge ${u.status === 'suspended' ? 'b-red' : 'b-green'}">${esc(u.status || 'active')}</span></td>
           <td style="white-space:nowrap;">
-            <button class="btn btn-sm btn-outline" onclick="openEditUserModal('${u.id}')">Edit</button>
-            <button class="btn btn-sm btn-amber" onclick="toggleUserStatus('${u.id}', '${u.status === 'suspended' ? 'active' : 'suspended'}')">${u.status === 'suspended' ? 'Activate' : 'Suspend'}</button>
-            ${u.id !== 'admin-primary-001' ? `<button class="btn btn-sm btn-danger" onclick="deleteUser('${u.id}')">Del</button>` : ''}
+            <button class="btn btn-sm btn-outline" onclick="openEditUserModal('${esc(u.id)}')">Edit</button>
+            <button class="btn btn-sm btn-amber" onclick="toggleUserStatus('${esc(u.id)}', '${u.status === 'suspended' ? 'active' : 'suspended'}')">${u.status === 'suspended' ? 'Activate' : 'Suspend'}</button>
+            ${u.id !== 'admin-primary-001' ? `<button class="btn btn-sm btn-danger" onclick="deleteUser('${esc(u.id)}')">Del</button>` : ''}
           </td>
         </tr>
       `).join('');
@@ -986,11 +1062,11 @@
       if (!u) return;
       document.getElementById('modal-title').textContent = `Edit Gamer: ${u.ign}`;
       document.getElementById('modal-body').innerHTML = `
-        <form onsubmit="saveUserEdit(event, '${u.id}')">
+        <form onsubmit="saveUserEdit(event, '${esc(u.id)}')">
           <div class="grid-2">
-            <div class="form-group"><label>IGN</label><input id="eu-ign" class="form-control" value="${u.ign}"></div>
-            <div class="form-group"><label>Display Name</label><input id="eu-name" class="form-control" value="${u.displayName}"></div>
-            <div class="form-group"><label>Team / Clan</label><input id="eu-team" class="form-control" value="${u.teamName || ''}"></div>
+            <div class="form-group"><label>IGN</label><input id="eu-ign" class="form-control" value="${esc(u.ign)}" required></div>
+            <div class="form-group"><label>Display Name</label><input id="eu-name" class="form-control" value="${esc(u.displayName)}"></div>
+            <div class="form-group"><label>Team / Clan</label><input id="eu-team" class="form-control" value="${esc(u.teamName || '')}"></div>
             <div class="form-group"><label>Wallet (BDT)</label><input type="number" id="eu-wallet" class="form-control" value="${Math.round((u.walletBalanceMinor || 0)/100)}"></div>
             <div class="form-group"><label>Role</label>
               <select id="eu-role" class="form-control">
@@ -1001,7 +1077,7 @@
                 <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
               </select>
             </div>
-            <div class="form-group"><label>Primary Game</label><input id="eu-game" class="form-control" value="${u.gameFocus || 'Free Fire'}"></div>
+            <div class="form-group"><label>Primary Game</label><input id="eu-game" class="form-control" value="${esc(u.gameFocus || 'Free Fire')}"></div>
           </div>
           <button type="submit" class="btn btn-primary">💾 Save Changes</button>
         </form>
@@ -1051,7 +1127,7 @@
       const res = await apiFetch('/api/admin/registrations');
       const regs = res.registrations || [];
       document.getElementById('registrations-tbody').innerHTML = regs.length
-        ? regs.map(r => `<tr><td>${r.tournamentTitle || r.tournamentId}</td><td><strong>${r.teamName || 'Solo'}</strong></td><td>${r.captain || '—'}</td><td>${r.gameId || '—'}</td><td>${r.registeredAt ? new Date(r.registeredAt).toLocaleDateString() : '—'}</td></tr>`).join('')
+        ? regs.map(r => `<tr><td>${esc(r.tournamentTitle || r.tournamentId)}</td><td><strong>${esc(r.teamName || 'Solo')}</strong></td><td>${esc(r.captain || '—')}</td><td>${esc(r.gameId || '—')}</td><td>${r.registeredAt ? esc(new Date(r.registeredAt).toLocaleDateString()) : '—'}</td></tr>`).join('')
         : '<tr><td colspan="5" style="color:var(--text-muted);text-align:center;">No live registrations recorded in current session yet.</td></tr>';
     }
 
@@ -1079,14 +1155,14 @@
       document.getElementById('submissions-list').innerHTML = subs.map(s => `
         <div class="queue-item">
           <div class="queue-item-header">
-            <strong>Match: ${s.matchId} · ${s.submittedBy} (${s.scoreReported})</strong>
-            <span class="badge ${s.status === 'verified' ? 'b-green' : 'b-amber'}">${s.status}</span>
+            <strong>Match: ${esc(s.matchId)} · ${esc(s.submittedBy)} (${esc(s.scoreReported)})</strong>
+            <span class="badge ${s.status === 'verified' ? 'b-green' : (s.status === 'disputed' ? 'b-red' : 'b-amber')}">${esc(s.status)}</span>
           </div>
           <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;">
-            <a href="${s.proofUrl}" target="_blank" style="color:var(--accent-cyan);font-size:0.78rem;">View Proof Screenshot ↗</a>
+            <a href="${esc(s.proofUrl)}" target="_blank" style="color:var(--accent-cyan);font-size:0.78rem;">View Proof Screenshot ↗</a>
             <div style="display:flex;gap:6px;">
-              <button class="btn btn-sm btn-primary" onclick="approveSub('${s.id}')">Approve</button>
-              <button class="btn btn-sm btn-danger" onclick="rejectSub('${s.id}')">Reject</button>
+              <button class="btn btn-sm btn-primary" onclick="approveSub('${esc(s.id)}')">Approve</button>
+              <button class="btn btn-sm btn-danger" onclick="rejectSub('${esc(s.id)}')">Reject</button>
             </div>
           </div>
         </div>
@@ -1095,18 +1171,39 @@
       document.getElementById('disputes-list').innerHTML = disps.map(d => `
         <div class="queue-item">
           <div class="queue-item-header">
-            <strong>Match: ${d.matchId} · ${d.raisedBy || d.reportedBy || 'Player'}</strong>
-            <span class="badge ${d.status === 'resolved' ? 'b-green' : 'b-red'}">${d.status}</span>
+            <strong>Match: ${esc(d.matchId)} · ${esc(d.raisedBy || d.reportedBy || 'Player')}</strong>
+            <span class="badge ${d.status === 'resolved' ? 'b-green' : 'b-red'}">${esc(d.status)}</span>
           </div>
-          <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px;">${d.reason}</div>
-          ${d.status !== 'resolved' ? `<button class="btn btn-sm btn-primary" onclick="resolveDispute('${d.id}')">Mark Resolved</button>` : ''}
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px;">${esc(d.reason)}</div>
+          ${d.status !== 'resolved' ? `<button class="btn btn-sm btn-primary" onclick="resolveDispute('${esc(d.id)}')">Mark Resolved</button>` : ''}
         </div>
       `).join('') || '<div style="color:var(--text-muted);">No open disputes.</div>';
     }
 
-    async function approveSub(id) { await apiFetch(`/api/admin/submissions/${id}/approve`, { method: 'POST' }); showToast('✅ Approved'); loadMatchesAndQueues(); }
-    async function rejectSub(id) { await apiFetch(`/api/admin/submissions/${id}/reject`, { method: 'POST' }); showToast('⚠️ Marked disputed'); loadMatchesAndQueues(); }
-    async function resolveDispute(id) { await apiFetch(`/api/admin/disputes/${id}/resolve`, { method: 'POST', body: JSON.stringify({ status: 'resolved' }) }); showToast('✅ Dispute resolved'); loadMatchesAndQueues(); }
+    async function approveSub(id) {
+      try {
+        await apiFetch(`/api/admin/submissions/${id}/approve`, { method: 'POST' });
+        showToast('✅ Approved');
+        loadMatchesAndQueues();
+        loadOverview();
+      } catch (err) { showToast('❌ ' + err.message, true); }
+    }
+    async function rejectSub(id) {
+      try {
+        await apiFetch(`/api/admin/submissions/${id}/reject`, { method: 'POST' });
+        showToast('⚠️ Marked disputed');
+        loadMatchesAndQueues();
+        loadOverview();
+      } catch (err) { showToast('❌ ' + err.message, true); }
+    }
+    async function resolveDispute(id) {
+      try {
+        await apiFetch(`/api/admin/disputes/${id}/resolve`, { method: 'POST', body: JSON.stringify({ status: 'resolved' }) });
+        showToast('✅ Dispute resolved');
+        loadMatchesAndQueues();
+        loadOverview();
+      } catch (err) { showToast('❌ ' + err.message, true); }
+    }
 
     // CMS: SITE LOGOS, WRITINGS & SECTIONS
     async function loadSiteConfig() {
@@ -1128,38 +1225,44 @@
 
     document.getElementById('site-brand-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await apiFetch('/api/admin/site-config', {
-        method: 'PUT',
-        body: JSON.stringify({
-          brand: {
-            siteName: document.getElementById('cms-site-name').value.trim(),
-            navbarLogoUrl: document.getElementById('cms-nav-logo').value.trim(),
-            footerLogoUrl: document.getElementById('cms-foot-logo').value.trim(),
-            footerTagline: document.getElementById('cms-footer-tag').value.trim()
-          }
-        })
-      });
-      showToast('✅ Brand logos & footer updated!');
+      try {
+        await apiFetch('/api/admin/site-config', {
+          method: 'PUT',
+          body: JSON.stringify({
+            brand: {
+              siteName: document.getElementById('cms-site-name').value.trim(),
+              navbarLogoUrl: document.getElementById('cms-nav-logo').value.trim(),
+              footerLogoUrl: document.getElementById('cms-foot-logo').value.trim(),
+              footerTagline: document.getElementById('cms-footer-tag').value.trim()
+            }
+          })
+        });
+        syncImgPreview('cms-nav-logo', 'prev-nav-logo');
+        syncImgPreview('cms-foot-logo', 'prev-foot-logo');
+        showToast('✅ Brand logos & footer updated!');
+      } catch (err) { showToast('❌ ' + err.message, true); }
     });
 
     document.getElementById('site-hero-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await apiFetch('/api/admin/site-config', {
-        method: 'PUT',
-        body: JSON.stringify({
-          hero: {
-            eyebrow: document.getElementById('cms-hero-eyebrow').value.trim(),
-            headline: document.getElementById('cms-hero-headline').value.trim(),
-            subtitle: document.getElementById('cms-hero-sub').value.trim()
-          },
-          sections: {
-            trustedBrandsTitle: document.getElementById('cms-sec-brands').value.trim(),
-            partnersTitle: document.getElementById('cms-sec-partners').value.trim()
-          },
-          tickerItems: document.getElementById('cms-ticker').value.split('\n').map(s => s.trim()).filter(Boolean)
-        })
-      });
-      showToast('✅ Hero, section titles & ticker updated!');
+      try {
+        await apiFetch('/api/admin/site-config', {
+          method: 'PUT',
+          body: JSON.stringify({
+            hero: {
+              eyebrow: document.getElementById('cms-hero-eyebrow').value.trim(),
+              headline: document.getElementById('cms-hero-headline').value.trim(),
+              subtitle: document.getElementById('cms-hero-sub').value.trim()
+            },
+            sections: {
+              trustedBrandsTitle: document.getElementById('cms-sec-brands').value.trim(),
+              partnersTitle: document.getElementById('cms-sec-partners').value.trim()
+            },
+            tickerItems: document.getElementById('cms-ticker').value.split('\n').map(s => s.trim()).filter(Boolean)
+          })
+        });
+        showToast('✅ Hero, section titles & ticker updated!');
+      } catch (err) { showToast('❌ ' + err.message, true); }
     });
 
     async function loadCmsSection(sec, tabBtn) {
@@ -1171,17 +1274,19 @@
       const res = await apiFetch(`/api/admin/content/${sec}`);
       currentCmsItems = res.items || [];
       document.getElementById('cms-items-tbody').innerHTML = currentCmsItems.map(item => {
-        const img = item.logoUrl || item.imageUrl || item.avatarUrl || '/img/esbd-logo-512.png';
+        const key = item.id || item.slug;
+        const img = item.logoUrl || item.iconUrl || item.gameIconUrl || item.imageUrl || item.avatarUrl || item.bannerUrl || '/img/esbd-logo-512.png';
         const title = item.name || item.title || item.id;
-        const detail = item.blurb || item.description || item.excerpt || item.bio || item.category || item.role || item.tag || item.members || '';
+        const subMeta = item.year || item.handle || item.members || item.platform || item.shortName || item.gameId || '';
+        const detail = item.blurb || item.description || item.summary || item.excerpt || item.bio || item.category || item.role || item.tag || item.rules || '';
         return `
           <tr>
-            <td><img class="thumb-sm" src="${img}" onerror="this.src='/img/esbd-logo-512.png'"></td>
-            <td><strong>${title}</strong><div style="font-size:0.72rem;color:var(--accent-cyan);">${item.year || item.handle || item.gameId || ''}</div></td>
-            <td style="max-width:420px;font-size:0.8rem;color:var(--text-muted);">${String(detail).slice(0, 140)}</td>
+            <td><img class="thumb-sm" src="${esc(img)}" onerror="this.src='/img/esbd-logo-512.png'"></td>
+            <td><strong>${esc(title)}</strong><div style="font-size:0.72rem;color:var(--accent-cyan);">${esc(subMeta)}</div></td>
+            <td style="max-width:420px;font-size:0.8rem;color:var(--text-muted);">${esc(String(detail).slice(0, 140))}</td>
             <td style="white-space:nowrap;">
-              <button class="btn btn-sm btn-outline" onclick="openCmsItemModal('${item.id || item.slug}')">Edit</button>
-              <button class="btn btn-sm btn-danger" onclick="deleteCmsItem('${item.id || item.slug}')">Del</button>
+              <button class="btn btn-sm btn-outline" onclick="openCmsItemModal('${esc(key)}')">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteCmsItem('${esc(key)}')">Del</button>
             </td>
           </tr>
         `;
@@ -1190,25 +1295,66 @@
 
     function openCmsItemModal(itemId = '') {
       const item = itemId ? currentCmsItems.find(x => (x.id || x.slug) === itemId) : null;
-      document.getElementById('modal-title').textContent = item ? `Edit ${currentCmsSection} item` : `Add new ${currentCmsSection} item`;
-      const imgVal = item ? (item.imageUrl || item.logoUrl || item.avatarUrl || '') : '';
+      const sec = currentCmsSection;
+      document.getElementById('modal-title').textContent = item ? `Edit ${sec} item` : `Add new ${sec} item`;
+
+      const imgVal = item ? (item.iconUrl || item.gameIconUrl || item.logoUrl || item.imageUrl || item.avatarUrl || '') : '';
+      const bannerVal = item ? (item.bannerUrl || '') : '';
       const titleVal = item ? (item.title || item.name || '') : '';
-      const subVal = item ? (item.category || item.role || item.tag || item.location || '') : '';
-      const descVal = item ? (item.blurb || item.description || item.excerpt || item.bio || '') : '';
+      const subVal = item ? (item.category || item.role || item.tag || item.genre || item.location || '') : '';
+      const extraVal = item
+        ? (item.websiteUrl || item.year || item.handle || item.platform || item.author || item.link || '')
+        : '';
+      const extra2Val = item
+        ? (item.members || item.followersDisplay || item.shortName || item.eventName || '')
+        : '';
+      const descVal = item ? (item.blurb || item.description || item.summary || item.excerpt || item.bio || item.rules || '') : '';
+
+      const extraLabel = {
+        clients: 'Website URL',
+        milestones: 'Year (e.g. 2026)',
+        gallery: 'Event Name / Tag',
+        influencers: 'Handle (e.g. @itzkabbo)',
+        news: 'Author',
+        staff: 'Role / Title',
+        communities: 'Platform / Hub Subtitle',
+        games: 'Platform (PC / Mobile / Cross-Platform)'
+      }[sec] || 'Extra Tag / Link';
+
+      const extra2Label = {
+        communities: 'Members Display (e.g. 500K+)',
+        influencers: 'Followers Display (e.g. 4.2M)',
+        games: 'Short Name (e.g. MLBB)',
+        milestones: 'Location (e.g. Dhaka, Bangladesh)',
+        news: 'Game Title (e.g. Valorant)'
+      }[sec] || '';
 
       document.getElementById('modal-body').innerHTML = `
-        <form onsubmit="saveCmsItem(event, '${itemId}')">
-          <div class="form-group"><label>Title / Name *</label><input id="cm-title" class="form-control" value="${titleVal.replace(/"/g,'&quot;')}" required></div>
-          <div class="form-group"><label>Category / Role / Tag / Location</label><input id="cm-sub" class="form-control" value="${String(subVal).replace(/"/g,'&quot;')}"></div>
+        <form onsubmit="saveCmsItem(event, '${esc(itemId)}')">
+          <div class="form-group"><label>Title / Name *</label><input id="cm-title" class="form-control" value="${esc(titleVal)}" required></div>
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="form-group"><label>Category / Genre / Tag</label><input id="cm-sub" class="form-control" value="${esc(subVal)}"></div>
+            <div class="form-group"><label>${esc(extraLabel)}</label><input id="cm-extra" class="form-control" value="${esc(extraVal)}"></div>
+          </div>
+          ${extra2Label ? `<div class="form-group"><label>${esc(extra2Label)}</label><input id="cm-extra2" class="form-control" value="${esc(extra2Val)}"></div>` : ''}
           <div class="form-group">
-            <label>Image / Logo URL (or Upload)</label>
+            <label>Primary Image / Game Logo / Avatar URL (or Upload)</label>
             <div class="upload-row">
-              <img id="cm-prev" class="img-preview-box" src="${imgVal || '/img/esbd-logo-512.png'}" alt="">
-              <input id="cm-img" class="form-control" value="${imgVal}">
-              <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 'cm-img', '${currentCmsSection}', 'cm-prev')"></label>
+              <img id="cm-prev" class="img-preview-box" src="${esc(imgVal || '/img/esbd-logo-512.png')}" alt="">
+              <input id="cm-img" class="form-control" value="${esc(imgVal)}" oninput="syncImgPreview('cm-img','cm-prev')">
+              <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 'cm-img', '${esc(sec)}', 'cm-prev')"></label>
             </div>
           </div>
-          <div class="form-group"><label>Writings / Bio / Description</label><textarea id="cm-desc" class="form-control">${descVal}</textarea></div>
+          ${sec === 'games' ? `
+          <div class="form-group">
+            <label>Banner Artwork URL (or Upload)</label>
+            <div class="upload-row">
+              <img id="cm-banner-prev" class="img-preview-box" src="${esc(bannerVal || imgVal || '/img/esbd-logo-512.png')}" alt="">
+              <input id="cm-banner" class="form-control" value="${esc(bannerVal)}" oninput="syncImgPreview('cm-banner','cm-banner-prev')">
+              <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 'cm-banner', 'games', 'cm-banner-prev')"></label>
+            </div>
+          </div>` : ''}
+          <div class="form-group"><label>Writings / Bio / Description / Rules</label><textarea id="cm-desc" class="form-control">${esc(descVal)}</textarea></div>
           <button type="submit" class="btn btn-primary">💾 Save Section Item</button>
         </form>
       `;
@@ -1217,36 +1363,66 @@
 
     async function saveCmsItem(e, itemId) {
       e.preventDefault();
+      const sec = currentCmsSection;
       const title = document.getElementById('cm-title').value.trim();
       const sub = document.getElementById('cm-sub').value.trim();
+      const extra = document.getElementById('cm-extra').value.trim();
+      const extra2El = document.getElementById('cm-extra2');
+      const extra2 = extra2El ? extra2El.value.trim() : '';
       const img = document.getElementById('cm-img').value.trim();
+      const bannerEl = document.getElementById('cm-banner');
       const desc = document.getElementById('cm-desc').value.trim();
 
-      const payload = {
-        name: title, title,
-        category: sub, tag: sub, role: sub, location: sub,
-        imageUrl: img, logoUrl: img, avatarUrl: img,
-        description: desc, blurb: desc, excerpt: desc, bio: desc
-      };
+      let payload = {};
+      if (sec === 'clients') {
+        payload = { name: title, category: sub, websiteUrl: extra, logoUrl: img };
+      } else if (sec === 'games') {
+        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        payload = {
+          slug: itemId || slug,
+          title,
+          name: title,
+          shortName: extra2 || title,
+          genre: sub || 'Esports',
+          platform: extra || 'PC / Mobile',
+          iconUrl: img,
+          bannerUrl: (bannerEl && bannerEl.value.trim()) || img,
+          rules: desc
+        };
+      } else if (sec === 'milestones') {
+        payload = { title, category: sub, year: extra, location: extra2, imageUrl: img, blurb: desc, description: desc };
+      } else if (sec === 'gallery') {
+        payload = { caption: title, title, category: sub, tag: extra, eventName: extra, imageUrl: img };
+      } else if (sec === 'influencers') {
+        payload = { name: title, category: sub || 'macro', handle: extra, followersDisplay: extra2, avatarUrl: img, imageUrl: img };
+      } else if (sec === 'news') {
+        payload = { title, category: sub || 'Update', author: extra || 'ESBD Editorial', gameTitle: extra2, imageUrl: img, summary: desc, excerpt: desc, content: desc };
+      } else if (sec === 'staff') {
+        payload = { name: title, displayName: title, specialty: sub, division: sub, role: extra || 'Team', avatarUrl: img, imageUrl: img, bio: desc };
+      } else if (sec === 'communities') {
+        payload = { name: title, tag: sub, platform: extra || sub, members: extra2 || '10K+', gameIconUrl: img, iconUrl: img, link: desc && desc.startsWith('http') ? desc : undefined };
+      }
 
       try {
         if (itemId) {
-          await apiFetch(`/api/admin/content/${currentCmsSection}/${itemId}`, { method: 'PUT', body: JSON.stringify(payload) });
+          await apiFetch(`/api/admin/content/${sec}/${itemId}`, { method: 'PUT', body: JSON.stringify(payload) });
           showToast('✅ Section item updated!');
         } else {
-          await apiFetch(`/api/admin/content/${currentCmsSection}`, { method: 'POST', body: JSON.stringify(payload) });
-          showToast('✅ Added new item to ' + currentCmsSection);
+          await apiFetch(`/api/admin/content/${sec}`, { method: 'POST', body: JSON.stringify(payload) });
+          showToast('✅ Added new item to ' + sec);
         }
         closeModal();
-        loadCmsSection(currentCmsSection);
+        loadCmsSection(sec);
       } catch (err) { showToast('❌ ' + err.message, true); }
     }
 
     async function deleteCmsItem(id) {
       if (!confirm('Delete this item?')) return;
-      await apiFetch(`/api/admin/content/${currentCmsSection}/${id}`, { method: 'DELETE' });
-      showToast('🗑️ Deleted.');
-      loadCmsSection(currentCmsSection);
+      try {
+        await apiFetch(`/api/admin/content/${currentCmsSection}/${id}`, { method: 'DELETE' });
+        showToast('🗑️ Deleted.');
+        loadCmsSection(currentCmsSection);
+      } catch (err) { showToast('❌ ' + err.message, true); }
     }
 
     // STREAMS & SETTINGS
@@ -1262,24 +1438,57 @@
 
       document.getElementById('streams-list').innerHTML = (streams || []).map(s => `
         <div class="queue-item">
-          <div class="queue-item-header"><strong>${s.title}</strong><span class="badge b-red">${s.status}</span></div>
-          <div style="font-size:0.78rem;color:var(--text-muted);">${s.gameTitle} · Caster: ${s.caster} · Viewers: ${s.viewerCount}</div>
+          <div class="queue-item-header">
+            <strong>${esc(s.title)}</strong>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="badge b-red">${esc(s.status)}</span>
+              <button class="btn btn-sm btn-danger" onclick="delStream('${esc(s.id)}')">Del</button>
+            </div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--text-muted);">${esc(s.gameTitle)} · Caster: ${esc(s.caster)} · Viewers: ${s.viewerCount || 0}</div>
         </div>
       `).join('');
     }
 
+    document.getElementById('add-stream-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch('/api/admin/streams', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: document.getElementById('st-title').value.trim(),
+            caster: document.getElementById('st-caster').value.trim() || 'ESBD Broadcast Desk',
+            streamUrl: document.getElementById('st-url').value.trim()
+          })
+        });
+        e.target.reset();
+        showToast('✅ Live stream published!');
+        loadStreamsAndSettings();
+      } catch (err) { showToast('❌ ' + err.message, true); }
+    });
+
+    async function delStream(id) {
+      try {
+        await apiFetch(`/api/admin/streams/${id}`, { method: 'DELETE' });
+        showToast('🗑️ Stream removed.');
+        loadStreamsAndSettings();
+      } catch (err) { showToast('❌ ' + err.message, true); }
+    }
+
     document.getElementById('settings-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await apiFetch('/api/admin/settings', {
-        method: 'PUT',
-        body: JSON.stringify({
-          payoutGateway: document.getElementById('set-payout').value.trim(),
-          antiCheatEngine: document.getElementById('set-anticheat').value.trim(),
-          maintenanceMode: document.getElementById('set-maint').checked,
-          requireScreenshotProof: document.getElementById('set-proof').checked
-        })
-      });
-      showToast('✅ Platform settings saved!');
+      try {
+        await apiFetch('/api/admin/settings', {
+          method: 'PUT',
+          body: JSON.stringify({
+            payoutGateway: document.getElementById('set-payout').value.trim(),
+            antiCheatEngine: document.getElementById('set-anticheat').value.trim(),
+            maintenanceMode: document.getElementById('set-maint').checked,
+            requireScreenshotProof: document.getElementById('set-proof').checked
+          })
+        });
+        showToast('✅ Platform settings saved!');
+      } catch (err) { showToast('❌ ' + err.message, true); }
     });
 
     verifySession();
