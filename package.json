@@ -2,6 +2,10 @@
   "name": "esports-bangladesh",
   "version": "2.0.0",
   "description": "E-SPORTS BANGLADESH (ESBD) - Premier 3D Gaming Tournament Hosting & Esports Platform",
+  "main": "server.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",

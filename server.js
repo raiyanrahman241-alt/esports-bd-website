@@ -46,8 +46,17 @@ app.use('/assets', express.static(path.join(__dirname, 'assets'), {
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   }
 }));
+app.use('/img', express.static(path.join(__dirname, 'public', 'img')));
+app.use('/img', express.static(path.join(__dirname, 'img')));
+app.get('/favicon.png', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'favicon.png'));
+});
 app.use(express.static(path.join(__dirname, 'public')));
-app.use(express.static(path.join(__dirname)));
+
+// Block direct access to sensitive paths if ever requested
+app.use(['/api/..', '/.env', '/server.js', '/package.json', '/package-lock.json', '/.git'], (req, res) => {
+  res.status(403).json({ error: 'Forbidden' });
+});
 
 // SPA fallback: any other route sends index.html
 app.get('*', (req, res) => {

@@ -76,7 +76,9 @@ app.use(cors({
     ].filter(Boolean);
     const isAllowed =
       allowed.some(o => origin.startsWith(o)) ||
-      /^https:\/\/esports-bd-[a-z0-9-]*\.vercel\.app$/i.test(origin);
+      /^https:\/\/([a-z0-9-]+\.)?e-sportsbd\.com$/i.test(origin) ||
+      /^https:\/\/esports-bd-[a-z0-9-]*\.vercel\.app$/i.test(origin) ||
+      /^https:\/\/[a-z0-9-]+\.(godaddy\.com|airo\.app|secureserver\.net|godaddysites\.com)$/i.test(origin);
     if (isAllowed) return callback(null, true);
     callback(new Error('Not allowed by CORS'));
   },
