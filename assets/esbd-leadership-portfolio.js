@@ -184,17 +184,57 @@
   let cachedStaff = null;
   let activeFounderTab = 'roles';
 
-  async function fetchStaffOnce() {
-    if (cachedStaff) return cachedStaff;
+  async function fetchStaffOnce(forceRefresh) {
+    if (cachedStaff && !forceRefresh) return cachedStaff;
     try {
-      const res = await fetch('/api/staff');
+      const res = await fetch('/api/staff', { cache: 'no-store' });
       if (res.ok) {
         cachedStaff = await res.json();
         return cachedStaff;
       }
     } catch (_) {}
-    cachedStaff = [];
+    cachedStaff = cachedStaff || [];
     return cachedStaff;
+  }
+
+  function resolveFounderData(staffList) {
+    const apiFounder = Array.isArray(staffList)
+      ? staffList.find((m) => m && (m.id === 'sumit-s-ron' || m.tier === 'founder' || /ceo/i.test(m.role || '')))
+      : null;
+    if (!apiFounder) return FOUNDER_DATA;
+
+    const apiSocials = apiFounder.socials && typeof apiFounder.socials === 'object' ? apiFounder.socials : {};
+    const mergedSocials = FOUNDER_SOCIALS.map((s) => {
+      const keyMap = {
+        facebook: 'facebook',
+        'fb-group': 'facebookGroup',
+        instagram: 'instagram',
+        linkedin: 'linkedin',
+        youtube: 'youtube',
+        discord: 'discord',
+      };
+      const overrideUrl = apiSocials[keyMap[s.id]];
+      return overrideUrl && typeof overrideUrl === 'string' && overrideUrl.trim()
+        ? { ...s, url: overrideUrl.trim() }
+        : s;
+    });
+
+    return {
+      ...FOUNDER_DATA,
+      name: apiFounder.name || FOUNDER_DATA.name,
+      displayName: apiFounder.displayName || FOUNDER_DATA.displayName,
+      role: apiFounder.role || FOUNDER_DATA.role,
+      secondaryRole: apiFounder.secondaryRole || FOUNDER_DATA.secondaryRole,
+      tagline: apiFounder.tagline ? `"${String(apiFounder.tagline).replace(/^"|"$/g, '')}"` : FOUNDER_DATA.tagline,
+      imageUrl: apiFounder.imageUrl || apiFounder.avatarUrl || FOUNDER_DATA.imageUrl,
+      portfolioImageUrl: apiFounder.portfolioImageUrl || FOUNDER_DATA.portfolioImageUrl,
+      phone: apiFounder.phone || FOUNDER_DATA.phone,
+      email: apiFounder.email || FOUNDER_DATA.email,
+      location: apiFounder.location || FOUNDER_DATA.location,
+      summary: apiFounder.bio || FOUNDER_DATA.summary,
+      socials: mergedSocials,
+      highlights: Array.isArray(apiFounder.highlights) && apiFounder.highlights.length ? apiFounder.highlights : undefined,
+    };
   }
 
   function renderSocialLinks(socials, compact) {
@@ -294,6 +334,7 @@
   }
 
   function buildPortfolioHTML(staffList) {
+    const founder = resolveFounderData(staffList);
     const apiAmbassadors = staffList.filter((m) => m.kind === 'ambassador');
     const ambassadors = apiAmbassadors.length > 0 ? apiAmbassadors : DEFAULT_AMBASSADORS;
 
@@ -303,11 +344,11 @@
         <div class="esbd-founder-grid">
           <div class="esbd-founder-avatar-col">
             <div class="esbd-founder-circle-wrap" id="esbd-open-founder-photo" role="button" tabindex="0" title="Click to open full Founder Portfolio & Profile">
-              <img src="${FOUNDER_DATA.imageUrl}" alt="${FOUNDER_DATA.name} — CEO & Founder" />
+              <img src="${founder.imageUrl}" alt="${founder.name} — CEO & Founder" />
             </div>
             <div class="esbd-founder-avatar-meta">
               <div class="esbd-pill-emerald" style="justify-content:center;">● CEO &amp; FOUNDER · SINCE 2012</div>
-              <div style="font-family:'JetBrains Mono',monospace; font-size:0.74rem; color:#cbd5e1; margin-top:6px;">${FOUNDER_DATA.location}</div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:0.74rem; color:#cbd5e1; margin-top:6px;">${founder.location}</div>
               <button type="button" class="esbd-circle-cta-hint" id="esbd-open-founder-photo-btn">
                 View Full Portfolio Poster ↗
               </button>
@@ -317,16 +358,16 @@
           <div>
             <div class="esbd-role-pill-row">
               <span class="esbd-pill-emerald">CEO &amp; Founder — E-SPORTS BANGLADESH</span>
-              <span class="esbd-pill-crimson">Country Head — Let's Game Now (LGN)</span>
+              <span class="esbd-pill-crimson">${founder.secondaryRole}</span>
               <span class="esbd-pill-gold">Commonwealth &amp; WCG Delegate</span>
             </div>
 
-            <h3 class="esbd-founder-name">${FOUNDER_DATA.name}</h3>
-            <div class="esbd-founder-quote">${FOUNDER_DATA.tagline}</div>
-            <p class="esbd-founder-bio">${FOUNDER_DATA.summary}</p>
+            <h3 class="esbd-founder-name">${founder.name}</h3>
+            <div class="esbd-founder-quote">${founder.tagline}</div>
+            <p class="esbd-founder-bio">${founder.summary}</p>
 
             <div class="esbd-founder-stats">
-              ${FOUNDER_DATA.stats
+              ${founder.stats
                 .map(
                   (s) => `
                 <div class="esbd-founder-stat-box">
@@ -349,11 +390,11 @@
               ${renderFounderTabContent(activeFounderTab)}
             </div>
 
-            ${renderSocialLinks(FOUNDER_DATA.socials, false)}
+            ${renderSocialLinks(founder.socials, false)}
 
             <div class="esbd-founder-actions">
-              <a class="esbd-contact-chip" href="tel:+8801892575999">📞 ${FOUNDER_DATA.phone}</a>
-              <a class="esbd-contact-chip" href="mailto:${FOUNDER_DATA.email}">✉️ ${FOUNDER_DATA.email}</a>
+              <a class="esbd-contact-chip" href="tel:${founder.phone.replace(/[^+\d]/g, '')}">📞 ${founder.phone}</a>
+              <a class="esbd-contact-chip" href="mailto:${founder.email}">✉️ ${founder.email}</a>
               <button type="button" class="esbd-btn-emerald" id="esbd-open-founder-modal">Open Full Founder Portfolio →</button>
             </div>
           </div>
@@ -460,7 +501,8 @@
     container.id = 'esbd-leadership-portfolio-root';
     section.appendChild(container);
 
-    const staffList = await fetchStaffOnce();
+    const staffList = await fetchStaffOnce(false);
+    const founder = resolveFounderData(staffList);
     const apiAmbassadors = staffList.filter((m) => m.kind === 'ambassador');
     const ambassadors = apiAmbassadors.length > 0 ? apiAmbassadors : DEFAULT_AMBASSADORS;
 
@@ -469,14 +511,14 @@
     function openFounderModal() {
       openLeaderModal(
         {
-          name: FOUNDER_DATA.name,
-          role: FOUNDER_DATA.role,
-          division: `${FOUNDER_DATA.role} · ${FOUNDER_DATA.secondaryRole}`,
-          imageUrl: FOUNDER_DATA.imageUrl,
-          portfolioImageUrl: FOUNDER_DATA.portfolioImageUrl,
-          bio: FOUNDER_DATA.summary,
-          socials: FOUNDER_DATA.socials,
-          highlights: [
+          name: founder.name,
+          role: founder.role,
+          division: `${founder.role} · ${founder.secondaryRole}`,
+          imageUrl: founder.imageUrl,
+          portfolioImageUrl: founder.portfolioImageUrl,
+          bio: founder.summary,
+          socials: founder.socials,
+          highlights: founder.highlights || [
             ...FOUNDER_DATA.tabs.roles.map((r) => `${r.title} — ${r.desc}`),
             ...FOUNDER_DATA.tabs.global.map((g) => `${g.title} — ${g.desc}`),
           ],
@@ -531,6 +573,15 @@
     const root = document.getElementById('root') || document.body;
     rootObserver.observe(root, { childList: true, subtree: true });
     window.addEventListener('popstate', scheduleMount);
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'esbd_cms_updated') {
+        fetchStaffOnce(true).then(() => {
+          const existing = document.getElementById('esbd-leadership-portfolio-root');
+          if (existing) existing.remove();
+          scheduleMount();
+        });
+      }
+    });
     scheduleMount();
   }
 

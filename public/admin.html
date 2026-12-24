@@ -1078,6 +1078,7 @@
       try {
         await apiFetch(`/api/admin/tournaments/${id}`, { method: 'DELETE' });
         showToast('🗑️ Tournament deleted.');
+        notifyCmsUpdated();
         loadTournaments();
         loadOverview();
       } catch (err) { showToast('❌ ' + err.message, true); }
@@ -1444,6 +1445,28 @@
               <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 'cm-banner', 'games', 'cm-banner-prev')"></label>
             </div>
           </div>` : ''}
+          ${sec === 'staff' ? `
+          <div class="form-group">
+            <label>Full Portfolio Poster Image URL (or Upload — used in Founder Modal)</label>
+            <div class="upload-row">
+              <img id="cm-poster-prev" class="img-preview-box" src="${esc((item && item.portfolioImageUrl) || imgVal || '/img/esbd-logo-512.png')}" alt="">
+              <input id="cm-poster" class="form-control" value="${esc((item && item.portfolioImageUrl) || '')}" oninput="syncImgPreview('cm-poster','cm-poster-prev')">
+              <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 'cm-poster', 'team', 'cm-poster-prev')"></label>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:0;">
+            <div class="form-group"><label>Phone</label><input id="cm-phone" class="form-control" value="${esc((item && item.phone) || '')}" placeholder="+880 1892 575999"></div>
+            <div class="form-group"><label>Email</label><input id="cm-email" class="form-control" value="${esc((item && item.email) || '')}" placeholder="sumit@e-sportsbd.com"></div>
+            <div class="form-group"><label>Location</label><input id="cm-location" class="form-control" value="${esc((item && item.location) || '')}" placeholder="Dhaka, Bangladesh"></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="form-group"><label>Facebook URL</label><input id="cm-soc-fb" class="form-control" value="${esc((item && item.socials && item.socials.facebook) || '')}"></div>
+            <div class="form-group"><label>Facebook Group URL</label><input id="cm-soc-fbg" class="form-control" value="${esc((item && item.socials && item.socials.facebookGroup) || '')}"></div>
+            <div class="form-group"><label>Instagram URL</label><input id="cm-soc-ig" class="form-control" value="${esc((item && item.socials && item.socials.instagram) || '')}"></div>
+            <div class="form-group"><label>LinkedIn URL</label><input id="cm-soc-in" class="form-control" value="${esc((item && item.socials && item.socials.linkedin) || '')}"></div>
+            <div class="form-group"><label>YouTube URL</label><input id="cm-soc-yt" class="form-control" value="${esc((item && item.socials && item.socials.youtube) || '')}"></div>
+            <div class="form-group"><label>Discord URL</label><input id="cm-soc-dc" class="form-control" value="${esc((item && item.socials && item.socials.discord) || '')}"></div>
+          </div>` : ''}
           <div class="form-group"><label>Writings / Bio / Description / Rules</label><textarea id="cm-desc" class="form-control">${esc(descVal)}</textarea></div>
           <button type="submit" class="btn btn-primary">💾 Save Section Item</button>
         </form>
@@ -1488,7 +1511,35 @@
       } else if (sec === 'news') {
         payload = { title, category: sub || 'Update', author: extra || 'ESBD Editorial', gameTitle: extra2, imageUrl: img, summary: desc, excerpt: desc, content: desc };
       } else if (sec === 'staff') {
-        payload = { name: title, displayName: title, specialty: sub, division: sub, role: extra || 'Team', avatarUrl: img, imageUrl: img, bio: desc };
+        const posterEl = document.getElementById('cm-poster');
+        const phoneEl = document.getElementById('cm-phone');
+        const emailEl = document.getElementById('cm-email');
+        const locEl = document.getElementById('cm-location');
+        const existingStaff = itemId ? currentCmsItems.find(x => (x.id || x.slug) === itemId) : null;
+        const socials = {
+          ...((existingStaff && existingStaff.socials) || {}),
+          facebook: (document.getElementById('cm-soc-fb')?.value || '').trim() || undefined,
+          facebookGroup: (document.getElementById('cm-soc-fbg')?.value || '').trim() || undefined,
+          instagram: (document.getElementById('cm-soc-ig')?.value || '').trim() || undefined,
+          linkedin: (document.getElementById('cm-soc-in')?.value || '').trim() || undefined,
+          youtube: (document.getElementById('cm-soc-yt')?.value || '').trim() || undefined,
+          discord: (document.getElementById('cm-soc-dc')?.value || '').trim() || undefined
+        };
+        payload = {
+          name: title,
+          displayName: title,
+          specialty: sub,
+          division: sub,
+          role: extra || (existingStaff && existingStaff.role) || 'Team',
+          avatarUrl: img,
+          imageUrl: img,
+          portfolioImageUrl: (posterEl && posterEl.value.trim()) || (existingStaff && existingStaff.portfolioImageUrl) || undefined,
+          phone: (phoneEl && phoneEl.value.trim()) || (existingStaff && existingStaff.phone) || undefined,
+          email: (emailEl && emailEl.value.trim()) || (existingStaff && existingStaff.email) || undefined,
+          location: (locEl && locEl.value.trim()) || (existingStaff && existingStaff.location) || undefined,
+          socials,
+          bio: desc
+        };
       } else if (sec === 'communities') {
         payload = { name: title, tag: sub, platform: extra || sub, members: extra2 || '10K+', gameIconUrl: img, iconUrl: img, link: desc && desc.startsWith('http') ? desc : undefined };
       }

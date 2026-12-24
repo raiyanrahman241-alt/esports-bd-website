@@ -103,7 +103,7 @@
 
   async function fetchLiveTournaments() {
     try {
-      const res = await fetch('/api/tournaments');
+      const res = await fetch('/api/tournaments', { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) liveApiTournaments = data;
@@ -243,34 +243,43 @@
     `;
   }
 
+  function remove2027Section() {
+    const existing = document.getElementById('esbd-2027-major-events');
+    if (existing && existing.parentNode) {
+      try { existing.parentNode.removeChild(existing); } catch (_) {}
+    }
+  }
+
   function sync2027Section() {
     const cleanPath = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
     const existing = document.getElementById('esbd-2027-major-events');
 
     if (cleanPath !== '/tournaments') {
-      if (existing) existing.remove();
+      remove2027Section();
       return;
     }
 
     const html = buildSectionHTML();
     if (!html) {
-      if (existing) existing.remove();
+      remove2027Section();
       return;
     }
 
     if (existing) {
-      if (liveApiTournaments && !existing.dataset.apiSynced) {
+      if (liveApiTournaments && existing.dataset.apiSynced !== '1') {
         existing.innerHTML = html;
         existing.dataset.apiSynced = '1';
       }
       return;
     }
 
+    // Mount cleanly OUTSIDE React's fiber reconciliation tree by placing inside a dedicated sibling slot
+    // after #root's <main> if present, or directly after the page header wrapper only when safe.
     const h1 = document.querySelector('#root h1');
-    if (!h1) return;
+    if (!h1 || !/tournament|arena/i.test(h1.textContent || '')) return;
 
     const mainSection = h1.closest('div.relative.mx-auto');
-    if (!mainSection) return;
+    if (!mainSection || !document.contains(mainSection) || !mainSection.parentNode) return;
 
     const section = document.createElement('section');
     section.id = 'esbd-2027-major-events';
@@ -282,23 +291,53 @@
       const link = e.target.closest('[data-esbd-nav]');
       if (!link) return;
       e.preventDefault();
+      remove2027Section();
       spaNavigate(link.getAttribute('data-esbd-nav'));
     });
 
-    mainSection.insertAdjacentElement('afterend', section);
+    try {
+      mainSection.insertAdjacentElement('afterend', section);
+    } catch (_) {}
   }
 
   let timer = null;
   function scheduleSync() {
     clearTimeout(timer);
-    timer = setTimeout(sync2027Section, 80);
+    timer = setTimeout(sync2027Section, 120);
+  }
+
+  function wrapHistoryForSafeCleanup() {
+    if (window.__esbdHistoryWrapped2027) return;
+    window.__esbdHistoryWrapped2027 = true;
+    ['pushState', 'replaceState'].forEach((fn) => {
+      const orig = history[fn];
+      if (typeof orig !== 'function') return;
+      history[fn] = function () {
+        // Remove injected DOM sibling BEFORE React unmounts/reconciles the route
+        remove2027Section();
+        const result = orig.apply(this, arguments);
+        scheduleSync();
+        return result;
+      };
+    });
   }
 
   function init() {
+    wrapHistoryForSafeCleanup();
     const root = document.getElementById('root') || document.body;
     const obs = new MutationObserver(scheduleSync);
     obs.observe(root, { childList: true, subtree: true });
-    window.addEventListener('popstate', scheduleSync);
+    window.addEventListener('popstate', () => {
+      remove2027Section();
+      scheduleSync();
+    });
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'esbd_cms_updated') {
+        const el = document.getElementById('esbd-2027-major-events');
+        if (el) el.dataset.apiSynced = '0';
+        fetchLiveTournaments().then(scheduleSync);
+      }
+    });
     fetchLiveTournaments().then(scheduleSync);
     scheduleSync();
   }

@@ -72,16 +72,26 @@
   }
 
   // 4. Inject Pro Armory Ticker Band after Hero on Home & Newsroom
+  function removeArmoryTicker() {
+    const existing = document.getElementById('esbd-armory-ticker');
+    if (existing && existing.parentNode) {
+      try { existing.parentNode.removeChild(existing); } catch (_) {}
+    }
+  }
+
   function injectArmoryTicker() {
     const p = window.location.pathname;
     const hash = window.location.hash;
     const isHome = (p === '/' || p === '/index.html') && (!hash || hash === '#/' || hash === '#');
     const isNews = p.includes('newsroom');
-    if (!isHome && !isNews) return;
+    if (!isHome && !isNews) {
+      removeArmoryTicker();
+      return;
+    }
     if (document.getElementById('esbd-armory-ticker')) return;
 
     const firstSection = document.querySelector('#root section, .news-hero');
-    if (!firstSection || !firstSection.parentElement) return;
+    if (!firstSection || !firstSection.parentElement || !document.contains(firstSection)) return;
 
     const items = [
       'ESBD SEASON 2026 • NATIONAL ESPORTS INFRASTRUCTURE',
@@ -99,7 +109,9 @@
     ticker.id = 'esbd-armory-ticker';
     ticker.className = 'esbd-armory-ticker';
     ticker.innerHTML = `<div class="esbd-armory-ticker-track">${trackHtml}</div>`;
-    firstSection.parentElement.insertBefore(ticker, firstSection.nextSibling);
+    try {
+      firstSection.parentElement.insertBefore(ticker, firstSection.nextSibling);
+    } catch (_) {}
   }
 
   // 5. Live CMS Site-Config Overrides (Logos, Ticker, Writings, Section Titles)

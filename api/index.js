@@ -434,7 +434,9 @@ const SNAPSHOT_KEYS = [
   'streams',
   'matches',
   'submissions',
-  'disputes'
+  'disputes',
+  '_cmsDirty',
+  '_deletedIds'
 ];
 
 function getSnapshotPaths() {
@@ -1244,28 +1246,34 @@ router.get('/stats', async (req, res) => {
 });
 
 router.get('/games', async (req, res) => {
-  if (isSupabaseConfigured && supabase) {
+  const cmsDirty = memoryStore._cmsDirty && memoryStore._cmsDirty.games;
+  const deleted = new Set((memoryStore._deletedIds && memoryStore._deletedIds.games) || []);
+  if (!cmsDirty && isSupabaseConfigured && supabase) {
     try {
       const { data } = await supabase.from('games').select('*');
       if (data && data.length > 0) {
-        return res.json(data.map(g => ({
-          id: g.id,
-          slug: g.slug,
-          title: g.title,
-          name: g.name,
-          shortName: g.title,
-          genre: g.genre,
-          platform: g.platform,
-          bannerUrl: g.banner_url || `/img/games/${g.id}.png`,
-          iconUrl: g.icon_url || `/img/games/${g.id}.png`,
-          rules: g.rules_summary || "Official ruleset apply."
-        })));
+        return res.json(data.filter(g => !deleted.has(g.id) && !deleted.has(g.slug)).map(g => {
+          const local = (memoryStore.games || []).find(lg => lg.id === g.id || lg.slug === g.slug);
+          return {
+            ...(local || {}),
+            id: g.id,
+            slug: g.slug,
+            title: (local && local.title) || g.title,
+            name: (local && local.name) || g.name,
+            shortName: (local && local.shortName) || g.title,
+            genre: (local && local.genre) || g.genre,
+            platform: (local && local.platform) || g.platform,
+            bannerUrl: (local && local.bannerUrl) || g.banner_url || `/img/games/${g.id}.png`,
+            iconUrl: (local && local.iconUrl) || g.icon_url || `/img/games/${g.id}.png`,
+            rules: (local && local.rules) || g.rules_summary || "Official ruleset apply."
+          };
+        }));
       }
     } catch (err) {
       console.warn('Supabase games query fallback:', err.message);
     }
   }
-  return res.json(memoryStore.games);
+  return res.json((memoryStore.games || []).filter(g => !deleted.has(g.id) && !deleted.has(g.slug)));
 });
 
 const GAME_BANNER_FALLBACKS = {
@@ -1419,45 +1427,52 @@ function enrichTournamentRecord(t) {
 }
 
 router.get('/tournaments', async (req, res) => {
-  if (isSupabaseConfigured && supabase) {
+  const cmsDirty = memoryStore._cmsDirty && memoryStore._cmsDirty.tournaments;
+  const deleted = new Set((memoryStore._deletedIds && memoryStore._deletedIds.tournaments) || []);
+  if (!cmsDirty && isSupabaseConfigured && supabase) {
     try {
       const { data } = await supabase.from('tournaments').select('*');
       if (data && data.length > 0) {
-        return res.json(data.map(t => {
+        const supaIds = new Set(data.map(d => d.id));
+        const fromSupa = data.filter(t => !deleted.has(t.id) && !deleted.has(t.slug)).map(t => {
           const localMatch = (memoryStore.tournaments || []).find(lt => lt.id === t.id || lt.slug === t.slug);
           const merged = {
             ...(localMatch || {}),
             id: t.id,
             slug: t.slug,
-            title: t.title || (localMatch && localMatch.title),
-            gameId: t.game_id || (localMatch && localMatch.gameId),
-            format: t.format || (localMatch && localMatch.format),
-            status: t.status || (localMatch && localMatch.status),
-            prizePool: `BDT ${(t.prize_pool_minor / 100).toLocaleString()}`,
-            prizePoolMinor: t.prize_pool_minor,
+            title: (localMatch && localMatch.title) || t.title,
+            gameId: (localMatch && localMatch.gameId) || t.game_id,
+            format: (localMatch && localMatch.format) || t.format,
+            status: (localMatch && localMatch.status) || t.status,
+            prizePool: (localMatch && localMatch.prizePool) || `BDT ${(t.prize_pool_minor / 100).toLocaleString()}`,
+            prizePoolMinor: (localMatch && localMatch.prizePoolMinor !== undefined) ? localMatch.prizePoolMinor : t.prize_pool_minor,
             currency: t.currency || 'BDT',
-            entryFee: t.entry_fee_minor === 0 ? 'Free' : `BDT ${t.entry_fee_minor / 100}`,
-            entryFeeMinor: t.entry_fee_minor || 0,
-            sponsor: t.sponsor || (localMatch && localMatch.sponsor) || 'ESBD & Partners',
-            startDate: t.start_date,
-            endDate: t.end_date,
-            slots: t.max_slots,
-            maxSlots: t.max_slots,
-            registeredCount: t.registered_count || 0,
-            bannerUrl: t.banner_url || (localMatch && localMatch.bannerUrl) || resolveGameBanner(t.game_id),
-            logoUrl: t.logo_url || (localMatch && localMatch.logoUrl),
-            rules: t.rules || (localMatch && localMatch.rules) || [],
-            bracket: t.bracket_data || (localMatch && localMatch.bracket) || { rounds: [] },
+            entryFee: (localMatch && localMatch.entryFee) || (t.entry_fee_minor === 0 ? 'Free' : `BDT ${t.entry_fee_minor / 100}`),
+            entryFeeMinor: (localMatch && localMatch.entryFeeMinor !== undefined) ? localMatch.entryFeeMinor : (t.entry_fee_minor || 0),
+            sponsor: (localMatch && localMatch.sponsor) || t.sponsor || 'ESBD & Partners',
+            startDate: (localMatch && localMatch.startDate) || t.start_date,
+            endDate: (localMatch && localMatch.endDate) || t.end_date,
+            slots: (localMatch && (localMatch.maxSlots || localMatch.slots)) || t.max_slots,
+            maxSlots: (localMatch && (localMatch.maxSlots || localMatch.slots)) || t.max_slots,
+            registeredCount: (localMatch && localMatch.registeredCount !== undefined) ? localMatch.registeredCount : (t.registered_count || 0),
+            bannerUrl: (localMatch && localMatch.bannerUrl) || t.banner_url || resolveGameBanner(t.game_id),
+            logoUrl: (localMatch && localMatch.logoUrl) || t.logo_url,
+            rules: (localMatch && localMatch.rules) || t.rules || [],
+            bracket: (localMatch && localMatch.bracket) || t.bracket_data || { rounds: [] },
             registeredTeams: (localMatch && localMatch.registeredTeams) || []
           };
           return enrichTournamentRecord(merged);
-        }));
+        });
+        const localOnly = (memoryStore.tournaments || [])
+          .filter(lt => !supaIds.has(lt.id) && !deleted.has(lt.id) && !deleted.has(lt.slug))
+          .map(enrichTournamentRecord);
+        return res.json([...localOnly, ...fromSupa]);
       }
     } catch (err) {
       console.warn('Supabase tournaments query fallback:', err.message);
     }
   }
-  return res.json(memoryStore.tournaments.map(enrichTournamentRecord));
+  return res.json((memoryStore.tournaments || []).filter(t => !deleted.has(t.id) && !deleted.has(t.slug)).map(enrichTournamentRecord));
 });
 
 router.get('/tournaments/:slug', async (req, res) => {
@@ -1501,29 +1516,34 @@ router.get('/tournaments/:slug', async (req, res) => {
 });
 
 router.get('/influencers', async (req, res) => {
-  if (isSupabaseConfigured && supabase) {
+  const cmsDirty = memoryStore._cmsDirty && memoryStore._cmsDirty.influencers;
+  const deleted = new Set((memoryStore._deletedIds && memoryStore._deletedIds.influencers) || []);
+  if (!cmsDirty && isSupabaseConfigured && supabase) {
     try {
       const { data } = await supabase.from('influencers').select('*');
       if (data && data.length > 0) {
-        return res.json(data.map(inf => ({
-          id: inf.id,
-          name: inf.name,
-          handle: inf.handle,
-          followersRank: inf.followers_rank,
-          followersDisplay: inf.followers_display,
-          avatarUrl: inf.avatar_url,
-          imageUrl: inf.avatar_url,  // Creators page reads imageUrl for card photos
-          category: inf.category,
-          platforms: inf.platforms,
-          featured: inf.featured
-        })));
+        return res.json(data.filter(inf => !deleted.has(inf.id)).map(inf => {
+          const local = (memoryStore.influencers || []).find(li => li.id === inf.id);
+          return {
+            ...(local || {}),
+            id: inf.id,
+            name: (local && local.name) || inf.name,
+            handle: (local && local.handle) || inf.handle,
+            followersRank: (local && local.followersRank) || inf.followers_rank,
+            followersDisplay: (local && local.followersDisplay) || inf.followers_display,
+            avatarUrl: (local && local.avatarUrl) || inf.avatar_url,
+            imageUrl: (local && (local.imageUrl || local.avatarUrl)) || inf.avatar_url,
+            category: (local && local.category) || inf.category,
+            platforms: (local && local.platforms) || inf.platforms,
+            featured: (local && local.featured !== undefined) ? local.featured : inf.featured
+          };
+        }));
       }
     } catch (err) {
       console.warn('Supabase influencers query fallback:', err.message);
     }
   }
-  // Fallback: add imageUrl from avatarUrl for creators page
-  return res.json(memoryStore.influencers.map(inf => ({
+  return res.json((memoryStore.influencers || []).filter(inf => !deleted.has(inf.id)).map(inf => ({
     ...inf,
     imageUrl: inf.imageUrl || inf.avatarUrl
   })));
@@ -1531,24 +1551,30 @@ router.get('/influencers', async (req, res) => {
 
 router.get('/clients', async (req, res) => {
   const excludeUcc = (c) => c && c.id !== 'ucc' && !String(c.name || '').toLowerCase().includes('ucc');
-  if (isSupabaseConfigured && supabase) {
+  const cmsDirty = memoryStore._cmsDirty && memoryStore._cmsDirty.clients;
+  const deleted = new Set((memoryStore._deletedIds && memoryStore._deletedIds.clients) || []);
+  if (!cmsDirty && isSupabaseConfigured && supabase) {
     try {
       const { data } = await supabase.from('clients').select('*');
       if (data && data.length > 0) {
-        return res.json(data.filter(excludeUcc).map(c => ({
-          id: c.id,
-          name: c.name,
-          category: c.category,
-          logoUrl: c.logo_url,
-          websiteUrl: c.website_url,
-          featured: c.featured
-        })));
+        return res.json(data.filter(excludeUcc).filter(c => !deleted.has(c.id)).map(c => {
+          const local = (memoryStore.clients || []).find(lc => lc.id === c.id);
+          return {
+            ...(local || {}),
+            id: c.id,
+            name: (local && local.name) || c.name,
+            category: (local && local.category) || c.category,
+            logoUrl: (local && local.logoUrl) || c.logo_url,
+            websiteUrl: (local && local.websiteUrl) || c.website_url,
+            featured: (local && local.featured !== undefined) ? local.featured : c.featured
+          };
+        }));
       }
     } catch (err) {
       console.warn('Supabase clients query fallback:', err.message);
     }
   }
-  return res.json((memoryStore.clients || []).filter(excludeUcc));
+  return res.json((memoryStore.clients || []).filter(excludeUcc).filter(c => !deleted.has(c.id)));
 });
 
 router.get('/communities', (req, res) => {
@@ -2186,6 +2212,8 @@ router.post('/admin/tournaments', requireAdmin, async (req, res) => {
   };
 
   memoryStore.tournaments.unshift(newTournament);
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty.tournaments = true;
   saveStateSnapshot();
 
   if (isSupabaseConfigured && supabase) {
@@ -2241,6 +2269,8 @@ router.put('/admin/tournaments/:id', requireAdmin, async (req, res) => {
   }
   // Rebuild nested game metadata so game icons, logos, and banners stay consistent everywhere
   tournament.game = buildTournamentGameObj(tournament);
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty.tournaments = true;
   saveStateSnapshot();
 
   if (isSupabaseConfigured && supabase) {
@@ -2268,6 +2298,12 @@ router.delete('/admin/tournaments/:id', requireAdmin, async (req, res) => {
   const idx = memoryStore.tournaments.findIndex(t => t.id === req.params.id || t.slug === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Tournament not found.' });
   const [removed] = memoryStore.tournaments.splice(idx, 1);
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty.tournaments = true;
+  memoryStore._deletedIds = memoryStore._deletedIds || {};
+  memoryStore._deletedIds.tournaments = memoryStore._deletedIds.tournaments || [];
+  if (!memoryStore._deletedIds.tournaments.includes(removed.id)) memoryStore._deletedIds.tournaments.push(removed.id);
+  if (removed.slug && !memoryStore._deletedIds.tournaments.includes(removed.slug)) memoryStore._deletedIds.tournaments.push(removed.slug);
   saveStateSnapshot();
 
   if (isSupabaseConfigured && supabase) {
@@ -2539,6 +2575,8 @@ router.post('/admin/content/:section', requireAdmin, (req, res) => {
   };
   memoryStore[sec] = memoryStore[sec] || [];
   memoryStore[sec].unshift(item);
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty[sec] = true;
   saveStateSnapshot();
   return res.json({ success: true, message: `Added item to ${sec}`, item });
 });
@@ -2550,6 +2588,8 @@ router.put('/admin/content/:section/:id', requireAdmin, (req, res) => {
   const item = list.find(i => i.id === req.params.id || i.slug === req.params.id);
   if (!item) return res.status(404).json({ error: 'Item not found.' });
   Object.assign(item, req.body);
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty[sec] = true;
   saveStateSnapshot();
   return res.json({ success: true, message: `Updated ${sec} item`, item });
 });
@@ -2560,7 +2600,13 @@ router.delete('/admin/content/:section/:id', requireAdmin, (req, res) => {
   const list = memoryStore[sec] || [];
   const idx = list.findIndex(i => i.id === req.params.id || i.slug === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Item not found.' });
-  list.splice(idx, 1);
+  const [removed] = list.splice(idx, 1);
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty[sec] = true;
+  memoryStore._deletedIds = memoryStore._deletedIds || {};
+  memoryStore._deletedIds[sec] = memoryStore._deletedIds[sec] || [];
+  if (removed.id && !memoryStore._deletedIds[sec].includes(removed.id)) memoryStore._deletedIds[sec].push(removed.id);
+  if (removed.slug && !memoryStore._deletedIds[sec].includes(removed.slug)) memoryStore._deletedIds[sec].push(removed.slug);
   saveStateSnapshot();
   return res.json({ success: true, message: `Deleted item from ${sec}` });
 });
