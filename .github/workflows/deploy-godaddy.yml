@@ -67,8 +67,56 @@ jobs:
 
           curl -fsSL https://github.com/godaddy/cli/releases/latest/download/install.sh | bash
           export PATH="$HOME/.local/bin:$PATH"
-          export GODADDY_ACCESS_TOKEN="$GODADDY_PAT"
+          export GDDY_PAT="$GODADDY_PAT"
+          gddy env set prod
 
-          gddy hosting app deploy \
-            --app-id "$GODADDY_APP_ID" \
-            --file deploy.zip
+          echo "Uploading deploy.zip to GoDaddy app $GODADDY_APP_ID..."
+          UPLOAD_JSON=$(gddy hosting source upload --app-id "$GODADDY_APP_ID" --file deploy.zip --json)
+          IMPORT_ID=$(echo "$UPLOAD_JSON" | jq -r '.importId // .id // .data.importId // .data.id // empty')
+          if [ -z "$IMPORT_ID" ]; then
+            echo "::error::Could not read importId from upload response: $UPLOAD_JSON"
+            exit 1
+          fi
+
+          for i in $(seq 1 30); do
+            STATUS_JSON=$(gddy hosting source status --app-id "$GODADDY_APP_ID" --import-id "$IMPORT_ID" --json)
+            STATUS=$(echo "$STATUS_JSON" | jq -r '.status // .data.status // empty')
+            echo "Import status ($i/30): $STATUS"
+            if [ "$STATUS" = "COMPLETED" ]; then
+              break
+            elif [ "$STATUS" = "FAILED" ]; then
+              echo "::error::GoDaddy source import failed: $STATUS_JSON"
+              exit 1
+            fi
+            sleep 5
+          done
+
+          if [ "$STATUS" != "COMPLETED" ]; then
+            echo "::error::GoDaddy source import timed out at status: $STATUS"
+            exit 1
+          fi
+
+          echo "Publishing preview to live variant..."
+          PUB_JSON=$(gddy hosting deployment publish --app-id "$GODADDY_APP_ID" --json)
+          DEP_ID=$(echo "$PUB_JSON" | jq -r '.deploymentId // .id // .data.deploymentId // .data.id // empty')
+          if [ -z "$DEP_ID" ]; then
+            echo "::error::Could not read deploymentId from publish response: $PUB_JSON"
+            exit 1
+          fi
+
+          for i in $(seq 1 30); do
+            DEP_JSON=$(gddy hosting deployment get --app-id "$GODADDY_APP_ID" --deployment-id "$DEP_ID" --json)
+            DEP_STATUS=$(echo "$DEP_JSON" | jq -r '.status // .data.status // empty')
+            echo "Deployment status ($i/30): $DEP_STATUS"
+            if [ "$DEP_STATUS" = "COMPLETED" ]; then
+              echo "Successfully deployed to GoDaddy app $GODADDY_APP_ID!"
+              exit 0
+            elif [ "$DEP_STATUS" = "FAILED" ]; then
+              echo "::error::GoDaddy deployment failed: $DEP_JSON"
+              exit 1
+            fi
+            sleep 5
+          done
+
+          echo "::error::GoDaddy deployment timed out at status: $DEP_STATUS"
+          exit 1
