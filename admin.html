@@ -229,6 +229,60 @@
       transition: all 0.25s; pointer-events: none;
     }
     .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Mobile & Tablet Responsive Layout */
+    @media (max-width: 960px) {
+      .admin-shell { grid-template-columns: 1fr; }
+      .admin-sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 10px 12px;
+        gap: 6px;
+        scrollbar-width: thin;
+      }
+      .admin-sidebar .side-kicker { display: none; }
+      .nav-item {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 8px 12px;
+        font-size: 0.78rem;
+      }
+      .admin-main { padding: 16px; }
+    }
+    @media (max-width: 640px) {
+      header { padding: 10px 14px; gap: 8px; }
+      .brand img { height: 30px; }
+      .brand-title { font-size: 0.96rem; letter-spacing: 0.4px; }
+      .brand-sub { font-size: 0.6rem; letter-spacing: 1px; }
+      .header-actions { width: 100%; justify-content: space-between; gap: 6px; }
+      .header-actions .btn { padding: 6px 10px; font-size: 0.74rem; }
+      .admin-main { padding: 12px; }
+      .section-top h2 { font-size: 1.18rem; }
+      .section-top p { font-size: 0.78rem; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+      .stat-card { padding: 12px; border-radius: 12px; }
+      .stat-value { font-size: 1.25rem; }
+      .panel-card { padding: 14px; border-radius: 12px; margin-bottom: 14px; }
+      .panel-header { margin-bottom: 12px; padding-bottom: 10px; }
+      .panel-title { font-size: 0.95rem; }
+      .upload-row { flex-wrap: wrap; }
+      .upload-row .form-control { min-width: 140px; flex: 1 1 160px; }
+      .cms-subtabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+      .cms-tab { flex: 0 0 auto; white-space: nowrap; }
+      .table-wrap { -webkit-overflow-scrolling: touch; }
+      table { font-size: 0.78rem; }
+      thead th, tbody td { padding: 8px 9px; }
+      .modal-backdrop { padding: 10px; }
+      .modal-box { padding: 16px; max-height: 94vh; border-radius: 14px; }
+      .auth-card { padding: 22px 18px; }
+      .toast { left: 12px; right: 12px; bottom: 12px; text-align: center; }
+    }
+    @media (max-width: 400px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -615,8 +669,24 @@
                 <div class="form-group"><label>Hero Headline</label><input type="text" id="cms-hero-headline" class="form-control"></div>
                 <div class="form-group"><label>Hero Subtitle</label><textarea id="cms-hero-sub" class="form-control"></textarea></div>
                 <div class="grid-2" style="margin-bottom:0;">
+                  <div class="form-group"><label>Primary CTA Button Text</label><input type="text" id="cms-hero-cta1" class="form-control" placeholder="Browse Tournaments"></div>
+                  <div class="form-group"><label>Secondary CTA Button Text</label><input type="text" id="cms-hero-cta2" class="form-control" placeholder="Create Free Account"></div>
+                </div>
+                <div class="form-group">
+                  <label>Hero Banner Image (Upload or URL)</label>
+                  <div class="upload-row">
+                    <img id="prev-hero-banner" class="img-preview-box" src="/img/gallery/arena-stage.jpg" alt="">
+                    <input type="text" id="cms-hero-banner" class="form-control" placeholder="/img/gallery/arena-stage.jpg">
+                    <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 'cms-hero-banner', 'banners', 'prev-hero-banner')"></label>
+                  </div>
+                </div>
+                <div class="grid-2" style="margin-bottom:0;">
                   <div class="form-group"><label>Trusted Brands Title</label><input type="text" id="cms-sec-brands" class="form-control"></div>
                   <div class="form-group"><label>Partners Section Title</label><input type="text" id="cms-sec-partners" class="form-control"></div>
+                </div>
+                <div class="grid-2" style="margin-bottom:0;">
+                  <div class="form-group"><label>Partners Eyebrow</label><input type="text" id="cms-sec-partners-eyebrow" class="form-control"></div>
+                  <div class="form-group"><label>Partners Subtitle</label><input type="text" id="cms-sec-partners-sub" class="form-control"></div>
                 </div>
                 <div class="form-group"><label>Ticker Items (One per line)</label><textarea id="cms-ticker" class="form-control"></textarea></div>
                 <button type="submit" class="btn btn-primary">💾 Save Writings &amp; Ticker</button>
@@ -729,10 +799,14 @@
     async function apiFetch(path, opts = {}) {
       const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
       if (adminToken) headers['Authorization'] = `Bearer ${adminToken}`;
-      const res = await fetch(path, { ...opts, headers });
+      const res = await fetch(path, { cache: 'no-store', ...opts, headers });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
       return data;
+    }
+
+    function notifyCmsUpdated() {
+      try { localStorage.setItem('esbd_cms_updated', String(Date.now())); } catch (_) {}
     }
 
     function switchTab(tabId, btnEl) {
@@ -895,6 +969,7 @@
             <td><span style="color:#10b981;font-weight:700;">${esc(t.prizePool || 'TBD')}</span><div style="font-size:0.74rem;color:var(--text-muted);">${t.registeredCount || 0} / ${t.maxSlots || t.slots || 64} slots</div></td>
             <td><span class="badge ${statusCls}">${esc(t.status)}</span></td>
             <td style="white-space:nowrap;">
+              <a class="btn btn-sm btn-outline" href="/tournaments/${esc(t.slug || t.id)}" target="_blank" rel="noopener">Preview ↗</a>
               <button class="btn btn-sm btn-outline" onclick="editTournament('${esc(t.id)}')">Edit</button>
               <button class="btn btn-sm btn-amber" onclick="genBracket('${esc(t.id)}')">Bracket</button>
               <button class="btn btn-sm btn-danger" onclick="deleteTournament('${esc(t.id)}')">Del</button>
@@ -983,6 +1058,7 @@
           showToast('✅ Custom Tournament / League created!');
         }
         resetTournamentForm();
+        notifyCmsUpdated();
         loadTournaments();
         loadOverview();
       } catch (err) {
@@ -1218,8 +1294,14 @@
       document.getElementById('cms-hero-eyebrow').value = c.hero?.eyebrow || '';
       document.getElementById('cms-hero-headline').value = c.hero?.headline || '';
       document.getElementById('cms-hero-sub').value = c.hero?.subtitle || '';
+      document.getElementById('cms-hero-cta1').value = c.hero?.primaryCtaText || '';
+      document.getElementById('cms-hero-cta2').value = c.hero?.secondaryCtaText || '';
+      document.getElementById('cms-hero-banner').value = c.hero?.heroBannerUrl || '';
+      document.getElementById('prev-hero-banner').src = c.hero?.heroBannerUrl || '/img/gallery/arena-stage.jpg';
       document.getElementById('cms-sec-brands').value = c.sections?.trustedBrandsTitle || '';
       document.getElementById('cms-sec-partners').value = c.sections?.partnersTitle || '';
+      document.getElementById('cms-sec-partners-eyebrow').value = c.sections?.partnersEyebrow || '';
+      document.getElementById('cms-sec-partners-sub').value = c.sections?.partnersSubtitle || '';
       document.getElementById('cms-ticker').value = (c.tickerItems || []).join('\n');
     }
 
@@ -1239,6 +1321,7 @@
         });
         syncImgPreview('cms-nav-logo', 'prev-nav-logo');
         syncImgPreview('cms-foot-logo', 'prev-foot-logo');
+        notifyCmsUpdated();
         showToast('✅ Brand logos & footer updated!');
       } catch (err) { showToast('❌ ' + err.message, true); }
     });
@@ -1252,15 +1335,22 @@
             hero: {
               eyebrow: document.getElementById('cms-hero-eyebrow').value.trim(),
               headline: document.getElementById('cms-hero-headline').value.trim(),
-              subtitle: document.getElementById('cms-hero-sub').value.trim()
+              subtitle: document.getElementById('cms-hero-sub').value.trim(),
+              primaryCtaText: document.getElementById('cms-hero-cta1').value.trim(),
+              secondaryCtaText: document.getElementById('cms-hero-cta2').value.trim(),
+              heroBannerUrl: document.getElementById('cms-hero-banner').value.trim()
             },
             sections: {
               trustedBrandsTitle: document.getElementById('cms-sec-brands').value.trim(),
-              partnersTitle: document.getElementById('cms-sec-partners').value.trim()
+              partnersTitle: document.getElementById('cms-sec-partners').value.trim(),
+              partnersEyebrow: document.getElementById('cms-sec-partners-eyebrow').value.trim(),
+              partnersSubtitle: document.getElementById('cms-sec-partners-sub').value.trim()
             },
             tickerItems: document.getElementById('cms-ticker').value.split('\n').map(s => s.trim()).filter(Boolean)
           })
         });
+        syncImgPreview('cms-hero-banner', 'prev-hero-banner');
+        notifyCmsUpdated();
         showToast('✅ Hero, section titles & ticker updated!');
       } catch (err) { showToast('❌ ' + err.message, true); }
     });
@@ -1412,6 +1502,7 @@
           showToast('✅ Added new item to ' + sec);
         }
         closeModal();
+        notifyCmsUpdated();
         loadCmsSection(sec);
       } catch (err) { showToast('❌ ' + err.message, true); }
     }
@@ -1421,6 +1512,7 @@
       try {
         await apiFetch(`/api/admin/content/${currentCmsSection}/${id}`, { method: 'DELETE' });
         showToast('🗑️ Deleted.');
+        notifyCmsUpdated();
         loadCmsSection(currentCmsSection);
       } catch (err) { showToast('❌ ' + err.message, true); }
     }

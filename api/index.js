@@ -55,6 +55,27 @@ function decryptCredential(encText) {
 
 const app = express();
 const router = express.Router();
+router.use((req, res, next) => {
+  if (
+    req.path === '/site-config' ||
+    req.path.startsWith('/tournaments') ||
+    req.path.startsWith('/games') ||
+    req.path.startsWith('/clients') ||
+    req.path.startsWith('/influencers') ||
+    req.path.startsWith('/milestones') ||
+    req.path.startsWith('/gallery') ||
+    req.path.startsWith('/news') ||
+    req.path.startsWith('/staff') ||
+    req.path.startsWith('/communities') ||
+    req.path.startsWith('/streams') ||
+    req.path.startsWith('/admin')
+  ) {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+  }
+  next();
+});
 const JWT_SECRET = process.env.JWT_SECRET || 'esports-bangladesh-production-jwt-2026';
 const BCRYPT_ROUNDS = 12;
 
@@ -76,11 +97,11 @@ app.use(cors({
     ].filter(Boolean);
     const isAllowed =
       allowed.some(o => origin.startsWith(o)) ||
-      /^https:\/\/([a-z0-9-]+\.)?e-sportsbd\.com$/i.test(origin) ||
+      /^https:\/\/([a-z0-9-]+\.)*e-sportsbd\.com$/i.test(origin) ||
       /^https:\/\/esports-bd-[a-z0-9-]*\.vercel\.app$/i.test(origin) ||
-      /^https:\/\/[a-z0-9-]+\.(godaddy\.com|airo\.app|secureserver\.net|godaddysites\.com)$/i.test(origin);
+      /^https:\/\/([a-z0-9-]+\.)*(godaddy\.com|airo\.app|airoapp\.ai|secureserver\.net|godaddysites\.com)$/i.test(origin);
     if (isAllowed) return callback(null, true);
-    callback(new Error('Not allowed by CORS'));
+    return callback(null, false);
   },
   credentials: true
 }));
@@ -396,6 +417,104 @@ const memoryStore = {
     }
   ]
 };
+
+// ─── Lightweight JSON Snapshot Persistence (survives restarts without Supabase) ─
+const SNAPSHOT_KEYS = [
+  'siteConfig',
+  'tournaments',
+  'games',
+  'clients',
+  'influencers',
+  'milestones',
+  'gallery',
+  'news',
+  'staff',
+  'communities',
+  'platformSettings',
+  'streams',
+  'matches',
+  'submissions',
+  'disputes'
+];
+
+function getSnapshotPaths() {
+  return [
+    path.join(__dirname, '..', '.data', 'esbd-state.json'),
+    path.join('/tmp', 'esbd-state.json')
+  ];
+}
+
+function loadStateSnapshot() {
+  for (const fp of getSnapshotPaths()) {
+    try {
+      if (!fs.existsSync(fp)) continue;
+      const raw = fs.readFileSync(fp, 'utf8');
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') continue;
+      SNAPSHOT_KEYS.forEach(k => {
+        if (parsed[k] !== undefined) {
+          if (k === 'siteConfig' && parsed.siteConfig && typeof parsed.siteConfig === 'object') {
+            memoryStore.siteConfig = {
+              ...memoryStore.siteConfig,
+              ...parsed.siteConfig,
+              brand: { ...memoryStore.siteConfig.brand, ...(parsed.siteConfig.brand || {}) },
+              hero: { ...memoryStore.siteConfig.hero, ...(parsed.siteConfig.hero || {}) },
+              sections: { ...memoryStore.siteConfig.sections, ...(parsed.siteConfig.sections || {}) },
+              _customized: { ...(memoryStore.siteConfig._customized || {}), ...(parsed.siteConfig._customized || {}) }
+            };
+          } else {
+            memoryStore[k] = parsed[k];
+          }
+        }
+      });
+      if (Array.isArray(parsed.customUsers)) {
+        parsed.customUsers.forEach(cu => {
+          if (cu && cu.id && !memoryStore.users.some(u => u.id === cu.id)) {
+            memoryStore.users.push(cu);
+          }
+        });
+      }
+      if (parsed.customPasswords && typeof parsed.customPasswords === 'object') {
+        memoryStore.passwords = { ...memoryStore.passwords, ...parsed.customPasswords };
+      }
+      return fp;
+    } catch (err) {
+      console.warn('State snapshot load skipped:', fp, err.message);
+    }
+  }
+  return null;
+}
+
+function saveStateSnapshot() {
+  const payload = { savedAt: new Date().toISOString() };
+  SNAPSHOT_KEYS.forEach(k => {
+    payload[k] = memoryStore[k];
+  });
+  payload.customUsers = (memoryStore.users || []).filter(u => u && u.id !== 'admin-primary-001');
+  const customPasswords = {};
+  payload.customUsers.forEach(u => {
+    if (memoryStore.passwords && memoryStore.passwords[u.id]) {
+      customPasswords[u.id] = memoryStore.passwords[u.id];
+    }
+  });
+  payload.customPasswords = customPasswords;
+
+  const json = JSON.stringify(payload);
+  for (const fp of getSnapshotPaths()) {
+    try {
+      const dir = path.dirname(fp);
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(fp, json, 'utf8');
+      return fp;
+    } catch (_) {
+      // Try next writable path (e.g. /tmp on serverless)
+    }
+  }
+  return null;
+}
+
+loadStateSnapshot();
 
 // Helper: Extract current user from Bearer Token
 function authenticateUser(req) {
@@ -1191,11 +1310,108 @@ function buildTournamentGameObj(t) {
   };
 }
 
-function enrichTournamentRecord(t) {
+function parseStartsAt(val) {
+  if (typeof val === 'number' && Number.isFinite(val)) return val;
+  if (val) {
+    const ms = Date.parse(String(val));
+    if (!Number.isNaN(ms)) return ms;
+  }
+  return Date.now() + 7 * 86400000;
+}
+
+function normalizeRegistration(team, idx) {
+  const t = team && typeof team === 'object' ? team : { name: String(team || `Squad ${idx + 1}`) };
+  const name = t.displayName || t.name || t.teamName || t.captainIgn || `Squad ${idx + 1}`;
+  const tag = t.tag || name.replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase() || `T${idx + 1}`;
   return {
     ...t,
-    maxSlots: t.maxSlots || t.slots || 64,
-    slots: t.slots || t.maxSlots || 64,
+    id: t.id || `reg-${idx + 1}`,
+    displayName: name,
+    name,
+    tag,
+    slotNo: Number(t.slotNo || idx + 1),
+    status: t.status || 'confirmed',
+    checkedInAt: t.checkedInAt || (t.checkedIn ? (t.registeredAt || new Date().toISOString()) : null)
+  };
+}
+
+function normalizeMatch(m, idx, tournamentId) {
+  const obj = m && typeof m === 'object' ? m : {};
+  const teamAObj = obj.teamA && typeof obj.teamA === 'object' ? obj.teamA : null;
+  const teamBObj = obj.teamB && typeof obj.teamB === 'object' ? obj.teamB : null;
+  const nameA = obj.nameA || (teamAObj && teamAObj.name) || obj.teamName || 'TBD';
+  const nameB = obj.nameB || (teamBObj && teamBObj.name) || obj.opponentName || 'TBD';
+  const tagA = obj.tagA || (teamAObj && teamAObj.tag) || (nameA !== 'TBD' ? String(nameA).replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase() : '');
+  const tagB = obj.tagB || (teamBObj && teamBObj.tag) || (nameB !== 'TBD' ? String(nameB).replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase() : '');
+  const scoreA = obj.scoreA !== undefined && obj.scoreA !== null ? Number(obj.scoreA) : (teamAObj && teamAObj.score !== undefined ? Number(teamAObj.score) : Number(obj.myScore || 0));
+  const scoreB = obj.scoreB !== undefined && obj.scoreB !== null ? Number(obj.scoreB) : (teamBObj && teamBObj.score !== undefined ? Number(teamBObj.score) : Number(obj.opponentScore || 0));
+  const regA = obj.regA || (teamAObj && teamAObj.id) || `reg-${idx * 2 + 1}`;
+  const regB = obj.regB || (teamBObj && teamBObj.id) || `reg-${idx * 2 + 2}`;
+  const round = Number(obj.round || obj.roundIndex || 1);
+  const position = Number(obj.position || obj.matchIndex || (idx + 1));
+  const bestOf = Number(obj.bestOf || 3);
+  const status = obj.status || 'scheduled';
+  let winnerRegId = obj.winnerRegId || null;
+  if (!winnerRegId && status === 'completed' && scoreA !== scoreB) {
+    winnerRegId = scoreA > scoreB ? regA : regB;
+  }
+  return {
+    ...obj,
+    id: obj.id || `match-${tournamentId || 'esbd'}-${idx + 1}`,
+    tournamentId: obj.tournamentId || tournamentId,
+    round,
+    position,
+    roundIndex: round,
+    matchIndex: position,
+    bestOf,
+    bracket: obj.bracket || 'winners',
+    label: obj.label || obj.roundName || `Round ${round} · Match ${position}`,
+    status,
+    nameA,
+    nameB,
+    tagA,
+    tagB,
+    regA,
+    regB,
+    scoreA: Number.isFinite(scoreA) ? scoreA : 0,
+    scoreB: Number.isFinite(scoreB) ? scoreB : 0,
+    winnerRegId,
+    teamA: { id: regA, name: nameA, tag: tagA, score: Number.isFinite(scoreA) ? scoreA : 0 },
+    teamB: { id: regB, name: nameB, tag: tagB, score: Number.isFinite(scoreB) ? scoreB : 0 }
+  };
+}
+
+function enrichTournamentRecord(t) {
+  const maxSlots = Number(t.maxSlots || t.slots || 64);
+  const rawTeams = Array.isArray(t.registeredTeams) ? t.registeredTeams : [];
+  const registeredCount = Number(t.registeredCount !== undefined ? t.registeredCount : rawTeams.length);
+  const rulesArr = Array.isArray(t.rules)
+    ? t.rules
+    : (t.rules ? String(t.rules).split('\n').map(s => s.trim()).filter(Boolean) : []);
+  const rulesMd = t.rulesMd || (rulesArr.length
+    ? rulesArr.map(r => (String(r).startsWith('#') || String(r).startsWith('-') ? r : `- ${r}`)).join('\n')
+    : '- Standard ESBD Fair-Play Rules apply.\n- Match screenshot proof is required within 10 minutes.');
+  const prizeSplit = typeof t.prizeSplit === 'string'
+    ? t.prizeSplit
+    : JSON.stringify(Array.isArray(t.prizeSplit) ? t.prizeSplit : [50, 30, 20]);
+  const teamSize = Number(t.teamSize || (String(t.format || '').toLowerCase().includes('solo') || String(t.format || '').toLowerCase().includes('1v1') ? 1 : (String(t.format || '').toLowerCase().includes('duo') ? 2 : (String(t.format || '').toLowerCase().includes('5v5') ? 5 : 4))));
+  const bestOf = Number(t.bestOf || 3);
+  const startsAt = parseStartsAt(t.startsAt || t.startDate);
+  const startDate = t.startDate || new Date(startsAt).toISOString();
+
+  return {
+    ...t,
+    maxSlots,
+    slots: maxSlots,
+    registeredCount,
+    slotsLeft: Math.max(0, maxSlots - registeredCount),
+    startsAt,
+    startDate,
+    teamSize,
+    bestOf,
+    rules: rulesArr,
+    rulesMd,
+    prizeSplit,
     bannerUrl: t.bannerUrl || resolveGameBanner(t.gameId),
     logoUrl: t.logoUrl || (t.game && t.game.iconUrl) || GAME_BANNER_FALLBACKS[t.gameId] || '/img/esbd-logo-512.png',
     game: buildTournamentGameObj(t)
@@ -1253,17 +1469,34 @@ router.get('/tournaments/:slug', async (req, res) => {
   }
 
   const enrichedTournament = enrichTournamentRecord(tournament);
+  const registrations = (tournament.registeredTeams || []).map(normalizeRegistration);
+  let rawMatches = (memoryStore.matches || []).filter(m => m.tournamentId === tournament.id);
+  if (rawMatches.length === 0 && tournament.bracket && Array.isArray(tournament.bracket.rounds)) {
+    tournament.bracket.rounds.forEach((r, rIdx) => {
+      if (Array.isArray(r.matches)) {
+        r.matches.forEach((bm, mIdx) => {
+          rawMatches.push({
+            ...bm,
+            round: bm.round || bm.roundIndex || (rIdx + 1),
+            position: bm.position || bm.matchIndex || (mIdx + 1),
+            label: bm.label || bm.roundName || r.name || `Round ${rIdx + 1}`
+          });
+        });
+      }
+    });
+  }
+  const matches = rawMatches.map((m, idx) => normalizeMatch(m, idx, tournament.id));
 
   const myReg = user ? (memoryStore.registrations || []).find(r => r.tournamentId === tournament.id && r.userId === user.id) : null;
 
   return res.json({
     tournament: enrichedTournament,
     bracket: tournament.bracket || { rounds: [] },
-    registrations: tournament.registeredTeams || [],
-    matches: (memoryStore.matches || []).filter(m => m.tournamentId === tournament.id),
+    registrations,
+    matches,
     standings: tournament.standings || [],
     myRegistration: myReg || null,
-    rules: tournament.rules || []
+    rules: enrichedTournament.rules || []
   });
 });
 
@@ -1953,6 +2186,7 @@ router.post('/admin/tournaments', requireAdmin, async (req, res) => {
   };
 
   memoryStore.tournaments.unshift(newTournament);
+  saveStateSnapshot();
 
   if (isSupabaseConfigured && supabase) {
     try {
@@ -2007,6 +2241,7 @@ router.put('/admin/tournaments/:id', requireAdmin, async (req, res) => {
   }
   // Rebuild nested game metadata so game icons, logos, and banners stay consistent everywhere
   tournament.game = buildTournamentGameObj(tournament);
+  saveStateSnapshot();
 
   if (isSupabaseConfigured && supabase) {
     try {
@@ -2033,6 +2268,7 @@ router.delete('/admin/tournaments/:id', requireAdmin, async (req, res) => {
   const idx = memoryStore.tournaments.findIndex(t => t.id === req.params.id || t.slug === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Tournament not found.' });
   const [removed] = memoryStore.tournaments.splice(idx, 1);
+  saveStateSnapshot();
 
   if (isSupabaseConfigured && supabase) {
     try {
@@ -2116,6 +2352,7 @@ router.post('/admin/users', requireAdmin, async (req, res) => {
 
   memoryStore.users.push(newUser);
   memoryStore.passwords[userId] = passHash;
+  saveStateSnapshot();
 
   return res.json({ success: true, message: `Gamer "${newUser.ign}" registered successfully!`, user: newUser });
 });
@@ -2131,6 +2368,7 @@ router.patch('/admin/users/:id', requireAdmin, (req, res) => {
   if (req.body.walletBDT !== undefined) {
     user.walletBalanceMinor = Math.max(0, Math.round(Number(req.body.walletBDT) * 100));
   }
+  saveStateSnapshot();
   return res.json({ success: true, message: `Updated ${user.ign}`, user });
 });
 
@@ -2142,6 +2380,7 @@ router.delete('/admin/users/:id', requireAdmin, (req, res) => {
   if (idx === -1) return res.status(404).json({ error: 'User not found.' });
   const [removed] = memoryStore.users.splice(idx, 1);
   delete memoryStore.passwords[req.params.id];
+  saveStateSnapshot();
   return res.json({ success: true, message: `Removed user ${removed.ign}` });
 });
 
@@ -2201,6 +2440,7 @@ router.put('/admin/site-config', requireAdmin, (req, res) => {
     memoryStore.siteConfig.sections = { ...memoryStore.siteConfig.sections, ...body.sections };
     memoryStore.siteConfig._customized.sections = true;
   }
+  saveStateSnapshot();
   return res.json({ success: true, message: 'Site writings, logos & section settings updated!', config: memoryStore.siteConfig });
 });
 
@@ -2299,6 +2539,7 @@ router.post('/admin/content/:section', requireAdmin, (req, res) => {
   };
   memoryStore[sec] = memoryStore[sec] || [];
   memoryStore[sec].unshift(item);
+  saveStateSnapshot();
   return res.json({ success: true, message: `Added item to ${sec}`, item });
 });
 
@@ -2309,6 +2550,7 @@ router.put('/admin/content/:section/:id', requireAdmin, (req, res) => {
   const item = list.find(i => i.id === req.params.id || i.slug === req.params.id);
   if (!item) return res.status(404).json({ error: 'Item not found.' });
   Object.assign(item, req.body);
+  saveStateSnapshot();
   return res.json({ success: true, message: `Updated ${sec} item`, item });
 });
 
@@ -2319,6 +2561,7 @@ router.delete('/admin/content/:section/:id', requireAdmin, (req, res) => {
   const idx = list.findIndex(i => i.id === req.params.id || i.slug === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Item not found.' });
   list.splice(idx, 1);
+  saveStateSnapshot();
   return res.json({ success: true, message: `Deleted item from ${sec}` });
 });
 
@@ -2327,40 +2570,57 @@ router.post('/admin/tournaments/:id/status', requireAdmin, (req, res) => {
   const tournament = memoryStore.tournaments.find(t => t.id === req.params.id);
   if (!tournament) return res.status(404).json({ error: "Tournament not found." });
   tournament.status = status;
+  saveStateSnapshot();
   return res.json({ success: true, tournament });
 });
 
 router.post('/admin/tournaments/:id/bracket', requireAdmin, (req, res) => {
-  const tournament = memoryStore.tournaments.find(t => t.id === req.params.id);
+  const tournament = memoryStore.tournaments.find(t => t.id === req.params.id || t.slug === req.params.id);
   if (!tournament) return res.status(404).json({ error: "Tournament not found." });
 
-  // Generate Bracket Matches
-  const teams = tournament.registeredTeams || [];
+  // Generate normalized Bracket Matches compatible with React Bracket Renderer
+  const teams = (tournament.registeredTeams || []).map(normalizeRegistration);
   const matches = [];
-  for (let i = 0; i < Math.max(2, Math.floor(teams.length / 2)); i++) {
-    const teamA = teams[i * 2] || { name: `Squad ${i * 2 + 1}` };
-    const teamB = teams[i * 2 + 1] || { name: `Squad ${i * 2 + 2}` };
-    matches.push({
+  const pairCount = Math.max(2, Math.floor(teams.length / 2));
+  for (let i = 0; i < pairCount; i++) {
+    const teamA = teams[i * 2] || { id: `seed-${i * 2 + 1}`, name: `Squad ${i * 2 + 1}`, tag: `S${i * 2 + 1}` };
+    const teamB = teams[i * 2 + 1] || { id: `seed-${i * 2 + 2}`, name: `Squad ${i * 2 + 2}`, tag: `S${i * 2 + 2}` };
+    matches.push(normalizeMatch({
       id: `match-gen-${tournament.id}-${i + 1}`,
       tournamentId: tournament.id,
       roundName: "Round 1",
-      roundIndex: 1,
-      matchIndex: i + 1,
+      round: 1,
+      position: i + 1,
+      bestOf: Number(tournament.bestOf || 3),
+      bracket: "winners",
+      label: `Round 1 · Match ${i + 1}`,
       status: "scheduled",
-      teamA: { name: teamA.name, score: 0 },
-      teamB: { name: teamB.name, score: 0 },
+      regA: teamA.id,
+      regB: teamB.id,
+      nameA: teamA.displayName || teamA.name,
+      nameB: teamB.displayName || teamB.name,
+      tagA: teamA.tag || '',
+      tagB: teamB.tag || '',
+      scoreA: 0,
+      scoreB: 0,
+      teamA: { id: teamA.id, name: teamA.displayName || teamA.name, score: 0 },
+      teamB: { id: teamB.id, name: teamB.displayName || teamB.name, score: 0 },
       roomCode: `ESBD-RM-${Math.floor(100 + Math.random() * 900)}`,
       roomPassword: "esbd"
-    });
+    }, i, tournament.id));
   }
+
+  // Replace previous generated matches for this tournament in memoryStore.matches
+  memoryStore.matches = (memoryStore.matches || []).filter(m => m.tournamentId !== tournament.id).concat(matches);
 
   tournament.bracket = {
     rounds: [
       { name: "Round 1", matches }
     ]
   };
+  saveStateSnapshot();
 
-  return res.json({ success: true, matches: matches.length });
+  return res.json({ success: true, matches: matches.length, bracket: tournament.bracket });
 });
 
 router.post('/admin/matches/:id/verify', requireAdmin, (req, res) => {
@@ -2371,6 +2631,7 @@ router.post('/admin/matches/:id/verify', requireAdmin, (req, res) => {
     match.teamA.score = scoreA;
     match.teamB.score = scoreB;
     match.verified = true;
+    saveStateSnapshot();
   }
   return res.json({ success: true });
 });
@@ -2381,6 +2642,7 @@ router.post('/admin/submissions/:id/approve', requireAdmin, (req, res) => {
     sub.status = "verified";
     sub.verifiedBy = req.user ? (req.user.ign || req.user.displayName) : "Head Referee";
     sub.verifiedAt = new Date().toISOString();
+    saveStateSnapshot();
     return res.json({ success: true, submission: sub, message: "Match score verified and approved!" });
   }
   return res.status(404).json({ error: "Submission not found." });
@@ -2391,6 +2653,7 @@ router.post('/admin/submissions/:id/reject', requireAdmin, (req, res) => {
   if (sub) {
     sub.status = "disputed";
     sub.rejectedReason = req.body.reason || "Proof screenshot unverified";
+    saveStateSnapshot();
     return res.json({ success: true, submission: sub, message: "Submission marked as disputed." });
   }
   return res.status(404).json({ error: "Submission not found." });
@@ -2415,6 +2678,7 @@ router.post('/admin/matches/dispatch-room', requireAdmin, async (req, res) => {
     match.roomPassword = encRoomPassword; // Encrypted in store
     match.status = "live";
     match.dispatchedAt = new Date().toISOString();
+    saveStateSnapshot();
   }
 
   // Update Supabase PostgreSQL matches table if configured
@@ -2499,6 +2763,7 @@ router.post('/admin/disputes/:id/resolve', requireAdmin, (req, res) => {
     dispute.status = status || "resolved";
     dispute.adminNote = note;
     dispute.resolvedAt = new Date().toISOString();
+    saveStateSnapshot();
   }
   return res.json({ success: true });
 });
@@ -2513,6 +2778,7 @@ router.get('/admin/settings', requireAdmin, (req, res) => {
 
 router.put('/admin/settings', requireAdmin, (req, res) => {
   memoryStore.platformSettings = { ...memoryStore.platformSettings, ...(req.body || {}) };
+  saveStateSnapshot();
   return res.json({ success: true, settings: memoryStore.platformSettings });
 });
 
@@ -2585,6 +2851,7 @@ router.post('/admin/streams', requireAdmin, (req, res) => {
     featured: featured !== false
   };
   memoryStore.streams.unshift(stream);
+  saveStateSnapshot();
   return res.json({ success: true, stream });
 });
 
@@ -2592,6 +2859,7 @@ router.delete('/admin/streams/:id', requireAdmin, (req, res) => {
   const idx = (memoryStore.streams || []).findIndex(s => s.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Stream not found.' });
   memoryStore.streams.splice(idx, 1);
+  saveStateSnapshot();
   return res.json({ success: true, message: 'Stream removed.' });
 });
 

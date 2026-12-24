@@ -139,6 +139,20 @@
     if (custom.hero && cfg.hero) {
       const heroSec = document.querySelector('#root section');
       if (heroSec && (window.location.pathname === '/' || window.location.pathname === '/index.html')) {
+        if (cfg.hero.eyebrow) {
+          let pill = heroSec.querySelector('[data-esbd-cms-slot="hero-eyebrow"]');
+          if (!pill) {
+            const candidates = Array.from(heroSec.querySelectorAll('span, div, p')).slice(0, 12);
+            pill = candidates.find(el => {
+              const t = (el.textContent || '').trim();
+              return t.length > 4 && t.length < 80 && /ESPORTS|SEASON|BANGLADESH|SINCE/i.test(t) && el.children.length <= 2;
+            }) || null;
+            if (pill) pill.dataset.esbdCmsSlot = 'hero-eyebrow';
+          }
+          if (pill && pill.textContent !== cfg.hero.eyebrow) {
+            pill.textContent = cfg.hero.eyebrow;
+          }
+        }
         if (cfg.hero.headline) {
           const h1 = heroSec.querySelector('h1');
           if (h1 && h1.dataset.esbdCmsHeadline !== cfg.hero.headline) {
@@ -147,9 +161,37 @@
           }
         }
         if (cfg.hero.subtitle) {
-          const sub = heroSec.querySelector('p');
-          if (sub && sub.textContent !== cfg.hero.subtitle) {
-            sub.textContent = cfg.hero.subtitle;
+          let sub = heroSec.querySelector('[data-esbd-cms-slot="hero-subtitle"]') || heroSec.querySelector('p');
+          if (sub) {
+            sub.dataset.esbdCmsSlot = 'hero-subtitle';
+            if (sub.textContent !== cfg.hero.subtitle) sub.textContent = cfg.hero.subtitle;
+          }
+        }
+        if (cfg.hero.primaryCtaText || cfg.hero.secondaryCtaText) {
+          const ctas = Array.from(heroSec.querySelectorAll('a, button')).filter(el => {
+            const t = (el.textContent || '').trim();
+            return t.length > 1 && t.length < 40;
+          });
+          if (cfg.hero.primaryCtaText && ctas[0]) {
+            ctas[0].dataset.esbdCmsSlot = 'hero-cta1';
+            if (ctas[0].textContent.trim() !== cfg.hero.primaryCtaText) {
+              ctas[0].textContent = cfg.hero.primaryCtaText;
+            }
+          }
+          if (cfg.hero.secondaryCtaText && ctas[1]) {
+            ctas[1].dataset.esbdCmsSlot = 'hero-cta2';
+            if (ctas[1].textContent.trim() !== cfg.hero.secondaryCtaText) {
+              ctas[1].textContent = cfg.hero.secondaryCtaText;
+            }
+          }
+        }
+        if (cfg.hero.heroBannerUrl) {
+          const bgImg = heroSec.querySelector('img[src*="arena"], img[src*="hero"], img[src*="banner"], [data-esbd-cms-slot="hero-banner"]');
+          if (bgImg) {
+            bgImg.dataset.esbdCmsSlot = 'hero-banner';
+            if (bgImg.getAttribute('src') !== cfg.hero.heroBannerUrl) {
+              bgImg.src = cfg.hero.heroBannerUrl;
+            }
           }
         }
       }
@@ -157,11 +199,16 @@
 
     if (custom.sections && cfg.sections) {
       if (cfg.sections.trustedBrandsTitle) {
-        document.querySelectorAll('#root section p').forEach(p => {
-          if (p.textContent && p.textContent.includes('Trusted by 100+ brands') && p.textContent !== cfg.sections.trustedBrandsTitle) {
-            p.textContent = cfg.sections.trustedBrandsTitle;
-          }
-        });
+        let bt = document.querySelector('[data-esbd-cms-slot="trusted-brands-title"]');
+        if (!bt) {
+          bt = Array.from(document.querySelectorAll('#root section p')).find(
+            p => p.textContent && /Trusted by 100\+ brands/i.test(p.textContent)
+          ) || null;
+          if (bt) bt.dataset.esbdCmsSlot = 'trusted-brands-title';
+        }
+        if (bt && bt.textContent !== cfg.sections.trustedBrandsTitle) {
+          bt.textContent = cfg.sections.trustedBrandsTitle;
+        }
       }
       if (cfg.sections.partnersTitle) {
         const pt = document.querySelector('#esbd-sponsors-showcase h2');
@@ -169,13 +216,26 @@
           pt.textContent = cfg.sections.partnersTitle;
         }
       }
+      if (cfg.sections.partnersEyebrow) {
+        const pe = document.querySelector('#esbd-sponsors-showcase .esbd-section-kicker, #esbd-sponsors-showcase span');
+        if (pe && pe.textContent !== cfg.sections.partnersEyebrow) {
+          pe.textContent = cfg.sections.partnersEyebrow;
+        }
+      }
+      if (cfg.sections.partnersSubtitle) {
+        const ps = document.querySelector('#esbd-sponsors-showcase p');
+        if (ps && ps.textContent !== cfg.sections.partnersSubtitle) {
+          ps.textContent = cfg.sections.partnersSubtitle;
+        }
+      }
     }
 
     if (Array.isArray(cfg.tickerItems) && cfg.tickerItems.length > 0) {
       const track = document.querySelector('#esbd-armory-ticker .esbd-armory-ticker-track');
       if (track) {
+        const escTicker = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const html = [...cfg.tickerItems, ...cfg.tickerItems]
-          .map(t => `<span class="esbd-armory-ticker-item"><span class="esbd-armory-ticker-dot"></span>${t}</span>`)
+          .map(t => `<span class="esbd-armory-ticker-item"><span class="esbd-armory-ticker-dot"></span>${escTicker(t)}</span>`)
           .join('');
         if (track.innerHTML !== html) track.innerHTML = html;
       }
@@ -183,7 +243,7 @@
   }
 
   function loadLiveSiteConfig() {
-    fetch('/api/site-config')
+    fetch('/api/site-config', { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
       .then(res => {
         if (res && res.config) {
@@ -211,7 +271,14 @@
     const obs = new MutationObserver(syncArmoryUI);
     const root = document.getElementById('root');
     if (root) obs.observe(root, { childList: true, subtree: false });
-    window.addEventListener('popstate', syncArmoryUI);
+    window.addEventListener('popstate', () => {
+      syncArmoryUI();
+      loadLiveSiteConfig();
+    });
+    window.addEventListener('focus', loadLiveSiteConfig);
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'esbd_cms_updated') loadLiveSiteConfig();
+    });
   }
 
   if (document.readyState === 'loading') {

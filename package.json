@@ -4,7 +4,7 @@
   "description": "E-SPORTS BANGLADESH (ESBD) - Premier 3D Gaming Tournament Hosting & Esports Platform",
   "main": "server.js",
   "engines": {
-    "node": "22.x"
+    "node": ">=20.0.0"
   },
   "scripts": {
     "dev": "node server.js",
