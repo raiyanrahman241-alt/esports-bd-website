@@ -1,0 +1,74 @@
+name: Deploy to GoDaddy Node.js Hosting
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: godaddy-prod-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy (e-sportsbd.com)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Verify server & API syntax
+        run: |
+          node --check server.js
+          node --check api/index.js
+          node --check lib/seedData.js
+
+      - name: Build clean GoDaddy deployment ZIP
+        run: |
+          zip -r deploy.zip . \
+            -x ".git/*" \
+            -x ".github/*" \
+            -x "node_modules/*" \
+            -x ".env*" \
+            -x ".vercel/*" \
+            -x "scratch/*" \
+            -x "scripts/*" \
+            -x ".planning/*" \
+            -x "E-SPORTS BANGLADESH/*" \
+            -x "*.zip" \
+            -x "*.log" \
+            -x ".DS_Store"
+          ls -lh deploy.zip
+
+      - name: Upload deploy.zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: godaddy-deploy-bundle
+          path: deploy.zip
+          retention-days: 7
+
+      - name: Deploy to GoDaddy Node.js App (gddy CLI)
+        env:
+          GODADDY_PAT: ${{ secrets.GODADDY_PAT }}
+          GODADDY_APP_ID: ${{ secrets.GODADDY_APP_ID }}
+        run: |
+          if [ -z "$GODADDY_PAT" ] || [ -z "$GODADDY_APP_ID" ]; then
+            echo "::notice title=GoDaddy Secrets Not Set::Add GODADDY_PAT and GODADDY_APP_ID in GitHub Repository Secrets to enable automatic GoDaddy deployment."
+            exit 0
+          fi
+
+          curl -fsSL https://github.com/godaddy/cli/releases/latest/download/install.sh | bash
+          export PATH="$HOME/.local/bin:$PATH"
+          export GODADDY_ACCESS_TOKEN="$GODADDY_PAT"
+
+          gddy hosting app deploy \
+            --app-id "$GODADDY_APP_ID" \
+            --file deploy.zip
