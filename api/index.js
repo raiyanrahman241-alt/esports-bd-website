@@ -280,11 +280,27 @@ const memoryStore = {
       newsroomTitle: "ESBD Newsroom",
       shopPromoTitle: "ESBD Gaming Shop"
     },
+    pages: {
+      aboutTitle: "The Visionary Behind ESBD",
+      aboutSubtitle: "CEO & Founder Sumit Saha Ron — Pioneering Bangladesh's esports ecosystem since 2012.",
+      tournamentsTitle: "All Tournaments & Leagues",
+      tournamentsSubtitle: "Free-to-enter national circuits, seasonal leagues, and sponsor-funded championship cups.",
+      communityTitle: "Bangladesh Gaming Communities",
+      communitySubtitle: "Verified 2026 player networks across Free Fire, PUBG Mobile, Valorant, CS2, eFootball & EA FC.",
+      workTitle: "Sixteen years on the main stage",
+      workSubtitle: "From WCG 2012 to IESF Bali & AFGC — documented milestones across Bangladesh's esports history.",
+      contactEmail: "sumit@e-sportsbd.com",
+      contactPhone: "+880 1892 575999",
+      contactAddress: "Dhaka, Bangladesh",
+      facebookUrl: "https://www.facebook.com/share/1FUN76A1si/?mibextid=wwXIfr",
+      discordUrl: "https://discord.gg/esbd"
+    },
     _customized: {
       hero: false,
       sections: false,
       brand: false,
-      ticker: false
+      ticker: false,
+      pages: false
     }
   },
   uploadedMedia: {},
@@ -430,6 +446,12 @@ const SNAPSHOT_KEYS = [
   'news',
   'staff',
   'communities',
+  'products',
+  'productOrders',
+  'services',
+  'leaderboard',
+  'registrations',
+  'contactMessages',
   'platformSettings',
   'streams',
   'matches',
@@ -463,6 +485,7 @@ function loadStateSnapshot() {
               brand: { ...memoryStore.siteConfig.brand, ...(parsed.siteConfig.brand || {}) },
               hero: { ...memoryStore.siteConfig.hero, ...(parsed.siteConfig.hero || {}) },
               sections: { ...memoryStore.siteConfig.sections, ...(parsed.siteConfig.sections || {}) },
+              pages: { ...(memoryStore.siteConfig.pages || {}), ...(parsed.siteConfig.pages || {}) },
               _customized: { ...(memoryStore.siteConfig._customized || {}), ...(parsed.siteConfig._customized || {}) }
             };
           } else {
@@ -1736,7 +1759,8 @@ router.post('/products/order', (req, res) => {
   };
 
   memoryStore.productOrders = memoryStore.productOrders || [];
-  memoryStore.productOrders.push(order);
+  memoryStore.productOrders.unshift(order);
+  saveStateSnapshot();
 
   return res.json({
     success: true,
@@ -2476,8 +2500,212 @@ router.put('/admin/site-config', requireAdmin, (req, res) => {
     memoryStore.siteConfig.sections = { ...memoryStore.siteConfig.sections, ...body.sections };
     memoryStore.siteConfig._customized.sections = true;
   }
+  if (body.pages) {
+    memoryStore.siteConfig.pages = { ...(memoryStore.siteConfig.pages || {}), ...body.pages };
+    memoryStore.siteConfig._customized.pages = true;
+  }
   saveStateSnapshot();
   return res.json({ success: true, message: 'Site writings, logos & section settings updated!', config: memoryStore.siteConfig });
+});
+
+// Public live shop sync endpoint consumed by /shop.html
+router.get('/shop-sync', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  return res.json({
+    success: true,
+    products: memoryStore.products || [],
+    deletedIds: (memoryStore._deletedIds && memoryStore._deletedIds.products) || [],
+    dirty: Boolean(memoryStore._cmsDirty && memoryStore._cmsDirty.products),
+    updatedAt: new Date().toISOString()
+  });
+});
+
+// Admin Shop Products CRUD
+router.get('/admin/products', requireAdmin, (req, res) => {
+  return res.json({
+    success: true,
+    products: memoryStore.products || [],
+    deletedIds: (memoryStore._deletedIds && memoryStore._deletedIds.products) || []
+  });
+});
+
+router.post('/admin/products', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  const title = String(b.title || b.name || '').trim();
+  if (!title) return res.status(400).json({ error: 'Product title/name is required.' });
+  const slugId = b.id
+    ? String(b.id).trim().replace(/[^a-zA-Z0-9_-]/g, '-')
+    : 'prod-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) + '-' + Date.now().toString().slice(-4);
+  const priceNum = Number(b.price ?? b.priceBDT ?? 0);
+  const oldPriceNum = Number(b.oldPrice ?? 0) || Math.round(priceNum * 1.1);
+  const specsArr = Array.isArray(b.specs)
+    ? b.specs
+    : String(b.specs || b.spec || 'Official BD Warranty').split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+
+  const product = {
+    id: slugId,
+    name: title,
+    title: title,
+    brand: String(b.brand || 'ESBD Official').trim(),
+    category: String(b.category || 'Accessories').trim(),
+    price: priceNum,
+    priceBDT: priceNum,
+    oldPrice: oldPriceNum,
+    priceDisplay: '৳ ' + priceNum.toLocaleString('en-IN'),
+    badge: String(b.badge || 'NEW').trim(),
+    stock: Number(b.stock ?? b.stockCount ?? 10),
+    stockCount: Number(b.stock ?? b.stockCount ?? 10),
+    inStock: (b.inStock !== undefined ? Boolean(b.inStock) : true) && Number(b.stock ?? b.stockCount ?? 10) > 0,
+    warranty: String(b.warranty || '1 Year Official Warranty').trim(),
+    spec: specsArr.join(' · '),
+    specs: specsArr,
+    description: String(b.description || 'Official tournament-grade gear backed by E-SPORTS BANGLADESH.').trim(),
+    image: String(b.image || b.imageUrl || '/img/shop/aula-f75-tkl.webp').trim(),
+    imageUrl: String(b.imageUrl || b.image || '/img/shop/aula-f75-tkl.webp').trim(),
+    tournamentApproved: b.tournamentApproved !== undefined ? Boolean(b.tournamentApproved) : true,
+    createdAt: new Date().toISOString()
+  };
+
+  memoryStore.products = memoryStore.products || [];
+  memoryStore.products.unshift(product);
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty.products = true;
+  if (memoryStore._deletedIds && Array.isArray(memoryStore._deletedIds.products)) {
+    memoryStore._deletedIds.products = memoryStore._deletedIds.products.filter(id => id !== product.id);
+  }
+  saveStateSnapshot();
+  return res.json({ success: true, message: 'Product added & synced to Shop!', product });
+});
+
+router.put('/admin/products/:id', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  memoryStore.products = memoryStore.products || [];
+  let prod = memoryStore.products.find(p => p.id === req.params.id);
+  const title = b.title || b.name;
+  const priceNum = (b.price !== undefined || b.priceBDT !== undefined) ? Number(b.price ?? b.priceBDT ?? 0) : undefined;
+
+  if (!prod) {
+    // Allow overriding a static catalog.js product by creating an override entry with the same ID
+    prod = {
+      id: req.params.id,
+      name: String(title || req.params.id).trim(),
+      title: String(title || req.params.id).trim(),
+      brand: String(b.brand || 'ESBD Official').trim(),
+      category: String(b.category || 'Accessories').trim(),
+      price: priceNum ?? 0,
+      priceBDT: priceNum ?? 0,
+      oldPrice: Number(b.oldPrice ?? 0),
+      priceDisplay: '৳ ' + Number(priceNum ?? 0).toLocaleString('en-IN'),
+      badge: String(b.badge || '').trim(),
+      stock: Number(b.stock ?? b.stockCount ?? 10),
+      stockCount: Number(b.stock ?? b.stockCount ?? 10),
+      inStock: b.inStock !== undefined ? Boolean(b.inStock) : true,
+      warranty: String(b.warranty || 'Official Warranty').trim(),
+      spec: String(b.spec || '').trim(),
+      specs: Array.isArray(b.specs) ? b.specs : String(b.specs || b.spec || '').split(/[,\n]/).map(s => s.trim()).filter(Boolean),
+      description: String(b.description || '').trim(),
+      image: String(b.image || b.imageUrl || '/img/shop/aula-f75-tkl.webp').trim(),
+      imageUrl: String(b.imageUrl || b.image || '/img/shop/aula-f75-tkl.webp').trim(),
+      updatedAt: new Date().toISOString()
+    };
+    memoryStore.products.unshift(prod);
+  } else {
+    if (title !== undefined) { prod.name = String(title).trim(); prod.title = String(title).trim(); }
+    if (b.brand !== undefined) prod.brand = String(b.brand).trim();
+    if (b.category !== undefined) prod.category = String(b.category).trim();
+    if (priceNum !== undefined) {
+      prod.price = priceNum;
+      prod.priceBDT = priceNum;
+      prod.priceDisplay = '৳ ' + priceNum.toLocaleString('en-IN');
+    }
+    if (b.oldPrice !== undefined) prod.oldPrice = Number(b.oldPrice) || 0;
+    if (b.badge !== undefined) prod.badge = String(b.badge).trim();
+    if (b.stock !== undefined || b.stockCount !== undefined) {
+      const sc = Number(b.stock ?? b.stockCount ?? 0);
+      prod.stock = sc;
+      prod.stockCount = sc;
+      prod.inStock = sc > 0;
+    }
+    if (b.inStock !== undefined) prod.inStock = Boolean(b.inStock);
+    if (b.warranty !== undefined) prod.warranty = String(b.warranty).trim();
+    if (b.description !== undefined) prod.description = String(b.description).trim();
+    if (b.spec !== undefined || b.specs !== undefined) {
+      const arr = Array.isArray(b.specs) ? b.specs : String(b.specs || b.spec || '').split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+      prod.specs = arr;
+      prod.spec = arr.join(' · ');
+    }
+    if (b.image !== undefined || b.imageUrl !== undefined) {
+      const img = String(b.imageUrl ?? b.image).trim();
+      prod.image = img;
+      prod.imageUrl = img;
+    }
+    prod.updatedAt = new Date().toISOString();
+  }
+
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty.products = true;
+  saveStateSnapshot();
+  return res.json({ success: true, message: 'Product updated & synced to Shop!', product: prod });
+});
+
+router.delete('/admin/products/:id', requireAdmin, (req, res) => {
+  const id = req.params.id;
+  memoryStore.products = memoryStore.products || [];
+  const idx = memoryStore.products.findIndex(p => p.id === id);
+  if (idx !== -1) memoryStore.products.splice(idx, 1);
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty.products = true;
+  memoryStore._deletedIds = memoryStore._deletedIds || {};
+  memoryStore._deletedIds.products = memoryStore._deletedIds.products || [];
+  if (!memoryStore._deletedIds.products.includes(id)) {
+    memoryStore._deletedIds.products.push(id);
+  }
+  saveStateSnapshot();
+  return res.json({ success: true, message: 'Product deleted & removed from Shop!' });
+});
+
+// Admin Shop Orders
+router.get('/admin/orders', requireAdmin, (req, res) => {
+  return res.json({ success: true, orders: memoryStore.productOrders || [] });
+});
+
+router.patch('/admin/orders/:id', requireAdmin, (req, res) => {
+  const order = (memoryStore.productOrders || []).find(o => o.id === req.params.id);
+  if (!order) return res.status(404).json({ error: 'Order not found.' });
+  if (req.body && req.body.status) order.status = String(req.body.status);
+  saveStateSnapshot();
+  return res.json({ success: true, order });
+});
+
+// Admin Sync Health Endpoint
+router.get('/admin/sync-status', requireAdmin, (req, res) => {
+  return res.json({
+    success: true,
+    supabaseConnected: Boolean(isSupabaseConfigured && supabase),
+    serverTime: new Date().toISOString(),
+    snapshotKeys: SNAPSHOT_KEYS.length,
+    counts: {
+      tournaments: (memoryStore.tournaments || []).length,
+      products: (memoryStore.products || []).length,
+      orders: (memoryStore.productOrders || []).length,
+      users: (memoryStore.users || []).length,
+      registrations: (memoryStore.registrations || []).length,
+      news: (memoryStore.news || []).length,
+      clients: (memoryStore.clients || []).length,
+      milestones: (memoryStore.milestones || []).length,
+      gallery: (memoryStore.gallery || []).length,
+      staff: (memoryStore.staff || []).length,
+      communities: (memoryStore.communities || []).length,
+      games: (memoryStore.games || []).length,
+      influencers: (memoryStore.influencers || []).length,
+      streams: (memoryStore.streams || []).length,
+      submissions: (memoryStore.submissions || []).length,
+      disputes: (memoryStore.disputes || []).length,
+      messages: (memoryStore.contactMessages || []).length
+    },
+    dirtySections: memoryStore._cmsDirty || {},
+    deletedCount: Object.values(memoryStore._deletedIds || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0)
+  });
 });
 
 router.get('/media/:key', (req, res) => {
@@ -2557,7 +2785,7 @@ router.post('/admin/upload-media', requireAdmin, async (req, res) => {
   }
 });
 
-const CMS_SECTIONS = ['clients', 'influencers', 'milestones', 'gallery', 'news', 'staff', 'communities', 'games'];
+const CMS_SECTIONS = ['clients', 'influencers', 'milestones', 'gallery', 'news', 'staff', 'communities', 'games', 'products', 'services', 'leaderboard'];
 
 router.get('/admin/content/:section', requireAdmin, (req, res) => {
   const sec = req.params.section;

@@ -1,1640 +1,1772 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ESBD Admin Command Center — E-Sports Bangladesh</title>
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Oxanium:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/esbd-platform-3d.css">
-  <link rel="stylesheet" href="/assets/esbd-armory-theme.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESBD Admin Command Center — Liquid Glass CMS</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Oxanium:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg-deep: #07090c;
-      --bg-card: rgba(13, 18, 25, 0.92);
-      --bg-surface: #111822;
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --border-glow: rgba(16, 185, 129, 0.45);
-      --accent-red: #ef4444;
-      --accent-green: #10b981;
-      --accent-amber: #f59e0b;
-      --accent-cyan: #38bdf8;
-      --text-main: #f0f6fc;
-      --text-muted: #94a3b8;
+      --bg-base: #04070d;
+      --glass-bg: linear-gradient(145deg, rgba(255,255,255,0.075) 0%, rgba(255,255,255,0.025) 100%);
+      --glass-bg-strong: linear-gradient(145deg, rgba(16,24,36,0.82) 0%, rgba(8,13,21,0.88) 100%);
+      --glass-border: rgba(255,255,255,0.12);
+      --glass-specular: rgba(255,255,255,0.24);
+      --glass-shadow: 0 18px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16,185,129,0.16);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56,189,248,0.15);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167,139,250,0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245,158,11,0.15);
+      --crimson: #ef4444;
+      --crimson-soft: rgba(239,68,68,0.15);
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
     }
-    body {
-      background: var(--bg-deep);
-      color: var(--text-main);
-      font-family: 'Inter', sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+
+    html, body { min-height: 100%; background: var(--bg-base); color: var(--text); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+    /* Ambient Liquid Glass Canvas */
+    .ambient-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(16,185,129,0.18) 0%, transparent 45%),
+        radial-gradient(ellipse at 86% 12%, rgba(56,189,248,0.16) 0%, transparent 44%),
+        radial-gradient(ellipse at 72% 84%, rgba(139,92,246,0.14) 0%, transparent 46%),
+        radial-gradient(ellipse at 20% 86%, rgba(239,68,68,0.11) 0%, transparent 42%),
+        linear-gradient(160deg, #03060a 0%, #070d16 55%, #04070d 100%);
     }
-    header {
-      background: rgba(7, 9, 12, 0.95);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 12px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      backdrop-filter: blur(14px);
-      gap: 12px;
-      flex-wrap: wrap;
+    .ambient-orb {
+      position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.42;
+      animation: orbFloat 18s ease-in-out infinite alternate;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img { height: 38px; width: auto; object-fit: contain; }
+    .orb-1 { width: 420px; height: 420px; background: #10b981; top: -120px; left: -80px; }
+    .orb-2 { width: 380px; height: 380px; background: #38bdf8; top: 10%; right: -100px; animation-delay: -5s; }
+    .orb-3 { width: 460px; height: 460px; background: #7c3aed; bottom: -160px; left: 32%; animation-delay: -9s; }
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, -28px) scale(1.08); }
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      border-top-color: var(--glass-specular);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .app-layer { position: relative; z-index: 2; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 12px 22px; flex-wrap: wrap;
+      background: rgba(6, 10, 17, 0.72);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { height: 36px; width: auto; object-fit: contain; filter: drop-shadow(0 0 10px rgba(16,185,129,0.35)); }
     .brand-title {
-      font-family: 'Oxanium', sans-serif; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.8px;
-      background: linear-gradient(90deg, #10b981 0%, #38bdf8 55%, #ef4444 100%);
+      font-family: 'Oxanium', sans-serif; font-weight: 800; font-size: 1.08rem; letter-spacing: 0.5px;
+      background: linear-gradient(95deg, #34d399 0%, #7dd3fc 52%, #fca5a5 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     }
-    .brand-sub {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #6ee7b7;
-      text-transform: uppercase; letter-spacing: 1.8px;
+    .brand-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: #6ee7b7; letter-spacing: 1.6px; text-transform: uppercase; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700;
+      background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7;
     }
-    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b981; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* Buttons */
     .btn {
-      font-family: 'Oxanium', sans-serif; font-weight: 700; font-size: 0.8rem;
-      padding: 8px 14px; border-radius: 8px; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
-      transition: all 0.2s; border: 1px solid transparent;
+      font-family: 'Oxanium', sans-serif; font-weight: 700; font-size: 0.78rem;
+      padding: 8px 14px; border-radius: 10px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06); color: var(--text);
+      transition: all 0.2s cubic-bezier(.22,.61,.36,1);
+      backdrop-filter: blur(12px);
     }
-    .btn-sm { padding: 5px 10px; font-size: 0.74rem; border-radius: 6px; }
-    .btn-outline { background: rgba(255,255,255,0.05); border-color: var(--border-subtle); color: var(--text-main); }
-    .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: var(--accent-cyan); }
-    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 16px rgba(16,185,129,0.3); }
-    .btn-primary:hover { filter: brightness(1.08); }
-    .btn-amber { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #fbbf24; }
-    .btn-amber:hover { background: rgba(245,158,11,0.28); }
-    .btn-danger { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
-    .btn-danger:hover { background: rgba(239,68,68,0.3); color: #fff; }
+    .btn:hover { background: rgba(255,255,255,0.12); transform: translateY(-1px); border-color: rgba(255,255,255,0.28); }
+    .btn-sm { padding: 5px 10px; font-size: 0.72rem; border-radius: 8px; }
+    .btn-primary { background: linear-gradient(135deg, rgba(16,185,129,0.92), rgba(5,150,105,0.92)); border-color: rgba(110,231,183,0.45); color: #fff; box-shadow: 0 6px 20px rgba(16,185,129,0.28); }
+    .btn-primary:hover { filter: brightness(1.1); border-color: #6ee7b7; }
+    .btn-cyan { background: linear-gradient(135deg, rgba(56,189,248,0.25), rgba(14,165,233,0.2)); border-color: rgba(56,189,248,0.5); color: #bae6fd; }
+    .btn-amber { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #fde68a; }
+    .btn-violet { background: rgba(167,139,250,0.16); border-color: rgba(167,139,250,0.45); color: #ddd6fe; }
+    .btn-danger { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); color: #fecaca; }
+    .btn-danger:hover { background: rgba(239,68,68,0.34); color: #fff; }
 
     /* Auth Gate */
-    #auth-gate { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
-    .auth-card {
-      width: 100%; max-width: 430px; background: var(--bg-card);
-      border: 1px solid rgba(16,185,129,0.38); border-radius: 18px; padding: 32px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.8), 0 0 36px rgba(16,185,129,0.16);
-    }
+    #auth-gate { flex: 1; display: flex; align-items: center; justify-content: center; padding: 28px; }
+    .auth-card { width: 100%; max-width: 440px; border-radius: 26px; padding: 34px; }
     .auth-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5;
-      padding: 4px 11px; border-radius: 999px; font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem; font-weight: 700; margin-bottom: 14px;
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.42); color: #fca5a5;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700; margin-bottom: 16px;
     }
-    .auth-card h1 { font-family: 'Oxanium', sans-serif; font-size: 1.55rem; font-weight: 800; margin-bottom: 6px; }
-    .auth-card p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 22px; }
+    .auth-card h1 { font-family: 'Oxanium', sans-serif; font-size: 1.65rem; font-weight: 800; margin-bottom: 6px; }
+    .auth-card p { font-size: 0.86rem; color: var(--text-dim); margin-bottom: 22px; line-height: 1.5; }
 
-    .form-group { margin-bottom: 14px; }
+    /* Forms */
+    .form-group { margin-bottom: 12px; }
     .form-group label {
-      display: block; font-size: 0.72rem; color: var(--text-muted);
-      margin-bottom: 5px; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.6px;
+      display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.67rem;
+      color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 5px;
     }
     .form-control {
-      width: 100%; background: var(--bg-surface); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 8px; padding: 9px 12px; color: var(--text-main); font-size: 0.88rem; outline: none;
-      font-family: 'Inter', sans-serif;
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      background: rgba(4, 9, 16, 0.62); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text); font-size: 0.86rem; font-family: 'Inter', sans-serif; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .form-control:focus { border-color: var(--accent-green); box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
-    textarea.form-control { resize: vertical; min-height: 70px; }
+    .form-control:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+    textarea.form-control { min-height: 76px; resize: vertical; }
+    select.form-control option { background: #0a1018; color: #f8fafc; }
 
-    /* Shell Layout */
+    /* Media Uploader Widget */
+    .media-field { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: center; }
+    .media-preview {
+      width: 74px; height: 56px; border-radius: 10px; overflow: hidden;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+      display: grid; place-items: center; font-size: 0.65rem; color: var(--text-dim);
+    }
+    .media-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-preview.contain img { object-fit: contain; padding: 4px; background: #fff; }
+    .media-controls { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .upload-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .file-btn {
+      position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 8px; cursor: pointer; font-family: 'Oxanium', sans-serif;
+      font-size: 0.72rem; font-weight: 700;
+      background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45); color: #bae6fd;
+    }
+    .file-btn input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .upload-status { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: #6ee7b7; }
+
+    /* Dashboard Shell */
     #admin-dashboard { display: none; flex: 1; }
-    .admin-shell {
-      display: grid; grid-template-columns: 250px 1fr; min-height: calc(100vh - 64px);
-    }
-    @media (max-width: 960px) {
-      .admin-shell { grid-template-columns: 1fr; }
-    }
-    .admin-sidebar {
-      background: rgba(11, 15, 22, 0.94); border-right: 1px solid var(--border-subtle);
-      padding: 18px 14px; display: flex; flex-direction: column; gap: 6px;
+    .shell { display: grid; grid-template-columns: 262px 1fr; min-height: calc(100vh - 61px); }
+    .sidebar {
+      padding: 18px 14px; display: flex; flex-direction: column; gap: 4px;
+      background: rgba(5, 9, 16, 0.55);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border-right: 1px solid rgba(255,255,255,0.09);
+      position: sticky; top: 61px; height: calc(100vh - 61px); overflow-y: auto;
     }
     .side-kicker {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--accent-green);
-      text-transform: uppercase; letter-spacing: 1.5px; padding: 8px 10px 4px; font-weight: 700;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.63rem; font-weight: 700;
+      color: var(--emerald); text-transform: uppercase; letter-spacing: 1.4px;
+      padding: 12px 10px 4px; opacity: 0.9;
     }
-    .nav-item {
-      background: transparent; border: 1px solid transparent; color: var(--text-muted);
-      padding: 10px 12px; border-radius: 10px; text-align: left; cursor: pointer;
-      font-family: 'Oxanium', sans-serif; font-weight: 700; font-size: 0.86rem;
+    .nav-btn {
+      width: 100%; background: transparent; border: 1px solid transparent; color: var(--text-dim);
+      padding: 10px 12px; border-radius: 12px; text-align: left; cursor: pointer;
+      font-family: 'Oxanium', sans-serif; font-weight: 700; font-size: 0.84rem;
       display: flex; align-items: center; gap: 10px; transition: all 0.2s;
     }
-    .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text-main); }
-    .nav-item.active {
-      background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45);
-      color: #6ee7b7; box-shadow: 0 0 18px rgba(16, 185, 129, 0.14);
+    .nav-btn:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(56,189,248,0.12));
+      border-color: rgba(16,185,129,0.48); color: #ecfdf5;
+      box-shadow: 0 6px 20px rgba(16,185,129,0.16), inset 0 1px 0 rgba(255,255,255,0.18);
     }
 
-    .admin-main { padding: 24px; max-width: 1400px; width: 100%; overflow-x: hidden; }
-    .tab-pane { display: none; }
+    .main { padding: 24px; max-width: 1460px; width: 100%; min-width: 0; }
+    .tab-pane { display: none; animation: fadeSlide 0.22s ease; }
     .tab-pane.active { display: block; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-    .section-top {
+    .section-head {
       display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap;
-      gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle);
+      gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.09);
     }
-    .section-top h2 { font-family: 'Oxanium', sans-serif; font-size: 1.45rem; font-weight: 800; }
-    .section-top p { font-size: 0.84rem; color: var(--text-muted); margin-top: 3px; }
+    .section-head h2 { font-family: 'Oxanium', sans-serif; font-size: 1.55rem; font-weight: 800; letter-spacing: 0.3px; }
+    .section-head p { font-size: 0.84rem; color: var(--text-dim); margin-top: 3px; }
 
-    .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px;
-    }
-    .stat-card {
-      background: var(--bg-card); border: 1px solid var(--border-subtle);
-      border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px;
-    }
-    .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
-    .stat-value { font-family: 'Oxanium', sans-serif; font-size: 1.65rem; font-weight: 800; color: var(--accent-cyan); }
+    /* Cards & Grids */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi-card { border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; gap: 6px; position: relative; overflow: hidden; }
+    .kpi-label { font-family: 'JetBrains Mono', monospace; font-size: 0.67rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.8px; }
+    .kpi-val { font-family: 'Oxanium', sans-serif; font-size: 1.75rem; font-weight: 800; color: #fff; }
+    .kpi-sub { font-size: 0.72rem; color: #6ee7b7; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    @media (max-width: 980px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-
-    .panel-card {
-      background: var(--bg-card); border: 1px solid var(--border-subtle);
-      border-radius: 16px; padding: 20px; margin-bottom: 20px;
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 1120px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; flex-direction: row; overflow-x: auto; padding: 10px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+      .side-kicker { display: none; }
+      .nav-btn { width: auto; white-space: nowrap; flex-shrink: 0; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
-    .panel-header {
+
+    .panel { border-radius: var(--radius-lg); padding: 20px; margin-bottom: 18px; }
+    .panel-head {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08);
     }
     .panel-title { font-family: 'Oxanium', sans-serif; font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
 
-    /* Tables & Cards */
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    /* Sub-tabs (CMS Sections) */
+    .chip-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip-tab {
+      padding: 7px 14px; border-radius: 999px; cursor: pointer;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text-dim); font-family: 'Oxanium', sans-serif; font-size: 0.78rem; font-weight: 700;
+      transition: all 0.18s;
+    }
+    .chip-tab:hover { color: var(--text); border-color: rgba(255,255,255,0.28); }
+    .chip-tab.active { background: var(--emerald-soft); border-color: rgba(16,185,129,0.55); color: #6ee7b7; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,0.09); background: rgba(3,7,13,0.4); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     thead th {
-      background: #111822; color: #10b981; font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.8px;
-      padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(16,185,129,0.3);
-      white-space: nowrap;
+      background: rgba(255,255,255,0.05); color: #6ee7b7; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.8px;
+      padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); white-space: nowrap;
     }
-    tbody td { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: middle; }
-    tbody tr:hover { background: rgba(16,185,129,0.06); }
+    tbody td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+    tbody tr:hover { background: rgba(16,185,129,0.07); }
+    .thumb { width: 52px; height: 38px; border-radius: 8px; object-fit: cover; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); }
+    .thumb-contain { object-fit: contain; background: #fff; padding: 3px; }
 
-    .thumb-sm { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: #07090c; border: 1px solid var(--border-subtle); }
     .badge {
-      display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700;
-      padding: 3px 8px; border-radius: 999px; text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; font-weight: 700; text-transform: uppercase;
     }
-    .b-green { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
-    .b-red { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
-    .b-amber { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
-    .b-blue { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
-
-    .queue-list { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; }
-    .queue-item { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 13px; }
-    .queue-item-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-
-    .upload-row { display: flex; gap: 8px; align-items: center; }
-    .upload-row input[type="file"] { display: none; }
-    .img-preview-box {
-      width: 64px; height: 44px; border-radius: 8px; object-fit: cover;
-      background: #07090c; border: 1px solid var(--border-subtle); flex-shrink: 0;
-    }
-
-    .cms-subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .cms-tab {
-      background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-muted);
-      padding: 7px 13px; border-radius: 8px; font-family: 'Oxanium', sans-serif; font-weight: 700;
-      font-size: 0.78rem; cursor: pointer;
-    }
-    .cms-tab.active { background: var(--accent-green); color: #07090c; border-color: var(--accent-green); }
+    .b-green { background: var(--emerald-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .b-cyan { background: var(--cyan-soft); color: #bae6fd; border: 1px solid rgba(56,189,248,0.4); }
+    .b-amber { background: var(--amber-soft); color: #fde68a; border: 1px solid rgba(245,158,11,0.4); }
+    .b-red { background: var(--crimson-soft); color: #fecaca; border: 1px solid rgba(239,68,68,0.4); }
+    .b-violet { background: var(--violet-soft); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.4); }
 
     /* Modal */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; z-index: 500;
-      background: rgba(0,0,0,0.82); backdrop-filter: blur(8px);
+      position: fixed; inset: 0; z-index: 120; display: none;
       align-items: center; justify-content: center; padding: 20px;
+      background: rgba(2,5,10,0.72); backdrop-filter: blur(10px);
     }
     .modal-backdrop.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
-      background: #0d1117; border: 1px solid rgba(16,185,129,0.45);
-      border-radius: 16px; padding: 24px; box-shadow: 0 25px 60px rgba(0,0,0,0.85);
-    }
+    .modal-card { width: min(760px, 100%); max-height: 90vh; overflow-y: auto; border-radius: 22px; padding: 24px; }
 
+    /* Toast */
+    #toast-wrap { position: fixed; right: 20px; bottom: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
     .toast {
-      position: fixed; bottom: 20px; right: 20px; z-index: 9999;
-      background: #0d1117; border: 1px solid var(--accent-green); color: #fff;
-      padding: 12px 18px; border-radius: 10px; font-size: 0.85rem;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.7); transform: translateY(100px); opacity: 0;
-      transition: all 0.25s; pointer-events: none;
+      padding: 12px 16px; border-radius: 12px; font-size: 0.84rem; font-weight: 600;
+      background: rgba(10,18,28,0.9); backdrop-filter: blur(18px);
+      border: 1px solid rgba(16,185,129,0.45); color: #ecfdf5;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.55); animation: fadeSlide 0.2s ease;
     }
-    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.err { border-color: rgba(239,68,68,0.55); color: #fecaca; }
 
-    /* Mobile & Tablet Responsive Layout */
-    @media (max-width: 960px) {
-      .admin-shell { grid-template-columns: 1fr; }
-      .admin-sidebar {
-        flex-direction: row;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        border-right: none;
-        border-bottom: 1px solid var(--border-subtle);
-        padding: 10px 12px;
-        gap: 6px;
-        scrollbar-width: thin;
-      }
-      .admin-sidebar .side-kicker { display: none; }
-      .nav-item {
-        flex: 0 0 auto;
-        white-space: nowrap;
-        padding: 8px 12px;
-        font-size: 0.78rem;
-      }
-      .admin-main { padding: 16px; }
+    /* Toggle */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 12px;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 10px;
     }
-    @media (max-width: 640px) {
-      header { padding: 10px 14px; gap: 8px; }
-      .brand img { height: 30px; }
-      .brand-title { font-size: 0.96rem; letter-spacing: 0.4px; }
-      .brand-sub { font-size: 0.6rem; letter-spacing: 1px; }
-      .header-actions { width: 100%; justify-content: space-between; gap: 6px; }
-      .header-actions .btn { padding: 6px 10px; font-size: 0.74rem; }
-      .admin-main { padding: 12px; }
-      .section-top h2 { font-size: 1.18rem; }
-      .section-top p { font-size: 0.78rem; }
-      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
-      .stat-card { padding: 12px; border-radius: 12px; }
-      .stat-value { font-size: 1.25rem; }
-      .panel-card { padding: 14px; border-radius: 12px; margin-bottom: 14px; }
-      .panel-header { margin-bottom: 12px; padding-bottom: 10px; }
-      .panel-title { font-size: 0.95rem; }
-      .upload-row { flex-wrap: wrap; }
-      .upload-row .form-control { min-width: 140px; flex: 1 1 160px; }
-      .cms-subtabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
-      .cms-tab { flex: 0 0 auto; white-space: nowrap; }
-      .table-wrap { -webkit-overflow-scrolling: touch; }
-      table { font-size: 0.78rem; }
-      thead th, tbody td { padding: 8px 9px; }
-      .modal-backdrop { padding: 10px; }
-      .modal-box { padding: 16px; max-height: 94vh; border-radius: 14px; }
-      .auth-card { padding: 22px 18px; }
-      .toast { left: 12px; right: 12px; bottom: 12px; text-align: center; }
-    }
-    @media (max-width: 400px) {
-      .stats-grid { grid-template-columns: 1fr; }
-    }
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--emerald); cursor: pointer; }
+
+    .search-bar { max-width: 280px; }
+    .empty-msg { text-align: center; padding: 28px; color: var(--text-dim); font-size: 0.85rem; }
   </style>
 </head>
 <body>
+  <div class="ambient-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
 
-  <header>
-    <div class="brand">
-      <img src="/img/esbd-logo-512.png" alt="ESBD Logo" onerror="this.src='/img/logo.png'">
-      <div>
-        <div class="brand-title">ESBD ADMIN COMMAND CENTER</div>
-        <div class="brand-sub">Leagues · Tournaments · CMS · Players · Security</div>
+  <div class="app-layer">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-row">
+        <img src="/img/logo.png" alt="ESBD" class="brand-logo" id="header-logo" />
+        <div>
+          <div class="brand-title">ESBD LIQUID GLASS COMMAND CENTER</div>
+          <div class="brand-sub">Full CMS · Tournaments · Shop · Players · Live Sync</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="sync-pill" id="sync-status-pill"><span class="sync-dot"></span> SYNC READY</span>
+        <a href="/" target="_blank" class="btn btn-sm">🌐 Live Site ↗</a>
+        <a href="/shop.html" target="_blank" class="btn btn-sm btn-cyan">🛒 Shop ↗</a>
+        <button class="btn btn-sm btn-danger" id="btn-logout" style="display:none;" onclick="logout()">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- AUTH GATE -->
+    <section id="auth-gate">
+      <div class="auth-card glass">
+        <div class="auth-badge">🔒 RESTRICTED ADMIN ACCESS</div>
+        <h1>Command Center Login</h1>
+        <p>Sign in with your E-SPORTS BANGLADESH administrator account to manage leagues, tournaments, shop products, site writings, images, logos, and players.</p>
+        <form onsubmit="handleAdminLogin(event)">
+          <div class="form-group">
+            <label>Admin Email or IGN</label>
+            <input type="text" id="login-email" class="form-control" placeholder="admin@esportsbd.com" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" class="form-control" placeholder="Enter admin password" required autocomplete="current-password" />
+          </div>
+          <div id="login-error" style="display:none; color:#fecaca; font-size:0.8rem; margin-bottom:12px;"></div>
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:11px; font-size:0.88rem;" id="btn-login">
+            Authenticate &amp; Enter Command Center →
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="admin-dashboard">
+      <div class="shell">
+        <aside class="sidebar">
+          <div class="side-kicker">Core Control</div>
+          <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview', this)">📊 Overview &amp; Sync</button>
+          <button class="nav-btn" data-tab="tournaments" onclick="switchTab('tournaments', this)">🏆 Leagues &amp; Tournaments</button>
+          <button class="nav-btn" data-tab="shop" onclick="switchTab('shop', this)">🛒 Shop &amp; Products</button>
+
+          <div class="side-kicker">Full Website CMS</div>
+          <button class="nav-btn" data-tab="sitecms" onclick="switchTab('sitecms', this)">🎨 Pages, Logos &amp; Text</button>
+          <button class="nav-btn" data-tab="sections" onclick="switchTab('sections', this)">🗂️ Content Sections</button>
+
+          <div class="side-kicker">Operations</div>
+          <button class="nav-btn" data-tab="players" onclick="switchTab('players', this)">🎮 Players &amp; Users</button>
+          <button class="nav-btn" data-tab="matches" onclick="switchTab('matches', this)">⚔️ Matches &amp; Rooms</button>
+          <button class="nav-btn" data-tab="streams" onclick="switchTab('streams', this)">📡 Streams &amp; Broadcasts</button>
+          <button class="nav-btn" data-tab="settings" onclick="switchTab('settings', this)">⚙️ Messages &amp; Settings</button>
+        </aside>
+
+        <main class="main">
+          <!-- TAB 1: OVERVIEW & SYNC HEALTH -->
+          <section id="tab-overview" class="tab-pane active">
+            <div class="section-head">
+              <div>
+                <h2>Platform Overview &amp; Live Sync</h2>
+                <p>Real-time telemetry across E-SPORTS BANGLADESH tournaments, shop, CMS content, users, and database sync.</p>
+              </div>
+              <button class="btn btn-primary" onclick="refreshAll()">↻ Force Re-Sync All</button>
+            </div>
+
+            <div class="kpi-grid" id="overview-kpis"></div>
+
+            <div class="grid-2">
+              <div class="panel glass">
+                <div class="panel-head">
+                  <div class="panel-title">⚡ Sync Engine Health</div>
+                  <span class="badge b-green" id="ov-supabase-badge">CHECKING</span>
+                </div>
+                <div id="sync-counts-grid" class="grid-3"></div>
+              </div>
+              <div class="panel glass">
+                <div class="panel-head">
+                  <div class="panel-title">🚀 Quick Admin Actions</div>
+                </div>
+                <div class="grid-2" style="gap:10px;">
+                  <button class="btn btn-primary" onclick="switchTab('tournaments')">＋ New League / Tournament</button>
+                  <button class="btn btn-cyan" onclick="switchTab('shop')">＋ Add Shop Product</button>
+                  <button class="btn btn-violet" onclick="switchTab('sitecms')">🎨 Edit Logos &amp; Writings</button>
+                  <button class="btn btn-amber" onclick="switchTab('sections')">🖼️ Upload News / Event Pics</button>
+                  <button class="btn" onclick="switchTab('players')">👥 Manage Players &amp; Users</button>
+                  <button class="btn" onclick="switchTab('matches')">🔐 Dispatch Room Codes</button>
+                </div>
+                <div style="margin-top:16px; padding:12px; border-radius:12px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.28); font-size:0.8rem; color:#d1fae5; line-height:1.5;">
+                  <strong>Live Synchronization Guarantee:</strong> Every edit to Tournaments, Leagues, Shop Products, Logos, Banners, Section Headings, Newsroom, Milestones, Gallery, Staff, Communities &amp; Players immediately persists via the ESBD API and updates the live storefront.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: CUSTOM LEAGUES & TOURNAMENTS GENERATOR -->
+          <section id="tab-tournaments" class="tab-pane">
+            <div class="section-head">
+              <div>
+                <h2>Custom League &amp; Tournament Generator</h2>
+                <p>Create, customize, upload banner/logo art, generate brackets, update status, or delete any league or tournament.</p>
+              </div>
+              <button class="btn btn-primary" onclick="openTournamentModal()">＋ Create League / Tournament</button>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title">🏆 Active &amp; Scheduled Events</div>
+                <input type="text" class="form-control search-bar" id="tourn-search" placeholder="Search tournaments or games..." oninput="renderTournamentsTable()" />
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Media</th>
+                      <th>Event Title</th>
+                      <th>Type / Game</th>
+                      <th>Prize Pool</th>
+                      <th>Slots</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tournaments-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: SHOP & PRODUCTS CMS -->
+          <section id="tab-shop" class="tab-pane">
+            <div class="section-head">
+              <div>
+                <h2>Pro Armory Shop &amp; Products CMS</h2>
+                <p>Add, edit, delete products and change pictures, prices, categories, stock &amp; specs — synced live with <a href="/shop.html" target="_blank" style="color:#6ee7b7;">/shop.html</a>.</p>
+              </div>
+              <button class="btn btn-primary" onclick="openProductModal()">＋ Add New Product</button>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title">🛒 Shop Product Catalog</div>
+                <input type="text" class="form-control search-bar" id="prod-search" placeholder="Search products or brands..." oninput="renderProductsTable()" />
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Image</th>
+                      <th>Product</th>
+                      <th>Brand / Category</th>
+                      <th>Price (BDT)</th>
+                      <th>Stock</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="products-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title">📦 Customer Shop Orders</div>
+                <span class="badge b-cyan" id="orders-count-badge">0 ORDERS</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Order ID</th>
+                      <th>Product</th>
+                      <th>Customer</th>
+                      <th>Total (BDT)</th>
+                      <th>Payment</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="orders-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 4: PAGES, LOGOS & WRITINGS CMS -->
+          <section id="tab-sitecms" class="tab-pane">
+            <div class="section-head">
+              <div>
+                <h2>Pages, Logos, Banners &amp; Writings CMS</h2>
+                <p>Update brand logos, homepage hero, live ticker lines, section titles, sub-page headings, and contact details live.</p>
+              </div>
+              <button class="btn btn-primary" onclick="saveSiteConfig()">💾 Save &amp; Publish All Site Changes</button>
+            </div>
+
+            <div class="grid-2">
+              <!-- Brand Identity -->
+              <div class="panel glass">
+                <div class="panel-head"><div class="panel-title">🔰 Brand Identity &amp; Logos</div></div>
+                <div class="form-group"><label>Platform Site Name</label><input id="cfg-siteName" class="form-control" /></div>
+                <div class="form-group">
+                  <label>Navbar Logo</label>
+                  <div class="media-field">
+                    <div class="media-preview contain" id="prev-navbarLogoUrl">LOGO</div>
+                    <div class="media-controls">
+                      <input id="cfg-navbarLogoUrl" class="form-control" oninput="setPreview('prev-navbarLogoUrl', this.value)" />
+                      <div class="upload-row"><label class="file-btn">⬆ Upload Logo<input type="file" accept="image/*" onchange="uploadMediaFile(this, 'cfg-navbarLogoUrl', 'prev-navbarLogoUrl', 'branding')" /></label><span class="upload-status" id="st-cfg-navbarLogoUrl"></span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Footer Logo</label>
+                  <div class="media-field">
+                    <div class="media-preview contain" id="prev-footerLogoUrl">LOGO</div>
+                    <div class="media-controls">
+                      <input id="cfg-footerLogoUrl" class="form-control" oninput="setPreview('prev-footerLogoUrl', this.value)" />
+                      <div class="upload-row"><label class="file-btn">⬆ Upload Footer Logo<input type="file" accept="image/*" onchange="uploadMediaFile(this, 'cfg-footerLogoUrl', 'prev-footerLogoUrl', 'branding')" /></label><span class="upload-status" id="st-cfg-footerLogoUrl"></span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group"><label>Footer Tagline</label><textarea id="cfg-footerTagline" class="form-control"></textarea></div>
+              </div>
+
+              <!-- Home Hero -->
+              <div class="panel glass">
+                <div class="panel-head"><div class="panel-title">🎯 Home Page Hero Section</div></div>
+                <div class="form-group"><label>Hero Eyebrow</label><input id="cfg-hero-eyebrow" class="form-control" /></div>
+                <div class="form-group"><label>Hero Headline</label><input id="cfg-hero-headline" class="form-control" /></div>
+                <div class="form-group"><label>Hero Subtitle</label><textarea id="cfg-hero-subtitle" class="form-control"></textarea></div>
+                <div class="grid-2">
+                  <div class="form-group"><label>Primary CTA Text</label><input id="cfg-hero-cta1" class="form-control" /></div>
+                  <div class="form-group"><label>Secondary CTA Text</label><input id="cfg-hero-cta2" class="form-control" /></div>
+                </div>
+                <div class="form-group">
+                  <label>Hero Banner Image</label>
+                  <div class="media-field">
+                    <div class="media-preview" id="prev-heroBannerUrl">BANNER</div>
+                    <div class="media-controls">
+                      <input id="cfg-heroBannerUrl" class="form-control" oninput="setPreview('prev-heroBannerUrl', this.value)" />
+                      <div class="upload-row"><label class="file-btn">⬆ Upload Banner<input type="file" accept="image/*" onchange="uploadMediaFile(this, 'cfg-heroBannerUrl', 'prev-heroBannerUrl', 'banners')" /></label><span class="upload-status" id="st-cfg-heroBannerUrl"></span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Home Sections & Ticker -->
+              <div class="panel glass">
+                <div class="panel-head"><div class="panel-title">📰 Home Sections &amp; Live Ticker</div></div>
+                <div class="form-group"><label>Trusted Brands Title</label><input id="cfg-sec-trusted" class="form-control" /></div>
+                <div class="grid-2">
+                  <div class="form-group"><label>Partners Eyebrow</label><input id="cfg-sec-partnersEye" class="form-control" /></div>
+                  <div class="form-group"><label>Partners Title</label><input id="cfg-sec-partnersTitle" class="form-control" /></div>
+                </div>
+                <div class="form-group"><label>Partners Subtitle</label><input id="cfg-sec-partnersSub" class="form-control" /></div>
+                <div class="grid-2">
+                  <div class="form-group"><label>Newsroom Section Title</label><input id="cfg-sec-newsTitle" class="form-control" /></div>
+                  <div class="form-group"><label>Shop Promo Title</label><input id="cfg-sec-shopTitle" class="form-control" /></div>
+                </div>
+                <div class="form-group"><label>Scrolling Ticker Lines (one per line)</label><textarea id="cfg-ticker" class="form-control" style="min-height:110px;"></textarea></div>
+              </div>
+
+              <!-- Sub-pages & Contact -->
+              <div class="panel glass">
+                <div class="panel-head"><div class="panel-title">🌐 Sub-Pages &amp; Contact Info</div></div>
+                <div class="form-group"><label>About Page Heading</label><input id="cfg-pg-aboutTitle" class="form-control" /></div>
+                <div class="form-group"><label>Tournaments Page Heading</label><input id="cfg-pg-tournamentsTitle" class="form-control" /></div>
+                <div class="form-group"><label>Community Page Heading</label><input id="cfg-pg-communityTitle" class="form-control" /></div>
+                <div class="form-group"><label>Our Work Page Heading</label><input id="cfg-pg-workTitle" class="form-control" /></div>
+                <div class="grid-2">
+                  <div class="form-group"><label>Contact Email</label><input id="cfg-pg-contactEmail" class="form-control" /></div>
+                  <div class="form-group"><label>Contact Phone</label><input id="cfg-pg-contactPhone" class="form-control" /></div>
+                </div>
+                <div class="grid-2">
+                  <div class="form-group"><label>Official Facebook URL</label><input id="cfg-pg-facebookUrl" class="form-control" /></div>
+                  <div class="form-group"><label>Official Discord URL</label><input id="cfg-pg-discordUrl" class="form-control" /></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 5: CONTENT SECTIONS CRUD -->
+          <section id="tab-sections" class="tab-pane">
+            <div class="section-head">
+              <div>
+                <h2>Dynamic Content Sections Manager</h2>
+                <p>Add, edit, delete &amp; replace images across every platform module — Clients, Newsroom, Our Work, Gallery, Staff, Communities, Games &amp; Creators.</p>
+              </div>
+              <button class="btn btn-primary" onclick="openContentModal()">＋ Add New Item</button>
+            </div>
+
+            <div class="chip-tabs" id="cms-section-tabs">
+              <button class="chip-tab active" data-sec="clients" onclick="selectCmsSection('clients', this)">Brand Logos</button>
+              <button class="chip-tab" data-sec="news" onclick="selectCmsSection('news', this)">Newsroom</button>
+              <button class="chip-tab" data-sec="milestones" onclick="selectCmsSection('milestones', this)">Our Work Milestones</button>
+              <button class="chip-tab" data-sec="gallery" onclick="selectCmsSection('gallery', this)">Event Gallery</button>
+              <button class="chip-tab" data-sec="staff" onclick="selectCmsSection('staff', this)">CEO &amp; Leadership</button>
+              <button class="chip-tab" data-sec="communities" onclick="selectCmsSection('communities', this)">Communities</button>
+              <button class="chip-tab" data-sec="games" onclick="selectCmsSection('games', this)">Games Roster</button>
+              <button class="chip-tab" data-sec="influencers" onclick="selectCmsSection('influencers', this)">Creator Hub</button>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title" id="cms-sec-title">Brand Logos</div>
+                <input type="text" class="form-control search-bar" id="cms-search" placeholder="Search items..." oninput="renderCmsTable()" />
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Image</th>
+                      <th>Title / Name</th>
+                      <th>Subtitle / Category</th>
+                      <th>Link / Details</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cms-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 6: PLAYERS, USERS & REGISTRATIONS -->
+          <section id="tab-players" class="tab-pane">
+            <div class="section-head">
+              <div>
+                <h2>Players, Gamers &amp; User Management</h2>
+                <p>Search players, create accounts, assign roles, update wallets, remove accounts, and inspect tournament registrations.</p>
+              </div>
+              <button class="btn btn-primary" onclick="openUserModal()">＋ Add Player / User</button>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title">🎮 Registered Accounts</div>
+                <input type="text" class="form-control search-bar" id="user-search" placeholder="Search IGN, name, email..." oninput="renderUsersTable()" />
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>IGN / Display Name</th>
+                      <th>Email / Phone</th>
+                      <th>Role</th>
+                      <th>Wallet</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title">📝 Tournament Registrations</div>
+                <span class="badge b-green" id="reg-count-badge">0 ENTRIES</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tournament</th>
+                      <th>Team / Player</th>
+                      <th>Contact / IGN</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="regs-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 7: MATCHES, DISPUTES & ROOM DISPATCH -->
+          <section id="tab-matches" class="tab-pane">
+            <div class="section-head">
+              <div>
+                <h2>Match Ops, Disputes &amp; AES-256 Room Dispatcher</h2>
+                <p>Approve screenshot proofs, resolve player disputes, and securely dispatch encrypted room credentials.</p>
+              </div>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head"><div class="panel-title">🔐 Dispatch Encrypted Match Room Credentials</div></div>
+              <form class="grid-4" onsubmit="dispatchRoom(event)">
+                <div class="form-group"><label>Match ID</label><input id="rm-matchId" class="form-control" value="m-ff-01" required /></div>
+                <div class="form-group"><label>Room Code</label><input id="rm-roomCode" class="form-control" placeholder="ESBD-FF-900" required /></div>
+                <div class="form-group"><label>Room Password</label><input id="rm-roomPass" class="form-control" placeholder="pass2026" required /></div>
+                <div class="form-group" style="display:flex; align-items:flex-end;"><button type="submit" class="btn btn-primary" style="width:100%;">Encrypt &amp; Dispatch →</button></div>
+              </form>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel glass">
+                <div class="panel-head"><div class="panel-title">📸 Proof Submissions</div></div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Match</th><th>Player</th><th>Score</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="subs-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="panel glass">
+                <div class="panel-head"><div class="panel-title">⚖️ Match Disputes</div></div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Match</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="disputes-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 8: STREAMS -->
+          <section id="tab-streams" class="tab-pane">
+            <div class="section-head">
+              <div>
+                <h2>Live Streams &amp; Broadcasts</h2>
+                <p>Manage official ESBD broadcasts and player POV stream embeds on the Live Arena.</p>
+              </div>
+            </div>
+            <div class="panel glass">
+              <div class="panel-head"><div class="panel-title">＋ Add Broadcast Stream</div></div>
+              <form class="grid-4" onsubmit="addStream(event)">
+                <div class="form-group"><label>Title</label><input id="str-title" class="form-control" required placeholder="Grand Finals Live" /></div>
+                <div class="form-group"><label>Game</label><input id="str-game" class="form-control" required placeholder="Free Fire / Valorant" /></div>
+                <div class="form-group"><label>Embed URL</label><input id="str-url" class="form-control" required placeholder="https://www.youtube-nocookie.com/embed/..." /></div>
+                <div class="form-group" style="display:flex; align-items:flex-end;"><button type="submit" class="btn btn-primary" style="width:100%;">＋ Add Stream</button></div>
+              </form>
+            </div>
+            <div class="panel glass">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Title</th><th>Game</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody id="streams-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 9: MESSAGES & SETTINGS -->
+          <section id="tab-settings" class="tab-pane">
+            <div class="section-head">
+              <div>
+                <h2>Contact Messages &amp; Platform Settings</h2>
+                <p>Review inbound partnership inquiries and tune platform-wide security &amp; operational controls.</p>
+              </div>
+              <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+            </div>
+            <div class="grid-2">
+              <div class="panel glass">
+                <div class="panel-head"><div class="panel-title">⚙️ Core Platform Controls</div></div>
+                <div class="toggle-row"><span>Maintenance Mode</span><input type="checkbox" id="set-maintenance" /></div>
+                <div class="toggle-row"><span>Auto Bracket Advance</span><input type="checkbox" id="set-autoBracket" /></div>
+                <div class="toggle-row"><span>Require Screenshot Proof</span><input type="checkbox" id="set-proofReq" /></div>
+                <div class="form-group"><label>Payout Gateway</label><input id="set-payout" class="form-control" /></div>
+                <div class="form-group"><label>Anti-Cheat Engine</label><input id="set-antiCheat" class="form-control" /></div>
+              </div>
+              <div class="panel glass">
+                <div class="panel-head"><div class="panel-title">📬 Inbound Contact Messages</div></div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Sender</th><th>Subject / Message</th><th>Date</th></tr></thead>
+                    <tbody id="msgs-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
       </div>
     </div>
-    <div class="header-actions">
-      <span id="session-badge" class="badge b-green" style="display:none;">● ADMIN SESSION ACTIVE</span>
-      <a href="/" class="btn btn-outline">← View Live Site</a>
-      <button id="logout-btn" class="btn btn-danger" style="display:none;" onclick="adminLogout()">Sign Out</button>
-    </div>
-  </header>
+  </div>
 
-  <!-- AUTH GATE -->
-  <div id="auth-gate">
-    <div class="auth-card">
-      <div class="auth-badge">🔒 RESTRICTED ADMIN PORTAL</div>
-      <h1>Admin Authentication</h1>
-      <p>Sign in with your verified ESBD Administrator credentials to manage tournaments, leagues, site sections, media, and gamers.</p>
-      <form id="admin-login-form">
-        <div class="form-group">
-          <label>Admin Email or IGN</label>
-          <input type="text" id="login-email" class="form-control" placeholder="admin@esportsbd.com" required>
+  <!-- MODAL: TOURNAMENT / LEAGUE -->
+  <div class="modal-backdrop" id="modal-tournament">
+    <div class="modal-card glass">
+      <div class="panel-head">
+        <div class="panel-title" id="t-modal-title">Create League / Tournament</div>
+        <button class="btn btn-sm" onclick="closeModal('modal-tournament')">✕</button>
+      </div>
+      <form onsubmit="saveTournament(event)">
+        <input type="hidden" id="t-id" />
+        <div class="grid-2">
+          <div class="form-group"><label>Title *</label><input id="t-title" class="form-control" required /></div>
+          <div class="form-group"><label>Type</label>
+            <select id="t-type" class="form-control">
+              <option value="league">League (Multi-Week)</option>
+              <option value="tournament">Tournament / Cup</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Game *</label>
+            <select id="t-gameId" class="form-control" required>
+              <option value="free-fire">Free Fire</option>
+              <option value="pubg-mobile">PUBG Mobile</option>
+              <option value="valorant">Valorant</option>
+              <option value="cs2">CS2</option>
+              <option value="efootball">eFootball</option>
+              <option value="ea-fc26">EA SPORTS FC 26</option>
+              <option value="mobile-legends">Mobile Legends</option>
+              <option value="honor-of-kings">Honor of Kings</option>
+              <option value="bsgl-2027">Multi-Title (8 Titles)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Status</label>
+            <select id="t-status" class="form-control">
+              <option value="registration_open">Registration Open</option>
+              <option value="live">Live Now</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="check_in_open">Check-In Open</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Prize Pool Text</label><input id="t-prizePoolText" class="form-control" placeholder="BDT 1,00,000" /></div>
+          <div class="form-group"><label>Max Slots</label><input id="t-maxSlots" type="number" class="form-control" value="64" /></div>
+          <div class="form-group"><label>Sponsor</label><input id="t-sponsor" class="form-control" value="ESBD Official" /></div>
+          <div class="form-group"><label>Format</label>
+            <select id="t-format" class="form-control">
+              <option value="single_elim">Single Elimination</option>
+              <option value="double_elim">Double Elimination</option>
+              <option value="group_stage">Group Stage + Playoffs</option>
+              <option value="round_robin">Round Robin League</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="login-password" class="form-control" placeholder="••••••••••••" required>
+          <label>Banner Image</label>
+          <div class="media-field">
+            <div class="media-preview" id="prev-t-bannerUrl">BANNER</div>
+            <div class="media-controls">
+              <input id="t-bannerUrl" class="form-control" placeholder="/img/gallery/arena-stage.jpg" oninput="setPreview('prev-t-bannerUrl', this.value)" />
+              <div class="upload-row"><label class="file-btn">⬆ Upload Banner<input type="file" accept="image/*" onchange="uploadMediaFile(this, 't-bannerUrl', 'prev-t-bannerUrl', 'tournaments')" /></label><span class="upload-status" id="st-t-bannerUrl"></span></div>
+            </div>
+          </div>
         </div>
-        <div id="auth-error" style="display:none; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; padding:9px 12px; border-radius:8px; font-size:0.8rem; margin-bottom:14px;"></div>
-        <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;">
-          🔓 Authenticate &amp; Enter Command Center
-        </button>
+        <div class="form-group">
+          <label>Logo / Crest Image</label>
+          <div class="media-field">
+            <div class="media-preview contain" id="prev-t-logoUrl">LOGO</div>
+            <div class="media-controls">
+              <input id="t-logoUrl" class="form-control" placeholder="/img/events/esbd-fb.jpg" oninput="setPreview('prev-t-logoUrl', this.value)" />
+              <div class="upload-row"><label class="file-btn">⬆ Upload Logo<input type="file" accept="image/*" onchange="uploadMediaFile(this, 't-logoUrl', 'prev-t-logoUrl', 'tournaments')" /></label><span class="upload-status" id="st-t-logoUrl"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group"><label>Description</label><textarea id="t-description" class="form-control"></textarea></div>
+        <div class="form-group"><label>Rules (one per line)</label><textarea id="t-rules" class="form-control"></textarea></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn" onclick="closeModal('modal-tournament')">Cancel</button>
+          <button type="submit" class="btn btn-primary">💾 Save &amp; Sync Event</button>
+        </div>
       </form>
     </div>
   </div>
 
-  <!-- MAIN ADMIN DASHBOARD -->
-  <div id="admin-dashboard">
-    <div class="admin-shell">
-      <aside class="admin-sidebar">
-        <div class="side-kicker">Core Operations</div>
-        <button class="nav-item active" data-tab="overview" onclick="switchTab('overview', this)">📊 Dashboard Overview</button>
-        <button class="nav-item" data-tab="tournaments" onclick="switchTab('tournaments', this)">🏆 Leagues &amp; Tournaments</button>
-        <button class="nav-item" data-tab="players" onclick="switchTab('players', this)">🎮 Players &amp; Gamers</button>
-        <button class="nav-item" data-tab="matches" onclick="switchTab('matches', this)">⚔️ Match Ops &amp; Rooms</button>
-        <div class="side-kicker">Platform CMS</div>
-        <button class="nav-item" data-tab="cms" onclick="switchTab('cms', this)">🎨 Sections, Writings &amp; Logos</button>
-        <button class="nav-item" data-tab="streams" onclick="switchTab('streams', this)">📡 Streams &amp; Settings</button>
-      </aside>
-
-      <main class="admin-main">
-        <!-- 1. OVERVIEW TAB -->
-        <section id="tab-overview" class="tab-pane active">
-          <div class="section-top">
-            <div>
-              <h2>📊 Command Center Overview</h2>
-              <p>Real-time telemetry across tournaments, leagues, player registrations, and CMS health.</p>
-            </div>
-            <button class="btn btn-outline" onclick="loadAllAdminData()">↻ Refresh Telemetry</button>
-          </div>
-          <div class="stats-grid">
-            <div class="stat-card"><span class="stat-label">Total Tournaments &amp; Leagues</span><span class="stat-value" id="stat-total-tourn">—</span></div>
-            <div class="stat-card"><span class="stat-label">Active / Open Events</span><span class="stat-value" id="stat-active-tourn" style="color:var(--accent-green);">—</span></div>
-            <div class="stat-card"><span class="stat-label">Registered Gamers</span><span class="stat-value" id="stat-players">—</span></div>
-            <div class="stat-card"><span class="stat-label">Pending Scores</span><span class="stat-value" id="stat-pending" style="color:var(--accent-amber);">—</span></div>
-            <div class="stat-card"><span class="stat-label">Open Disputes</span><span class="stat-value" id="stat-disputes" style="color:var(--accent-red);">—</span></div>
-            <div class="stat-card"><span class="stat-label">Database Engine</span><span class="stat-value" id="stat-db" style="font-size:1.05rem;">—</span></div>
-          </div>
-
-          <div class="grid-2">
-            <div class="panel-card">
-              <div class="panel-header"><div class="panel-title">⚡ Quick Actions</div></div>
-              <div style="display:flex; flex-wrap:wrap; gap:10px;">
-                <button class="btn btn-primary" onclick="switchTab('tournaments')">+ Create Tournament / League</button>
-                <button class="btn btn-outline" onclick="switchTab('players')">+ Register New Gamer</button>
-                <button class="btn btn-outline" onclick="switchTab('cms')">🎨 Edit Site Logos &amp; Writings</button>
-                <button class="btn btn-amber" onclick="switchTab('matches')">🔐 Dispatch AES-256 Room</button>
-              </div>
-            </div>
-            <div class="panel-card">
-              <div class="panel-header"><div class="panel-title">📩 Recent Contact Inquiries</div></div>
-              <div id="overview-messages" class="queue-list" style="max-height:200px;"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 2. LEAGUES & TOURNAMENTS TAB -->
-        <section id="tab-tournaments" class="tab-pane">
-          <div class="section-top">
-            <div>
-              <h2>🏆 Leagues &amp; Custom Tournament Generator</h2>
-              <p>Create, edit, upload custom logos/banners, manage registration status, and generate brackets.</p>
-            </div>
-          </div>
-
-          <div class="panel-card" id="tournament-form-card">
-            <div class="panel-header">
-              <div class="panel-title" id="tourn-form-title">➕ Create Custom Tournament / League</div>
-              <button class="btn btn-sm btn-outline" type="button" onclick="resetTournamentForm()">Clear Form</button>
-            </div>
-            <form id="tournament-form">
-              <input type="hidden" id="t-edit-id">
-              <div class="grid-3">
-                <div class="form-group">
-                  <label>Title *</label>
-                  <input type="text" id="t-title" class="form-control" placeholder="e.g. Bangladesh Super Gaming League S5" required>
-                </div>
-                <div class="form-group">
-                  <label>Short Title</label>
-                  <input type="text" id="t-short" class="form-control" placeholder="e.g. BSGL Season 5">
-                </div>
-                <div class="form-group">
-                  <label>Game *</label>
-                  <select id="t-game" class="form-control" required>
-                    <option value="free-fire">Free Fire</option>
-                    <option value="pubg-mobile">PUBG Mobile</option>
-                    <option value="valorant">Valorant</option>
-                    <option value="cs2">CS2</option>
-                    <option value="efootball">eFootball</option>
-                    <option value="ea-fc26">EA SPORTS FC 26</option>
-                    <option value="mobile-legends">Mobile Legends (MLBB)</option>
-                    <option value="honor-of-kings">Honor of Kings</option>
-                    <option value="cod-mobile">COD Mobile</option>
-                    <option value="bsgl-2027">BSGL Multi-Title (8 Titles)</option>
-                    <option value="wcg-2027">WCG Multi-Title &amp; Creators</option>
-                    <option value="multi-title">Multi-Title League</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Type</label>
-                  <select id="t-type" class="form-control">
-                    <option value="tournament">Tournament</option>
-                    <option value="league">League</option>
-                    <option value="showdown">Showdown / Cup</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Format</label>
-                  <input type="text" id="t-format" class="form-control" value="single_elim" placeholder="single_elim / double_elim / group_playoff / br_points">
-                </div>
-                <div class="form-group">
-                  <label>Status</label>
-                  <select id="t-status" class="form-control">
-                    <option value="registration_open">Registration Open</option>
-                    <option value="live">Live Now</option>
-                    <option value="check_in_open">Check-In Open</option>
-                    <option value="upcoming">Upcoming</option>
-                    <option value="completed">Completed</option>
-                    <option value="draft">Draft</option>
-                    <option value="cancelled">Cancelled</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Prize Pool (BDT)</label>
-                  <input type="number" id="t-prize" class="form-control" value="100000">
-                </div>
-                <div class="form-group">
-                  <label>Entry Fee (BDT, 0 = Free)</label>
-                  <input type="number" id="t-fee" class="form-control" value="0">
-                </div>
-                <div class="form-group">
-                  <label>Max Slots / Teams</label>
-                  <input type="number" id="t-slots" class="form-control" value="64">
-                </div>
-                <div class="form-group">
-                  <label>Sponsor</label>
-                  <input type="text" id="t-sponsor" class="form-control" value="ESBD Official">
-                </div>
-                <div class="form-group">
-                  <label>Banner Image URL or Upload</label>
-                  <div class="upload-row">
-                    <img id="prev-t-banner" class="img-preview-box" src="/img/gallery/arena-stage.jpg" alt="" onerror="this.src='/img/esbd-logo-512.png'">
-                    <input type="text" id="t-banner" class="form-control" placeholder="/img/gallery/arena-stage.jpg" oninput="syncImgPreview('t-banner','prev-t-banner')">
-                    <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 't-banner', 'tournaments', 'prev-t-banner')"></label>
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label>Tournament Logo URL or Upload</label>
-                  <div class="upload-row">
-                    <img id="prev-t-logo" class="img-preview-box" src="/img/esbd-logo-512.png" alt="" onerror="this.src='/img/esbd-logo-512.png'">
-                    <input type="text" id="t-logo" class="form-control" placeholder="/img/esbd-logo-512.png" oninput="syncImgPreview('t-logo','prev-t-logo')">
-                    <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 't-logo', 'tournaments', 'prev-t-logo')"></label>
-                  </div>
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Tagline / Subtitle (Shown on Tournament Cards)</label>
-                <input type="text" id="t-tagline" class="form-control" placeholder="e.g. Open qualifiers, regional playoffs &amp; Dhaka LAN grand finals">
-              </div>
-              <div class="grid-2">
-                <div class="form-group">
-                  <label>Description / Writings</label>
-                  <textarea id="t-desc" class="form-control" placeholder="Tournament overview and stage info..."></textarea>
-                </div>
-                <div class="form-group">
-                  <label>Rules (One per line)</label>
-                  <textarea id="t-rules" class="form-control" placeholder="Screenshot proof required&#10;No emulators in mobile lobbies"></textarea>
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary" id="t-submit-btn">🚀 Save &amp; Publish Tournament / League</button>
-            </form>
-          </div>
-
-          <div class="panel-card">
-            <div class="panel-header">
-              <div class="panel-title">📋 Active Tournaments &amp; Leagues</div>
-              <button class="btn btn-sm btn-outline" onclick="loadTournaments()">↻ Reload</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>Logo</th><th>Title &amp; Sponsor</th><th>Game / Format</th><th>Prize &amp; Slots</th><th>Status</th><th>Actions</th></tr>
-                </thead>
-                <tbody id="tournaments-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- 3. PLAYERS & GAMERS TAB -->
-        <section id="tab-players" class="tab-pane">
-          <div class="section-top">
-            <div>
-              <h2>🎮 Player &amp; Gamer Registration + Management</h2>
-              <p>Register new gamers, edit profiles/roles/wallets, verify or suspend accounts, and audit tournament rosters.</p>
-            </div>
-          </div>
-
-          <div class="panel-card">
-            <div class="panel-header">
-              <div class="panel-title">➕ Register New Player / Gamer / Staff</div>
-            </div>
-            <form id="player-register-form">
-              <div class="grid-3">
-                <div class="form-group"><label>In-Game Name (IGN) *</label><input type="text" id="p-ign" class="form-control" placeholder="e.g. DhakaSniper_BD" required></div>
-                <div class="form-group"><label>Display Name</label><input type="text" id="p-name" class="form-control" placeholder="Full Name"></div>
-                <div class="form-group"><label>Email *</label><input type="email" id="p-email" class="form-control" placeholder="gamer@esportsbd.com" required></div>
-                <div class="form-group"><label>Phone</label><input type="text" id="p-phone" class="form-control" placeholder="+88017XXXXXXXX"></div>
-                <div class="form-group"><label>Password</label><input type="password" id="p-pass" class="form-control" placeholder="Default: EsbdGamer@2026!"></div>
-                <div class="form-group">
-                  <label>Role</label>
-                  <select id="p-role" class="form-control">
-                    <option value="player">Player / Gamer</option>
-                    <option value="pro">Pro Athlete</option>
-                    <option value="organizer">Organizer</option>
-                    <option value="moderator">Moderator / Referee</option>
-                    <option value="admin">Admin</option>
-                  </select>
-                </div>
-                <div class="form-group"><label>Team / Clan</label><input type="text" id="p-team" class="form-control" placeholder="e.g. RedX Esports"></div>
-                <div class="form-group">
-                  <label>Primary Game</label>
-                  <select id="p-game" class="form-control">
-                    <option value="Free Fire">Free Fire</option>
-                    <option value="PUBG Mobile">PUBG Mobile</option>
-                    <option value="Valorant">Valorant</option>
-                    <option value="CS2">CS2</option>
-                    <option value="eFootball">eFootball</option>
-                    <option value="EA FC 26">EA FC 26</option>
-                    <option value="Mobile Legends">Mobile Legends</option>
-                  </select>
-                </div>
-                <div class="form-group"><label>Initial Wallet (BDT)</label><input type="number" id="p-wallet" class="form-control" value="0"></div>
-              </div>
-              <button type="submit" class="btn btn-primary">✅ Register Gamer Account</button>
-            </form>
-          </div>
-
-          <div class="panel-card">
-            <div class="panel-header">
-              <div class="panel-title">👥 Registered Gamers &amp; Users</div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <input type="text" id="user-search" class="form-control" style="width:210px; padding:6px 10px;" placeholder="Search IGN, email, team..." oninput="loadUsers()">
-                <select id="user-role-filter" class="form-control" style="width:140px; padding:6px 10px;" onchange="loadUsers()">
-                  <option value="all">All Roles</option>
-                  <option value="player">Player</option>
-                  <option value="pro">Pro</option>
-                  <option value="organizer">Organizer</option>
-                  <option value="moderator">Moderator</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Player</th><th>Contact</th><th>Team / Game</th><th>Role</th><th>Wallet (৳)</th><th>Status</th><th>Actions</th></tr></thead>
-                <tbody id="users-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="panel-card">
-            <div class="panel-header"><div class="panel-title">📝 Tournament &amp; League Registrations</div></div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Tournament</th><th>Team / Player</th><th>Captain</th><th>Game</th><th>Registered</th></tr></thead>
-                <tbody id="registrations-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- 4. MATCH OPS & AES-256 ROOMS TAB -->
-        <section id="tab-matches" class="tab-pane">
-          <div class="section-top">
-            <div>
-              <h2>⚔️ Match Operations, AES-256 Rooms &amp; Disputes</h2>
-              <p>Dispatch encrypted room credentials, verify score submissions, and resolve player disputes.</p>
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="panel-card">
-              <div class="panel-header"><div class="panel-title">🔐 AES-256-GCM Room Dispatcher</div></div>
-              <form id="dispatch-room-form">
-                <div class="form-group">
-                  <label>Match ID</label>
-                  <input type="text" id="disp-match-id" class="form-control" value="m-ff-01" required>
-                </div>
-                <div class="grid-2" style="margin-bottom:0;">
-                  <div class="form-group"><label>Room Code</label><input type="text" id="disp-room-code" class="form-control" placeholder="ESBD-FF-808" required></div>
-                  <div class="form-group"><label>Room Password</label><input type="text" id="disp-room-pass" class="form-control" placeholder="esbd2026"></div>
-                </div>
-                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">🔐 Encrypt &amp; Dispatch Credentials</button>
-              </form>
-            </div>
-
-            <div class="panel-card">
-              <div class="panel-header"><div class="panel-title">⚖️ Match Disputes</div></div>
-              <div id="disputes-list" class="queue-list"></div>
-            </div>
-          </div>
-
-          <div class="panel-card">
-            <div class="panel-header"><div class="panel-title">📸 Score &amp; Screenshot Verification Queue</div></div>
-            <div id="submissions-list" class="queue-list"></div>
-          </div>
-        </section>
-
-        <!-- 5. SECTIONS, WRITINGS, IMAGES & LOGOS CMS TAB -->
-        <section id="tab-cms" class="tab-pane">
-          <div class="section-top">
-            <div>
-              <h2>🎨 Site Sections, Writings, Pictures &amp; Logos CMS</h2>
-              <p>Control your platform logos, hero writings, ticker messages, brand partners, creators, gallery, milestones &amp; newsroom.</p>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="panel-card">
-              <div class="panel-header"><div class="panel-title">🖼️ Brand Logos &amp; Identity</div></div>
-              <form id="site-brand-form">
-                <div class="form-group"><label>Site Title</label><input type="text" id="cms-site-name" class="form-control"></div>
-                <div class="form-group">
-                  <label>Main Navbar Logo (Upload or URL)</label>
-                  <div class="upload-row">
-                    <img id="prev-nav-logo" class="img-preview-box" src="/img/logo.png" alt="">
-                    <input type="text" id="cms-nav-logo" class="form-control">
-                    <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 'cms-nav-logo', 'logos', 'prev-nav-logo')"></label>
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label>Footer Logo (Upload or URL)</label>
-                  <div class="upload-row">
-                    <img id="prev-foot-logo" class="img-preview-box" src="/img/logo.png" alt="">
-                    <input type="text" id="cms-foot-logo" class="form-control">
-                    <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 'cms-foot-logo', 'logos', 'prev-foot-logo')"></label>
-                  </div>
-                </div>
-                <div class="form-group"><label>Footer Tagline</label><input type="text" id="cms-footer-tag" class="form-control"></div>
-                <button type="submit" class="btn btn-primary">💾 Save Brand &amp; Logos</button>
-              </form>
-            </div>
-
-            <div class="panel-card">
-              <div class="panel-header"><div class="panel-title">✍️ Hero, Sections &amp; Ticker Writings</div></div>
-              <form id="site-hero-form">
-                <div class="form-group"><label>Hero Eyebrow Pill</label><input type="text" id="cms-hero-eyebrow" class="form-control"></div>
-                <div class="form-group"><label>Hero Headline</label><input type="text" id="cms-hero-headline" class="form-control"></div>
-                <div class="form-group"><label>Hero Subtitle</label><textarea id="cms-hero-sub" class="form-control"></textarea></div>
-                <div class="grid-2" style="margin-bottom:0;">
-                  <div class="form-group"><label>Primary CTA Button Text</label><input type="text" id="cms-hero-cta1" class="form-control" placeholder="Browse Tournaments"></div>
-                  <div class="form-group"><label>Secondary CTA Button Text</label><input type="text" id="cms-hero-cta2" class="form-control" placeholder="Create Free Account"></div>
-                </div>
-                <div class="form-group">
-                  <label>Hero Banner Image (Upload or URL)</label>
-                  <div class="upload-row">
-                    <img id="prev-hero-banner" class="img-preview-box" src="/img/gallery/arena-stage.jpg" alt="">
-                    <input type="text" id="cms-hero-banner" class="form-control" placeholder="/img/gallery/arena-stage.jpg">
-                    <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 'cms-hero-banner', 'banners', 'prev-hero-banner')"></label>
-                  </div>
-                </div>
-                <div class="grid-2" style="margin-bottom:0;">
-                  <div class="form-group"><label>Trusted Brands Title</label><input type="text" id="cms-sec-brands" class="form-control"></div>
-                  <div class="form-group"><label>Partners Section Title</label><input type="text" id="cms-sec-partners" class="form-control"></div>
-                </div>
-                <div class="grid-2" style="margin-bottom:0;">
-                  <div class="form-group"><label>Partners Eyebrow</label><input type="text" id="cms-sec-partners-eyebrow" class="form-control"></div>
-                  <div class="form-group"><label>Partners Subtitle</label><input type="text" id="cms-sec-partners-sub" class="form-control"></div>
-                </div>
-                <div class="form-group"><label>Ticker Items (One per line)</label><textarea id="cms-ticker" class="form-control"></textarea></div>
-                <button type="submit" class="btn btn-primary">💾 Save Writings &amp; Ticker</button>
-              </form>
-            </div>
-          </div>
-
-          <div class="panel-card">
-            <div class="panel-header">
-              <div class="panel-title">🧩 Section Items Manager (Pictures, Logos &amp; Writings)</div>
-              <button class="btn btn-sm btn-primary" onclick="openCmsItemModal()">+ Add Item to Current Section</button>
-            </div>
-            <div class="cms-subtabs" id="cms-section-tabs">
-              <button class="cms-tab active" data-sec="clients" onclick="loadCmsSection('clients', this)">Trusted Brands</button>
-              <button class="cms-tab" data-sec="games" onclick="loadCmsSection('games', this)">Games &amp; Logos</button>
-              <button class="cms-tab" data-sec="milestones" onclick="loadCmsSection('milestones', this)">Our Work Milestones</button>
-              <button class="cms-tab" data-sec="gallery" onclick="loadCmsSection('gallery', this)">Our Work Gallery</button>
-              <button class="cms-tab" data-sec="influencers" onclick="loadCmsSection('influencers', this)">Creator Hub</button>
-              <button class="cms-tab" data-sec="news" onclick="loadCmsSection('news', this)">Newsroom</button>
-              <button class="cms-tab" data-sec="staff" onclick="loadCmsSection('staff', this)">Leadership &amp; Staff</button>
-              <button class="cms-tab" data-sec="communities" onclick="loadCmsSection('communities', this)">Communities</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Image / Logo</th><th>Title / Name</th><th>Details / Writings</th><th>Actions</th></tr></thead>
-                <tbody id="cms-items-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- 6. STREAMS & SETTINGS TAB -->
-        <section id="tab-streams" class="tab-pane">
-          <div class="section-top">
-            <div>
-              <h2>📡 Broadcast Streams &amp; Platform Settings</h2>
-              <p>Control live broadcast channels, contact messages, and core anti-cheat / payout settings.</p>
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="panel-card">
-              <div class="panel-header"><div class="panel-title">⚙️ Platform Settings</div></div>
-              <form id="settings-form">
-                <div class="form-group"><label>Payout Gateway</label><input type="text" id="set-payout" class="form-control"></div>
-                <div class="form-group"><label>Anti-Cheat Engine</label><input type="text" id="set-anticheat" class="form-control"></div>
-                <div class="form-group">
-                  <label><input type="checkbox" id="set-maint"> Maintenance Mode</label>
-                </div>
-                <div class="form-group">
-                  <label><input type="checkbox" id="set-proof" checked> Require Screenshot Proof for Results</label>
-                </div>
-                <button type="submit" class="btn btn-primary">💾 Save Settings</button>
-              </form>
-            </div>
-            <div class="panel-card">
-              <div class="panel-header"><div class="panel-title">📺 Active Streams &amp; Add Feed</div></div>
-              <form id="add-stream-form" style="margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
-                <div class="grid-2" style="margin-bottom:0;">
-                  <div class="form-group"><label>Stream Title *</label><input type="text" id="st-title" class="form-control" placeholder="ESBD Finals Live" required></div>
-                  <div class="form-group"><label>Caster / Host</label><input type="text" id="st-caster" class="form-control" placeholder="Kabbo &amp; ESBD Desk"></div>
-                </div>
-                <div class="form-group"><label>YouTube / Embed URL *</label><input type="url" id="st-url" class="form-control" placeholder="https://www.youtube-nocookie.com/embed/..." required></div>
-                <button type="submit" class="btn btn-sm btn-primary">+ Publish Live Stream</button>
-              </form>
-              <div id="streams-list" class="queue-list"></div>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  </div>
-
-  <!-- MODAL FOR EDITING CMS ITEM OR PLAYER -->
-  <div id="edit-modal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="panel-header">
-        <div class="panel-title" id="modal-title">Edit Item</div>
-        <button class="btn btn-sm btn-outline" onclick="closeModal()">✕</button>
+  <!-- MODAL: SHOP PRODUCT -->
+  <div class="modal-backdrop" id="modal-product">
+    <div class="modal-card glass">
+      <div class="panel-head">
+        <div class="panel-title" id="p-modal-title">Add Shop Product</div>
+        <button class="btn btn-sm" onclick="closeModal('modal-product')">✕</button>
       </div>
-      <div id="modal-body"></div>
+      <form onsubmit="saveProduct(event)">
+        <input type="hidden" id="p-id" />
+        <div class="grid-2">
+          <div class="form-group"><label>Product Title *</label><input id="p-title" class="form-control" required /></div>
+          <div class="form-group"><label>Brand *</label><input id="p-brand" class="form-control" required placeholder="ASUS ROG / MSI / ZOTAC / ViewSonic" /></div>
+          <div class="form-group"><label>Category</label>
+            <select id="p-category" class="form-control">
+              <option value="Monitors">Monitors</option>
+              <option value="GPUs">GPUs</option>
+              <option value="Keyboards">Keyboards</option>
+              <option value="Mice">Mice</option>
+              <option value="Headsets">Headsets</option>
+              <option value="Chairs">Chairs</option>
+              <option value="CPUs">CPUs</option>
+              <option value="Laptops">Laptops</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Digital Keys">Digital Keys</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Price (BDT) *</label><input id="p-price" type="number" class="form-control" required min="0" /></div>
+          <div class="form-group"><label>Old Price (BDT)</label><input id="p-oldPrice" type="number" class="form-control" min="0" /></div>
+          <div class="form-group"><label>Stock Count</label><input id="p-stock" type="number" class="form-control" value="10" min="0" /></div>
+          <div class="form-group"><label>Badge</label><input id="p-badge" class="form-control" placeholder="HOT / PRO GEAR / NEW" /></div>
+          <div class="form-group"><label>Warranty</label><input id="p-warranty" class="form-control" value="1 Year Official Warranty" /></div>
+        </div>
+        <div class="form-group">
+          <label>Product Image</label>
+          <div class="media-field">
+            <div class="media-preview contain" id="prev-p-imageUrl">IMG</div>
+            <div class="media-controls">
+              <input id="p-imageUrl" class="form-control" placeholder="/img/shop/aula-f75-tkl.webp" oninput="setPreview('prev-p-imageUrl', this.value)" />
+              <div class="upload-row"><label class="file-btn">⬆ Upload Image<input type="file" accept="image/*" onchange="uploadMediaFile(this, 'p-imageUrl', 'prev-p-imageUrl', 'shop')" /></label><span class="upload-status" id="st-p-imageUrl"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group"><label>Key Specs (comma separated)</label><input id="p-specs" class="form-control" placeholder="240Hz, 1ms GTG, IPS, Official Warranty" /></div>
+        <div class="form-group"><label>Description</label><textarea id="p-description" class="form-control"></textarea></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn" onclick="closeModal('modal-product')">Cancel</button>
+          <button type="submit" class="btn btn-primary">💾 Save &amp; Sync to Shop</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <!-- MODAL: GENERIC CMS CONTENT -->
+  <div class="modal-backdrop" id="modal-cms">
+    <div class="modal-card glass">
+      <div class="panel-head">
+        <div class="panel-title" id="cms-modal-title">Edit Content Item</div>
+        <button class="btn btn-sm" onclick="closeModal('modal-cms')">✕</button>
+      </div>
+      <form onsubmit="saveCmsItem(event)">
+        <input type="hidden" id="c-id" />
+        <div class="grid-2">
+          <div class="form-group"><label>Title / Name *</label><input id="c-title" class="form-control" required /></div>
+          <div class="form-group"><label>Category / Role / Tag</label><input id="c-category" class="form-control" /></div>
+          <div class="form-group"><label>Year / Members / Subtitle</label><input id="c-sub" class="form-control" /></div>
+          <div class="form-group"><label>External Link / URL</label><input id="c-link" class="form-control" placeholder="https://..." /></div>
+        </div>
+        <div class="form-group">
+          <label>Image / Logo</label>
+          <div class="media-field">
+            <div class="media-preview" id="prev-c-imageUrl">IMG</div>
+            <div class="media-controls">
+              <input id="c-imageUrl" class="form-control" placeholder="/img/..." oninput="setPreview('prev-c-imageUrl', this.value)" />
+              <div class="upload-row"><label class="file-btn">⬆ Upload Image<input type="file" accept="image/*" onchange="uploadMediaFile(this, 'c-imageUrl', 'prev-c-imageUrl', 'cms')" /></label><span class="upload-status" id="st-c-imageUrl"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group"><label>Description / Bio / Excerpt</label><textarea id="c-desc" class="form-control"></textarea></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn" onclick="closeModal('modal-cms')">Cancel</button>
+          <button type="submit" class="btn btn-primary">💾 Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: USER -->
+  <div class="modal-backdrop" id="modal-user">
+    <div class="modal-card glass">
+      <div class="panel-head">
+        <div class="panel-title" id="u-modal-title">Add / Edit User</div>
+        <button class="btn btn-sm" onclick="closeModal('modal-user')">✕</button>
+      </div>
+      <form onsubmit="saveUser(event)">
+        <input type="hidden" id="u-id" />
+        <div class="grid-2">
+          <div class="form-group"><label>IGN *</label><input id="u-ign" class="form-control" required /></div>
+          <div class="form-group"><label>Display Name</label><input id="u-name" class="form-control" /></div>
+          <div class="form-group"><label>Email *</label><input id="u-email" type="email" class="form-control" required /></div>
+          <div class="form-group"><label>Phone</label><input id="u-phone" class="form-control" placeholder="+880..." /></div>
+          <div class="form-group"><label>Role</label>
+            <select id="u-role" class="form-control">
+              <option value="player">Player</option>
+              <option value="organizer">Organizer</option>
+              <option value="referee">Referee</option>
+              <option value="moderator">Moderator</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Wallet Balance (BDT)</label><input id="u-wallet" type="number" class="form-control" value="0" min="0" /></div>
+        </div>
+        <div class="form-group" id="u-pass-wrap"><label>Password (new users only)</label><input id="u-password" type="password" class="form-control" placeholder="Min 6 characters" /></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn" onclick="closeModal('modal-user')">Cancel</button>
+          <button type="submit" class="btn btn-primary">💾 Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-wrap"></div>
 
   <script>
-    let adminToken = localStorage.getItem('esbd_token') || '';
-    let currentCmsSection = 'clients';
-    let currentCmsItems = [];
-    let cachedTournaments = [];
-    let cachedUsers = [];
+    const TOKEN_KEY = 'esbd_admin_token';
+    let token = localStorage.getItem(TOKEN_KEY) || '';
+    let cache = {
+      tournaments: [],
+      products: [],
+      orders: [],
+      users: [],
+      registrations: [],
+      submissions: [],
+      disputes: [],
+      streams: [],
+      messages: [],
+      cms: {},
+      activeCmsSec: 'clients',
+      siteConfig: {}
+    };
 
-    function esc(str) {
-      return String(str === undefined || str === null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    const CMS_LABELS = {
+      clients: 'Brand Logos',
+      news: 'Newsroom Articles',
+      milestones: 'Our Work Milestones',
+      gallery: 'Event Gallery',
+      staff: 'CEO & Leadership',
+      communities: 'Communities',
+      games: 'Games Roster',
+      influencers: 'Creator Hub'
+    };
+
+    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    function toast(msg, isErr = false) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast' + (isErr ? ' err' : '');
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
     }
 
-    function showToast(msg, isError = false) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.borderColor = isError ? 'var(--accent-red)' : 'var(--accent-green)';
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 3600);
-    }
-
-    async function apiFetch(path, opts = {}) {
+    async function api(path, opts = {}) {
       const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
-      if (adminToken) headers['Authorization'] = `Bearer ${adminToken}`;
-      const res = await fetch(path, { cache: 'no-store', ...opts, headers });
+      if (token) headers.Authorization = 'Bearer ' + token;
+      const res = await fetch('/api' + path, { ...opts, headers, cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      if (res.status === 401 || res.status === 403) {
+        if (!path.includes('/auth/admin/login')) logout();
+      }
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
       return data;
     }
 
-    function notifyCmsUpdated() {
-      try { localStorage.setItem('esbd_cms_updated', String(Date.now())); } catch (_) {}
+    function setPreview(elId, url) {
+      const box = document.getElementById(elId);
+      if (!box) return;
+      if (url && (url.startsWith('/') || url.startsWith('http') || url.startsWith('data:'))) {
+        box.innerHTML = `<img src="${esc(url)}" alt="preview" />`;
+      } else {
+        box.textContent = 'IMG';
+      }
     }
+
+    async function uploadMediaFile(input, targetInputId, previewId, folder) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('st-' + targetInputId);
+      if (statusEl) statusEl.textContent = 'Uploading...';
+      try {
+        const b64 = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = () => reject(new Error('File read error'));
+          r.readAsDataURL(file);
+        });
+        const res = await api('/admin/upload-media', {
+          method: 'POST',
+          body: JSON.stringify({ imageBase64: b64, filename: file.name, folder })
+        });
+        document.getElementById(targetInputId).value = res.url;
+        setPreview(previewId, res.url);
+        if (statusEl) statusEl.textContent = `✓ Saved (${res.storage})`;
+        toast('Image uploaded successfully!');
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '✕ Failed';
+        toast(err.message, true);
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function switchTab(tabId, btnEl) {
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      const target = document.getElementById(`tab-${tabId}`);
-      if (target) target.classList.add('active');
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-      const activeBtn = btnEl || document.querySelector(`.nav-item[data-tab="${tabId}"]`);
-      if (activeBtn) activeBtn.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const pane = document.getElementById('tab-' + tabId);
+      if (pane) pane.classList.add('active');
+      const btn = btnEl || document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+      if (btn) btn.classList.add('active');
+      if (tabId === 'sections') loadCmsSection(cache.activeCmsSec);
     }
 
-    function closeModal() {
-      document.getElementById('edit-modal').classList.remove('open');
-    }
-
-    function syncImgPreview(inputId, previewId) {
-      const inp = document.getElementById(inputId);
-      const prev = document.getElementById(previewId);
-      if (!inp || !prev) return;
-      const val = inp.value.trim();
-      prev.src = val || '/img/esbd-logo-512.png';
-    }
-
-    async function handleFileUpload(inputEl, targetInputId, folder, previewImgId) {
-      const file = inputEl.files && inputEl.files[0];
-      if (!file) return;
-      if (file.size > 5.5 * 1024 * 1024) {
-        showToast('❌ Image must be smaller than 5.5 MB.', true);
-        inputEl.value = '';
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          showToast('Uploading image...');
-          const res = await apiFetch('/api/admin/upload-media', {
-            method: 'POST',
-            body: JSON.stringify({ imageBase64: reader.result, filename: file.name, folder })
-          });
-          const targetEl = document.getElementById(targetInputId);
-          if (targetEl) targetEl.value = res.url;
-          if (previewImgId && document.getElementById(previewImgId)) {
-            document.getElementById(previewImgId).src = res.url;
-          }
-          showToast(res.storage === 'inline-data-uri' ? '✅ Image attached (ready to save)!' : '✅ Image uploaded: ' + res.url);
-        } catch (err) {
-          showToast('❌ Upload failed: ' + err.message, true);
-        } finally {
-          inputEl.value = '';
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // AUTHENTICATION
-    async function verifySession() {
-      if (!adminToken) return false;
-      try {
-        const res = await apiFetch('/api/auth/me');
-        const user = res.user || res;
-        if (user && ['admin', 'organizer', 'moderator'].includes(user.role)) {
-          unlockDashboard();
-          return true;
-        }
-      } catch (_) {}
-      localStorage.removeItem('esbd_token');
-      adminToken = '';
-      return false;
-    }
-
-    function unlockDashboard() {
-      document.getElementById('auth-gate').style.display = 'none';
-      document.getElementById('admin-dashboard').style.display = 'block';
-      document.getElementById('session-badge').style.display = 'inline-block';
-      document.getElementById('logout-btn').style.display = 'inline-flex';
-      loadAllAdminData();
-    }
-
-    function adminLogout() {
-      localStorage.removeItem('esbd_token');
-      adminToken = '';
-      location.reload();
-    }
-
-    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+    async function handleAdminLogin(e) {
       e.preventDefault();
-      const errEl = document.getElementById('auth-error');
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('btn-login');
       errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
       try {
-        const email = document.getElementById('login-email').value.trim();
-        const password = document.getElementById('login-password').value;
-        const data = await apiFetch('/api/auth/login', {
+        const res = await api('/auth/admin/login', {
           method: 'POST',
-          body: JSON.stringify({ email, identifier: email, password })
+          body: JSON.stringify({
+            email: document.getElementById('login-email').value.trim(),
+            password: document.getElementById('login-password').value
+          })
         });
-        if (!data.token || !data.user || !['admin', 'organizer', 'moderator'].includes(data.user.role)) {
-          throw new Error('Administrator privileges required.');
-        }
-        adminToken = data.token;
-        localStorage.setItem('esbd_token', adminToken);
-        unlockDashboard();
+        if (!res.token) throw new Error('No token received.');
+        token = res.token;
+        localStorage.setItem(TOKEN_KEY, token);
+        showDashboard();
+        await refreshAll();
+        toast('Welcome back to ESBD Liquid Glass Command Center!');
       } catch (err) {
         errEl.textContent = err.message;
         errEl.style.display = 'block';
-      }
-    });
-
-    // LOAD ALL DATA
-    async function loadAllAdminData() {
-      const results = await Promise.allSettled([
-        loadOverview(),
-        loadTournaments(),
-        loadUsers(),
-        loadRegistrations(),
-        loadMatchesAndQueues(),
-        loadSiteConfig(),
-        loadCmsSection(currentCmsSection),
-        loadStreamsAndSettings()
-      ]);
-      const failed = results.find(r => r.status === 'rejected');
-      if (failed && failed.reason) {
-        showToast('⚠️ Partial load issue: ' + failed.reason.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Authenticate & Enter Command Center →';
       }
     }
 
-    async function loadOverview() {
-      const ov = await apiFetch('/api/admin/overview');
-      document.getElementById('stat-total-tourn').textContent = ov.totalTournaments;
-      document.getElementById('stat-active-tourn').textContent = ov.activeTournaments;
-      document.getElementById('stat-players').textContent = `${ov.registeredUsersCount} (${ov.totalPlayers.toLocaleString()})`;
-      document.getElementById('stat-pending').textContent = ov.pendingSubmissions;
-      document.getElementById('stat-disputes').textContent = ov.openDisputes;
-      document.getElementById('stat-db').textContent = ov.supabaseConnected ? 'Supabase Live ✅' : 'Memory Store';
-
-      const msgs = await apiFetch('/api/admin/messages').catch(() => []);
-      const box = document.getElementById('overview-messages');
-      box.innerHTML = msgs.length
-        ? msgs.slice(0, 6).map(m => `<div class="queue-item"><strong>${esc(m.name || m.email)}</strong><div style="font-size:0.78rem;color:var(--text-muted);">${esc(m.message || m.subject || '')}</div></div>`).join('')
-        : '<div style="color:var(--text-muted);font-size:0.82rem;">No contact inquiries yet.</div>';
+    function showDashboard() {
+      document.getElementById('auth-gate').style.display = 'none';
+      document.getElementById('admin-dashboard').style.display = 'block';
+      document.getElementById('btn-logout').style.display = 'inline-flex';
     }
 
-    // TOURNAMENTS & LEAGUES
-    async function loadTournaments() {
-      cachedTournaments = await apiFetch('/api/admin/tournaments');
-      const tbody = document.getElementById('tournaments-tbody');
-      tbody.innerHTML = cachedTournaments.map(t => {
-        const logo = t.logoUrl || (t.game && t.game.iconUrl) || '/img/esbd-logo-512.png';
-        const banner = t.bannerUrl || '/img/gallery/arena-stage.jpg';
-        const statusCls = t.status === 'live' ? 'b-red' : (t.status === 'registration_open' ? 'b-green' : 'b-amber');
-        return `
-          <tr>
-            <td>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <img class="thumb-sm" src="${esc(logo)}" title="Logo" onerror="this.src='/img/esbd-logo-512.png'">
-                <img class="thumb-sm" src="${esc(banner)}" title="Banner" style="opacity:0.85;" onerror="this.src='/img/gallery/arena-stage.jpg'">
-              </div>
-            </td>
-            <td><strong>${esc(t.title)}</strong><div style="font-size:0.74rem;color:var(--text-muted);">${esc(t.sponsor || 'ESBD')} · ${esc(t.category || 'tournament')}</div></td>
-            <td>${esc(t.gameId || (t.game && t.game.name) || '—')}<div style="font-size:0.74rem;color:var(--text-muted);">${esc(t.format || 'Squad')}</div></td>
-            <td><span style="color:#10b981;font-weight:700;">${esc(t.prizePool || 'TBD')}</span><div style="font-size:0.74rem;color:var(--text-muted);">${t.registeredCount || 0} / ${t.maxSlots || t.slots || 64} slots</div></td>
-            <td><span class="badge ${statusCls}">${esc(t.status)}</span></td>
-            <td style="white-space:nowrap;">
-              <a class="btn btn-sm btn-outline" href="/tournaments/${esc(t.slug || t.id)}" target="_blank" rel="noopener">Preview ↗</a>
-              <button class="btn btn-sm btn-outline" onclick="editTournament('${esc(t.id)}')">Edit</button>
-              <button class="btn btn-sm btn-amber" onclick="genBracket('${esc(t.id)}')">Bracket</button>
-              <button class="btn btn-sm btn-danger" onclick="deleteTournament('${esc(t.id)}')">Del</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+    function logout() {
+      token = '';
+      localStorage.removeItem(TOKEN_KEY);
+      document.getElementById('admin-dashboard').style.display = 'none';
+      document.getElementById('auth-gate').style.display = 'flex';
+      document.getElementById('btn-logout').style.display = 'none';
     }
 
-    function ensureSelectOption(selectEl, val, label) {
-      if (!selectEl || !val) return;
-      const exists = Array.from(selectEl.options).some(o => o.value === val);
-      if (!exists) {
-        const opt = document.createElement('option');
-        opt.value = val;
-        opt.textContent = label || val;
-        selectEl.appendChild(opt);
+    async function refreshAll() {
+      try {
+        const [ov, sync, tourns, prods, ords, users, regs, subs, disps, strs, msgs, cfg, sets] = await Promise.all([
+          api('/admin/overview'),
+          api('/admin/sync-status'),
+          api('/admin/tournaments'),
+          api('/admin/products'),
+          api('/admin/orders'),
+          api('/admin/users'),
+          api('/admin/registrations'),
+          api('/admin/submissions'),
+          api('/admin/disputes'),
+          api('/streams'),
+          api('/admin/messages'),
+          api('/admin/site-config'),
+          api('/admin/settings')
+        ]);
+
+        renderOverview(ov, sync);
+        cache.tournaments = Array.isArray(tourns) ? tourns : [];
+        cache.products = (prods && prods.products) || [];
+        cache.orders = (ords && ords.orders) || [];
+        cache.users = (users && users.users) || [];
+        cache.registrations = (regs && regs.registrations) || [];
+        cache.submissions = Array.isArray(subs) ? subs : (subs.submissions || []);
+        cache.disputes = Array.isArray(disps) ? disps : (disps.disputes || []);
+        cache.streams = Array.isArray(strs) ? strs : (strs.streams || []);
+        cache.messages = Array.isArray(msgs) ? msgs : (msgs.messages || []);
+        cache.siteConfig = (cfg && cfg.config) || {};
+
+        renderTournamentsTable();
+        renderProductsTable();
+        renderOrdersTable();
+        renderUsersTable();
+        renderRegsTable();
+        renderMatchesOps();
+        renderStreamsTable();
+        renderSettings(sets, cache.messages);
+        populateSiteConfig(cache.siteConfig);
+        await loadCmsSection(cache.activeCmsSec);
+
+        const pill = document.getElementById('sync-status-pill');
+        pill.innerHTML = `<span class="sync-dot"></span> ${sync.supabaseConnected ? 'SUPABASE LIVE' : 'LOCAL SYNC'} · OK`;
+      } catch (err) {
+        toast('Sync notice: ' + err.message, true);
       }
-      selectEl.value = val;
     }
 
-    function resetTournamentForm() {
-      document.getElementById('tournament-form').reset();
-      document.getElementById('t-edit-id').value = '';
-      document.getElementById('prev-t-banner').src = '/img/gallery/arena-stage.jpg';
-      document.getElementById('prev-t-logo').src = '/img/esbd-logo-512.png';
-      document.getElementById('tourn-form-title').textContent = '➕ Create Custom Tournament / League';
-      document.getElementById('t-submit-btn').textContent = '🚀 Save & Publish Tournament / League';
+    function renderOverview(ov, sync) {
+      const kpis = [
+        ['Total Events', ov.totalTournaments, `${ov.activeTournaments} active / live`],
+        ['Shop Products', sync.counts.products, `${sync.counts.orders} orders logged`],
+        ['Players Reach', Number(ov.totalPlayers || 0).toLocaleString(), `${ov.registeredUsersCount} admin-listed accounts`],
+        ['Pending Proofs', ov.pendingSubmissions, `${ov.openDisputes} open disputes`],
+        ['Content Items', (sync.counts.news + sync.counts.milestones + sync.counts.gallery + sync.counts.clients), 'News, Work, Gallery, Brands']
+      ];
+      document.getElementById('overview-kpis').innerHTML = kpis.map(([l, v, s]) => `
+        <div class="kpi-card glass">
+          <div class="kpi-label">${esc(l)}</div>
+          <div class="kpi-val">${esc(v)}</div>
+          <div class="kpi-sub">${esc(s)}</div>
+        </div>`).join('');
+
+      const sb = document.getElementById('ov-supabase-badge');
+      sb.textContent = sync.supabaseConnected ? 'SUPABASE CONNECTED' : 'RESILIENT SNAPSHOT';
+      sb.className = 'badge ' + (sync.supabaseConnected ? 'b-green' : 'b-amber');
+
+      document.getElementById('sync-counts-grid').innerHTML = Object.entries(sync.counts || {}).map(([k, v]) => `
+        <div style="padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:0.64rem; color:#94a3b8; text-transform:uppercase;">${esc(k)}</div>
+          <div style="font-family:'Oxanium',sans-serif; font-size:1.2rem; font-weight:800; color:#f8fafc;">${esc(v)}</div>
+        </div>`).join('');
     }
 
-    function editTournament(id) {
-      const t = cachedTournaments.find(x => x.id === id);
-      if (!t) return;
-      document.getElementById('t-edit-id').value = t.id;
-      document.getElementById('t-title').value = t.title || '';
-      document.getElementById('t-short').value = t.shortTitle || '';
-      ensureSelectOption(document.getElementById('t-game'), t.gameId || 'free-fire');
-      document.getElementById('t-type').value = t.category || 'tournament';
-      document.getElementById('t-format').value = t.format || 'single_elim';
-      ensureSelectOption(document.getElementById('t-status'), t.status || 'registration_open');
-      const rawPrize = t.prizePoolMinor !== undefined && t.prizePoolMinor !== null ? Number(t.prizePoolMinor) : 5000000;
-      document.getElementById('t-prize').value = Math.round(rawPrize / 100);
-      document.getElementById('t-fee').value = Math.round(Number(t.entryFeeMinor || 0) / 100);
-      document.getElementById('t-slots').value = t.maxSlots || t.slots || 64;
-      document.getElementById('t-sponsor').value = t.sponsor || '';
-      document.getElementById('t-banner').value = t.bannerUrl || '';
-      document.getElementById('t-logo').value = t.logoUrl || (t.game && t.game.iconUrl) || '';
-      syncImgPreview('t-banner', 'prev-t-banner');
-      syncImgPreview('t-logo', 'prev-t-logo');
-      document.getElementById('t-tagline').value = t.tagline || '';
-      document.getElementById('t-desc').value = t.description || t.tagline || '';
-      document.getElementById('t-rules').value = Array.isArray(t.rules) ? t.rules.join('\n') : '';
-      document.getElementById('tourn-form-title').textContent = `✏️ Editing: ${t.title}`;
-      document.getElementById('t-submit-btn').textContent = '💾 Update Tournament / League';
-      const card = document.getElementById('tournament-form-card');
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    /* ─── TOURNAMENTS ─── */
+    function renderTournamentsTable() {
+      const q = (document.getElementById('tourn-search').value || '').toLowerCase();
+      const list = cache.tournaments.filter(t => `${t.title} ${t.gameId} ${t.category || ''}`.toLowerCase().includes(q));
+      const tb = document.getElementById('tournaments-tbody');
+      if (!list.length) { tb.innerHTML = '<tr><td colspan="7" class="empty-msg">No events found.</td></tr>'; return; }
+      tb.innerHTML = list.map(t => `
+        <tr>
+          <td><img src="${esc(t.logoUrl || t.bannerUrl || '/img/logo.png')}" class="thumb thumb-contain" alt="" /></td>
+          <td><strong>${esc(t.title)}</strong><div style="font-size:0.72rem; color:#94a3b8;">${esc(t.sponsor || '')}</div></td>
+          <td><span class="badge ${t.category === 'league' ? 'b-violet' : 'b-cyan'}">${esc(t.category || 'tournament')}</span><div style="font-size:0.72rem; color:#cbd5e1; margin-top:3px;">${esc(typeof t.game === 'object' ? t.game.title : (t.gameId || ''))}</div></td>
+          <td style="font-family:'JetBrains Mono',monospace; color:#6ee7b7;">${esc(t.prizePool || 'TBD')}</td>
+          <td>${esc(t.registeredCount || 0)} / ${esc(t.maxSlots || t.slots || 64)}</td>
+          <td><span class="badge ${t.status === 'live' ? 'b-red' : 'b-green'}">${esc(t.status || 'upcoming')}</span></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-cyan" onclick="openTournamentModal('${esc(t.id)}')">Edit</button>
+            <button class="btn btn-sm btn-amber" onclick="generateBracket('${esc(t.id)}')">Bracket</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteTournament('${esc(t.id)}')">Delete</button>
+          </td>
+        </tr>`).join('');
     }
 
-    document.getElementById('tournament-form').addEventListener('submit', async (e) => {
+    function openTournamentModal(id = '') {
+      const t = id ? cache.tournaments.find(x => x.id === id) : null;
+      document.getElementById('t-modal-title').textContent = t ? 'Edit League / Tournament' : 'Create Custom League / Tournament';
+      document.getElementById('t-id').value = t ? t.id : '';
+      document.getElementById('t-title').value = t ? (t.title || '') : '';
+      document.getElementById('t-type').value = t ? (t.category || 'tournament') : 'league';
+      document.getElementById('t-gameId').value = t ? (t.gameId || 'free-fire') : 'free-fire';
+      document.getElementById('t-status').value = t ? (t.status || 'registration_open') : 'registration_open';
+      document.getElementById('t-prizePoolText').value = t ? (t.prizePool || '') : 'BDT 1,00,000';
+      document.getElementById('t-maxSlots').value = t ? (t.maxSlots || t.slots || 64) : 64;
+      document.getElementById('t-sponsor').value = t ? (t.sponsor || 'ESBD Official') : 'ESBD Official';
+      document.getElementById('t-format').value = t ? (t.format || 'single_elim') : 'single_elim';
+      document.getElementById('t-bannerUrl').value = t ? (t.bannerUrl || '') : '/img/gallery/arena-stage.jpg';
+      document.getElementById('t-logoUrl').value = t ? (t.logoUrl || '') : '/img/events/esbd-fb.jpg';
+      document.getElementById('t-description').value = t ? (t.description || '') : '';
+      document.getElementById('t-rules').value = t && Array.isArray(t.rules) ? t.rules.join('\n') : '';
+      setPreview('prev-t-bannerUrl', document.getElementById('t-bannerUrl').value);
+      setPreview('prev-t-logoUrl', document.getElementById('t-logoUrl').value);
+      openModal('modal-tournament');
+    }
+
+    async function saveTournament(e) {
       e.preventDefault();
-      const editId = document.getElementById('t-edit-id').value;
-      const payload = {
+      const id = document.getElementById('t-id').value;
+      const body = {
         title: document.getElementById('t-title').value.trim(),
-        shortTitle: document.getElementById('t-short').value.trim(),
-        tagline: document.getElementById('t-tagline').value.trim(),
-        gameId: document.getElementById('t-game').value,
         type: document.getElementById('t-type').value,
         category: document.getElementById('t-type').value,
-        format: document.getElementById('t-format').value.trim(),
+        gameId: document.getElementById('t-gameId').value,
         status: document.getElementById('t-status').value,
-        prizePoolMinor: Math.round(Number(document.getElementById('t-prize').value || 0) * 100),
-        entryFeeMinor: Math.round(Number(document.getElementById('t-fee').value || 0) * 100),
-        maxSlots: Number(document.getElementById('t-slots').value || 64),
+        prizePoolText: document.getElementById('t-prizePoolText').value.trim(),
+        maxSlots: Number(document.getElementById('t-maxSlots').value) || 64,
         sponsor: document.getElementById('t-sponsor').value.trim(),
-        bannerUrl: document.getElementById('t-banner').value.trim(),
-        logoUrl: document.getElementById('t-logo').value.trim(),
-        description: document.getElementById('t-desc').value.trim(),
-        rules: document.getElementById('t-rules').value
+        format: document.getElementById('t-format').value,
+        bannerUrl: document.getElementById('t-bannerUrl').value.trim(),
+        logoUrl: document.getElementById('t-logoUrl').value.trim(),
+        description: document.getElementById('t-description').value.trim(),
+        rules: document.getElementById('t-rules').value.split('\n').map(s => s.trim()).filter(Boolean)
       };
       try {
-        if (editId) {
-          await apiFetch(`/api/admin/tournaments/${editId}`, { method: 'PUT', body: JSON.stringify(payload) });
-          showToast('✅ Tournament picture, logo & details updated!');
-        } else {
-          await apiFetch('/api/admin/tournaments', { method: 'POST', body: JSON.stringify(payload) });
-          showToast('✅ Custom Tournament / League created!');
-        }
-        resetTournamentForm();
-        notifyCmsUpdated();
-        loadTournaments();
-        loadOverview();
-      } catch (err) {
-        showToast('❌ ' + err.message, true);
-      }
-    });
+        await api(id ? '/admin/tournaments/' + encodeURIComponent(id) : '/admin/tournaments', {
+          method: id ? 'PUT' : 'POST',
+          body: JSON.stringify(body)
+        });
+        closeModal('modal-tournament');
+        toast(id ? 'Event updated & synced live!' : 'Custom event created & synced live!');
+        await refreshAll();
+      } catch (err) { toast(err.message, true); }
+    }
 
-    async function genBracket(id) {
+    async function generateBracket(id) {
       try {
-        const res = await apiFetch(`/api/admin/tournaments/${id}/bracket`, { method: 'POST' });
-        showToast(`✅ Generated ${res.matches} bracket matches!`);
-      } catch (err) { showToast('❌ ' + err.message, true); }
+        await api('/admin/tournaments/' + encodeURIComponent(id) + '/bracket', { method: 'POST' });
+        toast('Bracket generated & synced!');
+      } catch (err) { toast(err.message, true); }
     }
 
     async function deleteTournament(id) {
-      if (!confirm('Delete this tournament/league?')) return;
+      if (!confirm('Delete this event from the live site?')) return;
       try {
-        await apiFetch(`/api/admin/tournaments/${id}`, { method: 'DELETE' });
-        showToast('🗑️ Tournament deleted.');
-        notifyCmsUpdated();
-        loadTournaments();
-        loadOverview();
-      } catch (err) { showToast('❌ ' + err.message, true); }
+        await api('/admin/tournaments/' + encodeURIComponent(id), { method: 'DELETE' });
+        toast('Event deleted & removed live!');
+        await refreshAll();
+      } catch (err) { toast(err.message, true); }
     }
 
-    // PLAYERS & GAMERS
-    async function loadUsers() {
-      const q = encodeURIComponent(document.getElementById('user-search').value || '');
-      const role = encodeURIComponent(document.getElementById('user-role-filter').value || 'all');
-      const res = await apiFetch(`/api/admin/users?q=${q}&role=${role}`);
-      cachedUsers = res.users || [];
-      document.getElementById('users-tbody').innerHTML = cachedUsers.map(u => `
+    /* ─── SHOP PRODUCTS & ORDERS ─── */
+    function renderProductsTable() {
+      const q = (document.getElementById('prod-search').value || '').toLowerCase();
+      const list = cache.products.filter(p => `${p.title || p.name} ${p.brand} ${p.category}`.toLowerCase().includes(q));
+      const tb = document.getElementById('products-tbody');
+      if (!list.length) { tb.innerHTML = '<tr><td colspan="6" class="empty-msg">No products found. Click "+ Add New Product".</td></tr>'; return; }
+      tb.innerHTML = list.map(p => `
         <tr>
-          <td>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <img class="thumb-sm" src="${esc(u.avatarUrl)}" onerror="this.src='/img/esbd-logo-512.png'">
-              <div><strong>${esc(u.ign)}</strong><div style="font-size:0.74rem;color:var(--text-muted);">${esc(u.displayName)}</div></div>
-            </div>
-          </td>
-          <td><div>${esc(u.email)}</div><div style="font-size:0.74rem;color:var(--text-muted);">${esc(u.phone || '—')}</div></td>
-          <td><div>${esc(u.teamName || 'Solo')}</div><div style="font-size:0.74rem;color:var(--accent-cyan);">${esc(u.gameFocus || 'Multi')}</div></td>
-          <td><span class="badge b-blue">${esc(u.role)}</span></td>
-          <td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#10b981;">৳ ${Math.round((u.walletBalanceMinor || 0) / 100).toLocaleString()}</td>
-          <td><span class="badge ${u.status === 'suspended' ? 'b-red' : 'b-green'}">${esc(u.status || 'active')}</span></td>
+          <td><img src="${esc(p.image || p.imageUrl || '/img/shop/aula-f75-tkl.webp')}" class="thumb thumb-contain" alt="" /></td>
+          <td><strong>${esc(p.title || p.name)}</strong><div style="font-size:0.7rem; color:#94a3b8;">${esc(p.badge || 'OFFICIAL')}</div></td>
+          <td>${esc(p.brand)}<div style="font-size:0.72rem; color:#6ee7b7;">${esc(p.category)}</div></td>
+          <td style="font-family:'JetBrains Mono',monospace; color:#38bdf8;">৳${Number(p.price ?? p.priceBDT ?? 0).toLocaleString('en-IN')}</td>
+          <td><span class="badge ${(p.stock ?? p.stockCount ?? 0) > 0 ? 'b-green' : 'b-red'}">${esc(p.stock ?? p.stockCount ?? 0)} IN STOCK</span></td>
           <td style="white-space:nowrap;">
-            <button class="btn btn-sm btn-outline" onclick="openEditUserModal('${esc(u.id)}')">Edit</button>
-            <button class="btn btn-sm btn-amber" onclick="toggleUserStatus('${esc(u.id)}', '${u.status === 'suspended' ? 'active' : 'suspended'}')">${u.status === 'suspended' ? 'Activate' : 'Suspend'}</button>
-            ${u.id !== 'admin-primary-001' ? `<button class="btn btn-sm btn-danger" onclick="deleteUser('${esc(u.id)}')">Del</button>` : ''}
+            <button class="btn btn-sm btn-cyan" onclick="openProductModal('${esc(p.id)}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteProduct('${esc(p.id)}')">Delete</button>
           </td>
-        </tr>
-      `).join('');
+        </tr>`).join('');
     }
 
-    document.getElementById('player-register-form').addEventListener('submit', async (e) => {
+    function openProductModal(id = '') {
+      const p = id ? cache.products.find(x => x.id === id) : null;
+      document.getElementById('p-modal-title').textContent = p ? 'Edit Shop Product' : 'Add New Shop Product';
+      document.getElementById('p-id').value = p ? p.id : '';
+      document.getElementById('p-title').value = p ? (p.title || p.name || '') : '';
+      document.getElementById('p-brand').value = p ? (p.brand || '') : '';
+      document.getElementById('p-category').value = p ? (p.category || 'Accessories') : 'Accessories';
+      document.getElementById('p-price').value = p ? Number(p.price ?? p.priceBDT ?? 0) : '';
+      document.getElementById('p-oldPrice').value = p ? Number(p.oldPrice ?? 0) : '';
+      document.getElementById('p-stock').value = p ? Number(p.stock ?? p.stockCount ?? 10) : 10;
+      document.getElementById('p-badge').value = p ? (p.badge || 'NEW') : 'NEW';
+      document.getElementById('p-warranty').value = p ? (p.warranty || '1 Year Official Warranty') : '1 Year Official Warranty';
+      document.getElementById('p-imageUrl').value = p ? (p.image || p.imageUrl || '') : '/img/shop/aula-f75-tkl.webp';
+      document.getElementById('p-specs').value = p ? (Array.isArray(p.specs) ? p.specs.join(', ') : (p.spec || '')) : '';
+      document.getElementById('p-description').value = p ? (p.description || '') : '';
+      setPreview('prev-p-imageUrl', document.getElementById('p-imageUrl').value);
+      openModal('modal-product');
+    }
+
+    async function saveProduct(e) {
       e.preventDefault();
+      const id = document.getElementById('p-id').value;
+      const body = {
+        title: document.getElementById('p-title').value.trim(),
+        brand: document.getElementById('p-brand').value.trim(),
+        category: document.getElementById('p-category').value,
+        price: Number(document.getElementById('p-price').value) || 0,
+        oldPrice: Number(document.getElementById('p-oldPrice').value) || 0,
+        stock: Number(document.getElementById('p-stock').value) || 0,
+        badge: document.getElementById('p-badge').value.trim(),
+        warranty: document.getElementById('p-warranty').value.trim(),
+        imageUrl: document.getElementById('p-imageUrl').value.trim(),
+        specs: document.getElementById('p-specs').value,
+        description: document.getElementById('p-description').value.trim()
+      };
       try {
-        const payload = {
-          ign: document.getElementById('p-ign').value.trim(),
-          displayName: document.getElementById('p-name').value.trim(),
-          email: document.getElementById('p-email').value.trim(),
-          phone: document.getElementById('p-phone').value.trim(),
-          password: document.getElementById('p-pass').value,
-          role: document.getElementById('p-role').value,
-          teamName: document.getElementById('p-team').value.trim(),
-          gameFocus: document.getElementById('p-game').value,
-          walletBDT: Number(document.getElementById('p-wallet').value || 0)
+        await api(id ? '/admin/products/' + encodeURIComponent(id) : '/admin/products', {
+          method: id ? 'PUT' : 'POST',
+          body: JSON.stringify(body)
+        });
+        closeModal('modal-product');
+        toast(id ? 'Product updated & synced to Shop!' : 'Product added & synced to Shop!');
+        await refreshAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Delete this product from the live Shop?')) return;
+      try {
+        await api('/admin/products/' + encodeURIComponent(id), { method: 'DELETE' });
+        toast('Product deleted from Shop!');
+        await refreshAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    function renderOrdersTable() {
+      document.getElementById('orders-count-badge').textContent = cache.orders.length + ' ORDERS';
+      const tb = document.getElementById('orders-tbody');
+      if (!cache.orders.length) { tb.innerHTML = '<tr><td colspan="6" class="empty-msg">No customer orders yet.</td></tr>'; return; }
+      tb.innerHTML = cache.orders.map(o => `
+        <tr>
+          <td style="font-family:'JetBrains Mono',monospace;">${esc(o.id)}</td>
+          <td>${esc(o.productName || '')} (×${esc(o.quantity || 1)})</td>
+          <td>${esc(o.customerName || '')}<div style="font-size:0.72rem; color:#94a3b8;">${esc(o.customerPhone || '')}</div></td>
+          <td style="font-family:'JetBrains Mono',monospace; color:#6ee7b7;">৳${Number(o.totalBDT || 0).toLocaleString('en-IN')}</td>
+          <td>${esc(o.paymentMethod || '')}</td>
+          <td>
+            <select class="form-control" style="padding:4px 8px; font-size:0.74rem;" onchange="updateOrderStatus('${esc(o.id)}', this.value)">
+              ${['confirmed','processing','shipped','delivered','cancelled'].map(s => `<option value="${s}" ${o.status===s?'selected':''}>${s.toUpperCase()}</option>`).join('')}
+            </select>
+          </td>
+        </tr>`).join('');
+    }
+
+    async function updateOrderStatus(id, status) {
+      try {
+        await api('/admin/orders/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ status }) });
+        toast('Order status updated!');
+      } catch (err) { toast(err.message, true); }
+    }
+
+    /* ─── SITE CONFIG CMS ─── */
+    function populateSiteConfig(cfg) {
+      const b = cfg.brand || {}, h = cfg.hero || {}, s = cfg.sections || {}, p = cfg.pages || {};
+      document.getElementById('cfg-siteName').value = b.siteName || '';
+      document.getElementById('cfg-navbarLogoUrl').value = b.navbarLogoUrl || '/img/logo.png';
+      document.getElementById('cfg-footerLogoUrl').value = b.footerLogoUrl || '/img/logo.png';
+      document.getElementById('cfg-footerTagline').value = b.footerTagline || '';
+      setPreview('prev-navbarLogoUrl', b.navbarLogoUrl || '/img/logo.png');
+      setPreview('prev-footerLogoUrl', b.footerLogoUrl || '/img/logo.png');
+      if (b.navbarLogoUrl) document.getElementById('header-logo').src = b.navbarLogoUrl;
+
+      document.getElementById('cfg-hero-eyebrow').value = h.eyebrow || '';
+      document.getElementById('cfg-hero-headline').value = h.headline || '';
+      document.getElementById('cfg-hero-subtitle').value = h.subtitle || '';
+      document.getElementById('cfg-hero-cta1').value = h.primaryCtaText || '';
+      document.getElementById('cfg-hero-cta2').value = h.secondaryCtaText || '';
+      document.getElementById('cfg-heroBannerUrl').value = h.heroBannerUrl || '';
+      setPreview('prev-heroBannerUrl', h.heroBannerUrl || '');
+
+      document.getElementById('cfg-sec-trusted').value = s.trustedBrandsTitle || '';
+      document.getElementById('cfg-sec-partnersEye').value = s.partnersEyebrow || '';
+      document.getElementById('cfg-sec-partnersTitle').value = s.partnersTitle || '';
+      document.getElementById('cfg-sec-partnersSub').value = s.partnersSubtitle || '';
+      document.getElementById('cfg-sec-newsTitle').value = s.newsroomTitle || '';
+      document.getElementById('cfg-sec-shopTitle').value = s.shopPromoTitle || '';
+      document.getElementById('cfg-ticker').value = Array.isArray(cfg.tickerItems) ? cfg.tickerItems.join('\n') : '';
+
+      document.getElementById('cfg-pg-aboutTitle').value = p.aboutTitle || '';
+      document.getElementById('cfg-pg-tournamentsTitle').value = p.tournamentsTitle || '';
+      document.getElementById('cfg-pg-communityTitle').value = p.communityTitle || '';
+      document.getElementById('cfg-pg-workTitle').value = p.workTitle || '';
+      document.getElementById('cfg-pg-contactEmail').value = p.contactEmail || '';
+      document.getElementById('cfg-pg-contactPhone').value = p.contactPhone || '';
+      document.getElementById('cfg-pg-facebookUrl').value = p.facebookUrl || '';
+      document.getElementById('cfg-pg-discordUrl').value = p.discordUrl || '';
+    }
+
+    async function saveSiteConfig() {
+      try {
+        const body = {
+          brand: {
+            siteName: document.getElementById('cfg-siteName').value.trim(),
+            navbarLogoUrl: document.getElementById('cfg-navbarLogoUrl').value.trim(),
+            footerLogoUrl: document.getElementById('cfg-footerLogoUrl').value.trim(),
+            footerTagline: document.getElementById('cfg-footerTagline').value.trim()
+          },
+          hero: {
+            eyebrow: document.getElementById('cfg-hero-eyebrow').value.trim(),
+            headline: document.getElementById('cfg-hero-headline').value.trim(),
+            subtitle: document.getElementById('cfg-hero-subtitle').value.trim(),
+            primaryCtaText: document.getElementById('cfg-hero-cta1').value.trim(),
+            secondaryCtaText: document.getElementById('cfg-hero-cta2').value.trim(),
+            heroBannerUrl: document.getElementById('cfg-heroBannerUrl').value.trim()
+          },
+          sections: {
+            trustedBrandsTitle: document.getElementById('cfg-sec-trusted').value.trim(),
+            partnersEyebrow: document.getElementById('cfg-sec-partnersEye').value.trim(),
+            partnersTitle: document.getElementById('cfg-sec-partnersTitle').value.trim(),
+            partnersSubtitle: document.getElementById('cfg-sec-partnersSub').value.trim(),
+            newsroomTitle: document.getElementById('cfg-sec-newsTitle').value.trim(),
+            shopPromoTitle: document.getElementById('cfg-sec-shopTitle').value.trim()
+          },
+          tickerItems: document.getElementById('cfg-ticker').value.split('\n').map(s => s.trim()).filter(Boolean),
+          pages: {
+            aboutTitle: document.getElementById('cfg-pg-aboutTitle').value.trim(),
+            tournamentsTitle: document.getElementById('cfg-pg-tournamentsTitle').value.trim(),
+            communityTitle: document.getElementById('cfg-pg-communityTitle').value.trim(),
+            workTitle: document.getElementById('cfg-pg-workTitle').value.trim(),
+            contactEmail: document.getElementById('cfg-pg-contactEmail').value.trim(),
+            contactPhone: document.getElementById('cfg-pg-contactPhone').value.trim(),
+            facebookUrl: document.getElementById('cfg-pg-facebookUrl').value.trim(),
+            discordUrl: document.getElementById('cfg-pg-discordUrl').value.trim()
+          }
         };
-        const res = await apiFetch('/api/admin/users', { method: 'POST', body: JSON.stringify(payload) });
-        showToast('✅ ' + res.message);
-        e.target.reset();
-        loadUsers();
-        loadOverview();
-      } catch (err) { showToast('❌ ' + err.message, true); }
-    });
-
-    function openEditUserModal(id) {
-      const u = cachedUsers.find(x => x.id === id);
-      if (!u) return;
-      document.getElementById('modal-title').textContent = `Edit Gamer: ${u.ign}`;
-      document.getElementById('modal-body').innerHTML = `
-        <form onsubmit="saveUserEdit(event, '${esc(u.id)}')">
-          <div class="grid-2">
-            <div class="form-group"><label>IGN</label><input id="eu-ign" class="form-control" value="${esc(u.ign)}" required></div>
-            <div class="form-group"><label>Display Name</label><input id="eu-name" class="form-control" value="${esc(u.displayName)}"></div>
-            <div class="form-group"><label>Team / Clan</label><input id="eu-team" class="form-control" value="${esc(u.teamName || '')}"></div>
-            <div class="form-group"><label>Wallet (BDT)</label><input type="number" id="eu-wallet" class="form-control" value="${Math.round((u.walletBalanceMinor || 0)/100)}"></div>
-            <div class="form-group"><label>Role</label>
-              <select id="eu-role" class="form-control">
-                <option value="player" ${u.role==='player'?'selected':''}>Player</option>
-                <option value="pro" ${u.role==='pro'?'selected':''}>Pro</option>
-                <option value="organizer" ${u.role==='organizer'?'selected':''}>Organizer</option>
-                <option value="moderator" ${u.role==='moderator'?'selected':''}>Moderator</option>
-                <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Primary Game</label><input id="eu-game" class="form-control" value="${esc(u.gameFocus || 'Free Fire')}"></div>
-          </div>
-          <button type="submit" class="btn btn-primary">💾 Save Changes</button>
-        </form>
-      `;
-      document.getElementById('edit-modal').classList.add('open');
+        const res = await api('/admin/site-config', { method: 'PUT', body: JSON.stringify(body) });
+        cache.siteConfig = res.config || body;
+        populateSiteConfig(cache.siteConfig);
+        toast('All site writings, logos, banners & pages published live!');
+      } catch (err) { toast(err.message, true); }
     }
 
-    async function saveUserEdit(e, id) {
-      e.preventDefault();
+    /* ─── CMS SECTIONS CRUD ─── */
+    function selectCmsSection(sec, btn) {
+      cache.activeCmsSec = sec;
+      document.querySelectorAll('#cms-section-tabs .chip-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('cms-sec-title').textContent = CMS_LABELS[sec] || sec;
+      loadCmsSection(sec);
+    }
+
+    async function loadCmsSection(sec) {
       try {
-        await apiFetch(`/api/admin/users/${id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({
-            ign: document.getElementById('eu-ign').value.trim(),
-            displayName: document.getElementById('eu-name').value.trim(),
-            teamName: document.getElementById('eu-team').value.trim(),
-            walletBDT: Number(document.getElementById('eu-wallet').value || 0),
-            role: document.getElementById('eu-role').value,
-            gameFocus: document.getElementById('eu-game').value.trim()
-          })
-        });
-        closeModal();
-        showToast('✅ Player updated!');
-        loadUsers();
-      } catch (err) { showToast('❌ ' + err.message, true); }
+        const res = await api('/admin/content/' + encodeURIComponent(sec));
+        cache.cms[sec] = res.items || [];
+        renderCmsTable();
+      } catch (err) { toast(err.message, true); }
     }
 
-    async function toggleUserStatus(id, status) {
-      try {
-        await apiFetch(`/api/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
-        showToast(`✅ User marked ${status}`);
-        loadUsers();
-      } catch (err) { showToast('❌ ' + err.message, true); }
-    }
-
-    async function deleteUser(id) {
-      if (!confirm('Remove this gamer account?')) return;
-      try {
-        await apiFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
-        showToast('🗑️ User removed.');
-        loadUsers();
-        loadOverview();
-      } catch (err) { showToast('❌ ' + err.message, true); }
-    }
-
-    async function loadRegistrations() {
-      const res = await apiFetch('/api/admin/registrations');
-      const regs = res.registrations || [];
-      document.getElementById('registrations-tbody').innerHTML = regs.length
-        ? regs.map(r => `<tr><td>${esc(r.tournamentTitle || r.tournamentId)}</td><td><strong>${esc(r.teamName || 'Solo')}</strong></td><td>${esc(r.captain || '—')}</td><td>${esc(r.gameId || '—')}</td><td>${r.registeredAt ? esc(new Date(r.registeredAt).toLocaleDateString()) : '—'}</td></tr>`).join('')
-        : '<tr><td colspan="5" style="color:var(--text-muted);text-align:center;">No live registrations recorded in current session yet.</td></tr>';
-    }
-
-    // MATCHES & ROOMS
-    document.getElementById('dispatch-room-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const res = await apiFetch('/api/admin/matches/dispatch-room', {
-          method: 'POST',
-          body: JSON.stringify({
-            matchId: document.getElementById('disp-match-id').value.trim(),
-            roomCode: document.getElementById('disp-room-code').value.trim(),
-            roomPassword: document.getElementById('disp-room-pass').value.trim()
-          })
-        });
-        showToast('✅ ' + res.message);
-      } catch (err) { showToast('❌ ' + err.message, true); }
-    });
-
-    async function loadMatchesAndQueues() {
-      const [subs, disps] = await Promise.all([
-        apiFetch('/api/admin/submissions'),
-        apiFetch('/api/admin/disputes')
-      ]);
-      document.getElementById('submissions-list').innerHTML = subs.map(s => `
-        <div class="queue-item">
-          <div class="queue-item-header">
-            <strong>Match: ${esc(s.matchId)} · ${esc(s.submittedBy)} (${esc(s.scoreReported)})</strong>
-            <span class="badge ${s.status === 'verified' ? 'b-green' : (s.status === 'disputed' ? 'b-red' : 'b-amber')}">${esc(s.status)}</span>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;">
-            <a href="${esc(s.proofUrl)}" target="_blank" style="color:var(--accent-cyan);font-size:0.78rem;">View Proof Screenshot ↗</a>
-            <div style="display:flex;gap:6px;">
-              <button class="btn btn-sm btn-primary" onclick="approveSub('${esc(s.id)}')">Approve</button>
-              <button class="btn btn-sm btn-danger" onclick="rejectSub('${esc(s.id)}')">Reject</button>
-            </div>
-          </div>
-        </div>
-      `).join('') || '<div style="color:var(--text-muted);">No submissions.</div>';
-
-      document.getElementById('disputes-list').innerHTML = disps.map(d => `
-        <div class="queue-item">
-          <div class="queue-item-header">
-            <strong>Match: ${esc(d.matchId)} · ${esc(d.raisedBy || d.reportedBy || 'Player')}</strong>
-            <span class="badge ${d.status === 'resolved' ? 'b-green' : 'b-red'}">${esc(d.status)}</span>
-          </div>
-          <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px;">${esc(d.reason)}</div>
-          ${d.status !== 'resolved' ? `<button class="btn btn-sm btn-primary" onclick="resolveDispute('${esc(d.id)}')">Mark Resolved</button>` : ''}
-        </div>
-      `).join('') || '<div style="color:var(--text-muted);">No open disputes.</div>';
-    }
-
-    async function approveSub(id) {
-      try {
-        await apiFetch(`/api/admin/submissions/${id}/approve`, { method: 'POST' });
-        showToast('✅ Approved');
-        loadMatchesAndQueues();
-        loadOverview();
-      } catch (err) { showToast('❌ ' + err.message, true); }
-    }
-    async function rejectSub(id) {
-      try {
-        await apiFetch(`/api/admin/submissions/${id}/reject`, { method: 'POST' });
-        showToast('⚠️ Marked disputed');
-        loadMatchesAndQueues();
-        loadOverview();
-      } catch (err) { showToast('❌ ' + err.message, true); }
-    }
-    async function resolveDispute(id) {
-      try {
-        await apiFetch(`/api/admin/disputes/${id}/resolve`, { method: 'POST', body: JSON.stringify({ status: 'resolved' }) });
-        showToast('✅ Dispute resolved');
-        loadMatchesAndQueues();
-        loadOverview();
-      } catch (err) { showToast('❌ ' + err.message, true); }
-    }
-
-    // CMS: SITE LOGOS, WRITINGS & SECTIONS
-    async function loadSiteConfig() {
-      const res = await apiFetch('/api/admin/site-config');
-      const c = res.config || {};
-      document.getElementById('cms-site-name').value = c.brand?.siteName || '';
-      document.getElementById('cms-nav-logo').value = c.brand?.navbarLogoUrl || '';
-      document.getElementById('prev-nav-logo').src = c.brand?.navbarLogoUrl || '/img/logo.png';
-      document.getElementById('cms-foot-logo').value = c.brand?.footerLogoUrl || '';
-      document.getElementById('prev-foot-logo').src = c.brand?.footerLogoUrl || '/img/logo.png';
-      document.getElementById('cms-footer-tag').value = c.brand?.footerTagline || '';
-      document.getElementById('cms-hero-eyebrow').value = c.hero?.eyebrow || '';
-      document.getElementById('cms-hero-headline').value = c.hero?.headline || '';
-      document.getElementById('cms-hero-sub').value = c.hero?.subtitle || '';
-      document.getElementById('cms-hero-cta1').value = c.hero?.primaryCtaText || '';
-      document.getElementById('cms-hero-cta2').value = c.hero?.secondaryCtaText || '';
-      document.getElementById('cms-hero-banner').value = c.hero?.heroBannerUrl || '';
-      document.getElementById('prev-hero-banner').src = c.hero?.heroBannerUrl || '/img/gallery/arena-stage.jpg';
-      document.getElementById('cms-sec-brands').value = c.sections?.trustedBrandsTitle || '';
-      document.getElementById('cms-sec-partners').value = c.sections?.partnersTitle || '';
-      document.getElementById('cms-sec-partners-eyebrow').value = c.sections?.partnersEyebrow || '';
-      document.getElementById('cms-sec-partners-sub').value = c.sections?.partnersSubtitle || '';
-      document.getElementById('cms-ticker').value = (c.tickerItems || []).join('\n');
-    }
-
-    document.getElementById('site-brand-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        await apiFetch('/api/admin/site-config', {
-          method: 'PUT',
-          body: JSON.stringify({
-            brand: {
-              siteName: document.getElementById('cms-site-name').value.trim(),
-              navbarLogoUrl: document.getElementById('cms-nav-logo').value.trim(),
-              footerLogoUrl: document.getElementById('cms-foot-logo').value.trim(),
-              footerTagline: document.getElementById('cms-footer-tag').value.trim()
-            }
-          })
-        });
-        syncImgPreview('cms-nav-logo', 'prev-nav-logo');
-        syncImgPreview('cms-foot-logo', 'prev-foot-logo');
-        notifyCmsUpdated();
-        showToast('✅ Brand logos & footer updated!');
-      } catch (err) { showToast('❌ ' + err.message, true); }
-    });
-
-    document.getElementById('site-hero-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        await apiFetch('/api/admin/site-config', {
-          method: 'PUT',
-          body: JSON.stringify({
-            hero: {
-              eyebrow: document.getElementById('cms-hero-eyebrow').value.trim(),
-              headline: document.getElementById('cms-hero-headline').value.trim(),
-              subtitle: document.getElementById('cms-hero-sub').value.trim(),
-              primaryCtaText: document.getElementById('cms-hero-cta1').value.trim(),
-              secondaryCtaText: document.getElementById('cms-hero-cta2').value.trim(),
-              heroBannerUrl: document.getElementById('cms-hero-banner').value.trim()
-            },
-            sections: {
-              trustedBrandsTitle: document.getElementById('cms-sec-brands').value.trim(),
-              partnersTitle: document.getElementById('cms-sec-partners').value.trim(),
-              partnersEyebrow: document.getElementById('cms-sec-partners-eyebrow').value.trim(),
-              partnersSubtitle: document.getElementById('cms-sec-partners-sub').value.trim()
-            },
-            tickerItems: document.getElementById('cms-ticker').value.split('\n').map(s => s.trim()).filter(Boolean)
-          })
-        });
-        syncImgPreview('cms-hero-banner', 'prev-hero-banner');
-        notifyCmsUpdated();
-        showToast('✅ Hero, section titles & ticker updated!');
-      } catch (err) { showToast('❌ ' + err.message, true); }
-    });
-
-    async function loadCmsSection(sec, tabBtn) {
-      currentCmsSection = sec;
-      if (tabBtn) {
-        document.querySelectorAll('.cms-tab').forEach(b => b.classList.remove('active'));
-        tabBtn.classList.add('active');
-      }
-      const res = await apiFetch(`/api/admin/content/${sec}`);
-      currentCmsItems = res.items || [];
-      document.getElementById('cms-items-tbody').innerHTML = currentCmsItems.map(item => {
-        const key = item.id || item.slug;
-        const img = item.logoUrl || item.iconUrl || item.gameIconUrl || item.imageUrl || item.avatarUrl || item.bannerUrl || '/img/esbd-logo-512.png';
-        const title = item.name || item.title || item.id;
-        const subMeta = item.year || item.handle || item.members || item.platform || item.shortName || item.gameId || '';
-        const detail = item.blurb || item.description || item.summary || item.excerpt || item.bio || item.category || item.role || item.tag || item.rules || '';
+    function renderCmsTable() {
+      const sec = cache.activeCmsSec;
+      const q = (document.getElementById('cms-search').value || '').toLowerCase();
+      const items = (cache.cms[sec] || []).filter(it => JSON.stringify(it).toLowerCase().includes(q));
+      const tb = document.getElementById('cms-tbody');
+      if (!items.length) { tb.innerHTML = '<tr><td colspan="5" class="empty-msg">No items found in this section.</td></tr>'; return; }
+      tb.innerHTML = items.map(it => {
+        const img = it.imageUrl || it.logoUrl || it.avatarUrl || it.bannerUrl || it.gameIconUrl || '/img/logo.png';
+        const title = it.title || it.name || it.caption || it.displayName || it.id;
+        const sub = it.category || it.role || it.tag || it.genre || it.year || it.platform || '';
+        const link = it.link || it.website || it.url || (it.location || '');
         return `
           <tr>
-            <td><img class="thumb-sm" src="${esc(img)}" onerror="this.src='/img/esbd-logo-512.png'"></td>
-            <td><strong>${esc(title)}</strong><div style="font-size:0.72rem;color:var(--accent-cyan);">${esc(subMeta)}</div></td>
-            <td style="max-width:420px;font-size:0.8rem;color:var(--text-muted);">${esc(String(detail).slice(0, 140))}</td>
+            <td><img src="${esc(img)}" class="thumb ${sec==='clients'?'thumb-contain':''}" alt="" /></td>
+            <td><strong>${esc(title)}</strong><div style="font-size:0.7rem; color:#94a3b8;">${esc(it.id || '')}</div></td>
+            <td><span class="badge b-cyan">${esc(sub || sec)}</span></td>
+            <td style="font-size:0.75rem; color:#cbd5e1; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(link)}</td>
             <td style="white-space:nowrap;">
-              <button class="btn btn-sm btn-outline" onclick="openCmsItemModal('${esc(key)}')">Edit</button>
-              <button class="btn btn-sm btn-danger" onclick="deleteCmsItem('${esc(key)}')">Del</button>
+              <button class="btn btn-sm btn-cyan" onclick="openContentModal('${esc(it.id || it.slug)}')">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteCmsItem('${esc(it.id || it.slug)}')">Delete</button>
             </td>
-          </tr>
-        `;
+          </tr>`;
       }).join('');
     }
 
-    function openCmsItemModal(itemId = '') {
-      const item = itemId ? currentCmsItems.find(x => (x.id || x.slug) === itemId) : null;
-      const sec = currentCmsSection;
-      document.getElementById('modal-title').textContent = item ? `Edit ${sec} item` : `Add new ${sec} item`;
-
-      const imgVal = item ? (item.iconUrl || item.gameIconUrl || item.logoUrl || item.imageUrl || item.avatarUrl || '') : '';
-      const bannerVal = item ? (item.bannerUrl || '') : '';
-      const titleVal = item ? (item.title || item.name || '') : '';
-      const subVal = item ? (item.category || item.role || item.tag || item.genre || item.location || '') : '';
-      const extraVal = item
-        ? (item.websiteUrl || item.year || item.handle || item.platform || item.author || item.link || '')
-        : '';
-      const extra2Val = item
-        ? (item.members || item.followersDisplay || item.shortName || item.eventName || '')
-        : '';
-      const descVal = item ? (item.blurb || item.description || item.summary || item.excerpt || item.bio || item.rules || '') : '';
-
-      const extraLabel = {
-        clients: 'Website URL',
-        milestones: 'Year (e.g. 2026)',
-        gallery: 'Event Name / Tag',
-        influencers: 'Handle (e.g. @itzkabbo)',
-        news: 'Author',
-        staff: 'Role / Title',
-        communities: 'Platform / Hub Subtitle',
-        games: 'Platform (PC / Mobile / Cross-Platform)'
-      }[sec] || 'Extra Tag / Link';
-
-      const extra2Label = {
-        communities: 'Members Display (e.g. 500K+)',
-        influencers: 'Followers Display (e.g. 4.2M)',
-        games: 'Short Name (e.g. MLBB)',
-        milestones: 'Location (e.g. Dhaka, Bangladesh)',
-        news: 'Game Title (e.g. Valorant)'
-      }[sec] || '';
-
-      document.getElementById('modal-body').innerHTML = `
-        <form onsubmit="saveCmsItem(event, '${esc(itemId)}')">
-          <div class="form-group"><label>Title / Name *</label><input id="cm-title" class="form-control" value="${esc(titleVal)}" required></div>
-          <div class="grid-2" style="margin-bottom:0;">
-            <div class="form-group"><label>Category / Genre / Tag</label><input id="cm-sub" class="form-control" value="${esc(subVal)}"></div>
-            <div class="form-group"><label>${esc(extraLabel)}</label><input id="cm-extra" class="form-control" value="${esc(extraVal)}"></div>
-          </div>
-          ${extra2Label ? `<div class="form-group"><label>${esc(extra2Label)}</label><input id="cm-extra2" class="form-control" value="${esc(extra2Val)}"></div>` : ''}
-          <div class="form-group">
-            <label>Primary Image / Game Logo / Avatar URL (or Upload)</label>
-            <div class="upload-row">
-              <img id="cm-prev" class="img-preview-box" src="${esc(imgVal || '/img/esbd-logo-512.png')}" alt="">
-              <input id="cm-img" class="form-control" value="${esc(imgVal)}" oninput="syncImgPreview('cm-img','cm-prev')">
-              <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 'cm-img', '${esc(sec)}', 'cm-prev')"></label>
-            </div>
-          </div>
-          ${sec === 'games' ? `
-          <div class="form-group">
-            <label>Banner Artwork URL (or Upload)</label>
-            <div class="upload-row">
-              <img id="cm-banner-prev" class="img-preview-box" src="${esc(bannerVal || imgVal || '/img/esbd-logo-512.png')}" alt="">
-              <input id="cm-banner" class="form-control" value="${esc(bannerVal)}" oninput="syncImgPreview('cm-banner','cm-banner-prev')">
-              <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 'cm-banner', 'games', 'cm-banner-prev')"></label>
-            </div>
-          </div>` : ''}
-          ${sec === 'staff' ? `
-          <div class="form-group">
-            <label>Full Portfolio Poster Image URL (or Upload — used in Founder Modal)</label>
-            <div class="upload-row">
-              <img id="cm-poster-prev" class="img-preview-box" src="${esc((item && item.portfolioImageUrl) || imgVal || '/img/esbd-logo-512.png')}" alt="">
-              <input id="cm-poster" class="form-control" value="${esc((item && item.portfolioImageUrl) || '')}" oninput="syncImgPreview('cm-poster','cm-poster-prev')">
-              <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">Upload<input type="file" accept="image/*" onchange="handleFileUpload(this, 'cm-poster', 'team', 'cm-poster-prev')"></label>
-            </div>
-          </div>
-          <div class="grid-3" style="margin-bottom:0;">
-            <div class="form-group"><label>Phone</label><input id="cm-phone" class="form-control" value="${esc((item && item.phone) || '')}" placeholder="+880 1892 575999"></div>
-            <div class="form-group"><label>Email</label><input id="cm-email" class="form-control" value="${esc((item && item.email) || '')}" placeholder="sumit@e-sportsbd.com"></div>
-            <div class="form-group"><label>Location</label><input id="cm-location" class="form-control" value="${esc((item && item.location) || '')}" placeholder="Dhaka, Bangladesh"></div>
-          </div>
-          <div class="grid-2" style="margin-bottom:0;">
-            <div class="form-group"><label>Facebook URL</label><input id="cm-soc-fb" class="form-control" value="${esc((item && item.socials && item.socials.facebook) || '')}"></div>
-            <div class="form-group"><label>Facebook Group URL</label><input id="cm-soc-fbg" class="form-control" value="${esc((item && item.socials && item.socials.facebookGroup) || '')}"></div>
-            <div class="form-group"><label>Instagram URL</label><input id="cm-soc-ig" class="form-control" value="${esc((item && item.socials && item.socials.instagram) || '')}"></div>
-            <div class="form-group"><label>LinkedIn URL</label><input id="cm-soc-in" class="form-control" value="${esc((item && item.socials && item.socials.linkedin) || '')}"></div>
-            <div class="form-group"><label>YouTube URL</label><input id="cm-soc-yt" class="form-control" value="${esc((item && item.socials && item.socials.youtube) || '')}"></div>
-            <div class="form-group"><label>Discord URL</label><input id="cm-soc-dc" class="form-control" value="${esc((item && item.socials && item.socials.discord) || '')}"></div>
-          </div>` : ''}
-          <div class="form-group"><label>Writings / Bio / Description / Rules</label><textarea id="cm-desc" class="form-control">${esc(descVal)}</textarea></div>
-          <button type="submit" class="btn btn-primary">💾 Save Section Item</button>
-        </form>
-      `;
-      document.getElementById('edit-modal').classList.add('open');
+    function openContentModal(id = '') {
+      const sec = cache.activeCmsSec;
+      const it = id ? (cache.cms[sec] || []).find(x => x.id === id || x.slug === id) : null;
+      document.getElementById('cms-modal-title').textContent = (it ? 'Edit ' : 'Add ') + (CMS_LABELS[sec] || sec);
+      document.getElementById('c-id').value = it ? (it.id || it.slug || '') : '';
+      document.getElementById('c-title').value = it ? (it.title || it.name || it.caption || '') : '';
+      document.getElementById('c-category').value = it ? (it.category || it.role || it.tag || it.genre || '') : '';
+      document.getElementById('c-sub').value = it ? (it.year || it.members || it.platform || it.location || it.gameTitle || '') : '';
+      document.getElementById('c-link').value = it ? (it.link || it.website || it.url || '') : '';
+      const img = it ? (it.imageUrl || it.logoUrl || it.avatarUrl || it.bannerUrl || it.gameIconUrl || '') : '';
+      document.getElementById('c-imageUrl').value = img;
+      document.getElementById('c-desc').value = it ? (it.description || it.bio || it.summary || it.blurb || it.excerpt || '') : '';
+      setPreview('prev-c-imageUrl', img);
+      openModal('modal-cms');
     }
 
-    async function saveCmsItem(e, itemId) {
+    async function saveCmsItem(e) {
       e.preventDefault();
-      const sec = currentCmsSection;
-      const title = document.getElementById('cm-title').value.trim();
-      const sub = document.getElementById('cm-sub').value.trim();
-      const extra = document.getElementById('cm-extra').value.trim();
-      const extra2El = document.getElementById('cm-extra2');
-      const extra2 = extra2El ? extra2El.value.trim() : '';
-      const img = document.getElementById('cm-img').value.trim();
-      const bannerEl = document.getElementById('cm-banner');
-      const desc = document.getElementById('cm-desc').value.trim();
+      const sec = cache.activeCmsSec;
+      const id = document.getElementById('c-id').value;
+      const title = document.getElementById('c-title').value.trim();
+      const cat = document.getElementById('c-category').value.trim();
+      const sub = document.getElementById('c-sub').value.trim();
+      const link = document.getElementById('c-link').value.trim();
+      const img = document.getElementById('c-imageUrl').value.trim();
+      const desc = document.getElementById('c-desc').value.trim();
 
-      let payload = {};
-      if (sec === 'clients') {
-        payload = { name: title, category: sub, websiteUrl: extra, logoUrl: img };
-      } else if (sec === 'games') {
-        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        payload = {
-          slug: itemId || slug,
-          title,
-          name: title,
-          shortName: extra2 || title,
-          genre: sub || 'Esports',
-          platform: extra || 'PC / Mobile',
-          iconUrl: img,
-          bannerUrl: (bannerEl && bannerEl.value.trim()) || img,
-          rules: desc
-        };
-      } else if (sec === 'milestones') {
-        payload = { title, category: sub, year: extra, location: extra2, imageUrl: img, blurb: desc, description: desc };
-      } else if (sec === 'gallery') {
-        payload = { caption: title, title, category: sub, tag: extra, eventName: extra, imageUrl: img };
-      } else if (sec === 'influencers') {
-        payload = { name: title, category: sub || 'macro', handle: extra, followersDisplay: extra2, avatarUrl: img, imageUrl: img };
-      } else if (sec === 'news') {
-        payload = { title, category: sub || 'Update', author: extra || 'ESBD Editorial', gameTitle: extra2, imageUrl: img, summary: desc, excerpt: desc, content: desc };
-      } else if (sec === 'staff') {
-        const posterEl = document.getElementById('cm-poster');
-        const phoneEl = document.getElementById('cm-phone');
-        const emailEl = document.getElementById('cm-email');
-        const locEl = document.getElementById('cm-location');
-        const existingStaff = itemId ? currentCmsItems.find(x => (x.id || x.slug) === itemId) : null;
-        const socials = {
-          ...((existingStaff && existingStaff.socials) || {}),
-          facebook: (document.getElementById('cm-soc-fb')?.value || '').trim() || undefined,
-          facebookGroup: (document.getElementById('cm-soc-fbg')?.value || '').trim() || undefined,
-          instagram: (document.getElementById('cm-soc-ig')?.value || '').trim() || undefined,
-          linkedin: (document.getElementById('cm-soc-in')?.value || '').trim() || undefined,
-          youtube: (document.getElementById('cm-soc-yt')?.value || '').trim() || undefined,
-          discord: (document.getElementById('cm-soc-dc')?.value || '').trim() || undefined
-        };
-        payload = {
-          name: title,
-          displayName: title,
-          specialty: sub,
-          division: sub,
-          role: extra || (existingStaff && existingStaff.role) || 'Team',
-          avatarUrl: img,
-          imageUrl: img,
-          portfolioImageUrl: (posterEl && posterEl.value.trim()) || (existingStaff && existingStaff.portfolioImageUrl) || undefined,
-          phone: (phoneEl && phoneEl.value.trim()) || (existingStaff && existingStaff.phone) || undefined,
-          email: (emailEl && emailEl.value.trim()) || (existingStaff && existingStaff.email) || undefined,
-          location: (locEl && locEl.value.trim()) || (existingStaff && existingStaff.location) || undefined,
-          socials,
-          bio: desc
-        };
-      } else if (sec === 'communities') {
-        payload = { name: title, tag: sub, platform: extra || sub, members: extra2 || '10K+', gameIconUrl: img, iconUrl: img, link: desc && desc.startsWith('http') ? desc : undefined };
-      }
-
+      const body = {
+        title, name: title, caption: title,
+        category: cat, role: cat, tag: cat,
+        location: sub, year: sub, members: sub, platform: sub,
+        link, website: link, url: link,
+        imageUrl: img, logoUrl: img, avatarUrl: img, bannerUrl: img, gameIconUrl: img,
+        description: desc, bio: desc, summary: desc, blurb: desc, excerpt: desc
+      };
       try {
-        if (itemId) {
-          await apiFetch(`/api/admin/content/${sec}/${itemId}`, { method: 'PUT', body: JSON.stringify(payload) });
-          showToast('✅ Section item updated!');
-        } else {
-          await apiFetch(`/api/admin/content/${sec}`, { method: 'POST', body: JSON.stringify(payload) });
-          showToast('✅ Added new item to ' + sec);
-        }
-        closeModal();
-        notifyCmsUpdated();
-        loadCmsSection(sec);
-      } catch (err) { showToast('❌ ' + err.message, true); }
+        await api(id ? `/admin/content/${sec}/${encodeURIComponent(id)}` : `/admin/content/${sec}`, {
+          method: id ? 'PUT' : 'POST',
+          body: JSON.stringify(body)
+        });
+        closeModal('modal-cms');
+        toast(`Saved to ${CMS_LABELS[sec] || sec}!`);
+        await loadCmsSection(sec);
+      } catch (err) { toast(err.message, true); }
     }
 
     async function deleteCmsItem(id) {
-      if (!confirm('Delete this item?')) return;
+      if (!confirm('Delete this item permanently?')) return;
       try {
-        await apiFetch(`/api/admin/content/${currentCmsSection}/${id}`, { method: 'DELETE' });
-        showToast('🗑️ Deleted.');
-        notifyCmsUpdated();
-        loadCmsSection(currentCmsSection);
-      } catch (err) { showToast('❌ ' + err.message, true); }
+        await api(`/admin/content/${cache.activeCmsSec}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        toast('Item deleted!');
+        await loadCmsSection(cache.activeCmsSec);
+      } catch (err) { toast(err.message, true); }
     }
 
-    // STREAMS & SETTINGS
-    async function loadStreamsAndSettings() {
-      const [settings, streams] = await Promise.all([
-        apiFetch('/api/admin/settings'),
-        apiFetch('/api/streams')
-      ]);
-      document.getElementById('set-payout').value = settings.payoutGateway || '';
-      document.getElementById('set-anticheat').value = settings.antiCheatEngine || '';
-      document.getElementById('set-maint').checked = !!settings.maintenanceMode;
-      document.getElementById('set-proof').checked = settings.requireScreenshotProof !== false;
-
-      document.getElementById('streams-list').innerHTML = (streams || []).map(s => `
-        <div class="queue-item">
-          <div class="queue-item-header">
-            <strong>${esc(s.title)}</strong>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <span class="badge b-red">${esc(s.status)}</span>
-              <button class="btn btn-sm btn-danger" onclick="delStream('${esc(s.id)}')">Del</button>
-            </div>
-          </div>
-          <div style="font-size:0.78rem;color:var(--text-muted);">${esc(s.gameTitle)} · Caster: ${esc(s.caster)} · Viewers: ${s.viewerCount || 0}</div>
-        </div>
-      `).join('');
+    /* ─── USERS & REGISTRATIONS ─── */
+    function renderUsersTable() {
+      const q = (document.getElementById('user-search').value || '').toLowerCase();
+      const list = cache.users.filter(u => `${u.ign} ${u.displayName} ${u.email} ${u.role}`.toLowerCase().includes(q));
+      const tb = document.getElementById('users-tbody');
+      if (!list.length) { tb.innerHTML = '<tr><td colspan="5" class="empty-msg">No users found.</td></tr>'; return; }
+      tb.innerHTML = list.map(u => `
+        <tr>
+          <td><strong>${esc(u.ign || u.displayName)}</strong><div style="font-size:0.72rem; color:#94a3b8;">${esc(u.displayName || '')}</div></td>
+          <td>${esc(u.email || '')}<div style="font-size:0.72rem; color:#94a3b8;">${esc(u.phone || '')}</div></td>
+          <td><span class="badge ${u.role==='admin'?'b-red':u.role==='organizer'?'b-violet':'b-green'}">${esc(u.role || 'player')}</span></td>
+          <td style="font-family:'JetBrains Mono',monospace;">৳${Math.round((u.walletBalanceMinor || 0)/100).toLocaleString('en-IN')}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-cyan" onclick="openUserModal('${esc(u.id)}')">Edit</button>
+            ${u.id!=='admin-primary-001' ? `<button class="btn btn-sm btn-danger" onclick="deleteUser('${esc(u.id)}')">Delete</button>` : ''}
+          </td>
+        </tr>`).join('');
     }
 
-    document.getElementById('add-stream-form').addEventListener('submit', async (e) => {
+    function openUserModal(id = '') {
+      const u = id ? cache.users.find(x => x.id === id) : null;
+      document.getElementById('u-modal-title').textContent = u ? 'Edit Player / User' : 'Add Player / User';
+      document.getElementById('u-id').value = u ? u.id : '';
+      document.getElementById('u-ign').value = u ? (u.ign || '') : '';
+      document.getElementById('u-name').value = u ? (u.displayName || '') : '';
+      document.getElementById('u-email').value = u ? (u.email || '') : '';
+      document.getElementById('u-phone').value = u ? (u.phone || '') : '';
+      document.getElementById('u-role').value = u ? (u.role || 'player') : 'player';
+      document.getElementById('u-wallet').value = u ? Math.round((u.walletBalanceMinor || 0)/100) : 0;
+      document.getElementById('u-password').value = '';
+      document.getElementById('u-pass-wrap').style.display = u ? 'none' : 'block';
+      openModal('modal-user');
+    }
+
+    async function saveUser(e) {
+      e.preventDefault();
+      const id = document.getElementById('u-id').value;
+      const body = {
+        ign: document.getElementById('u-ign').value.trim(),
+        displayName: document.getElementById('u-name').value.trim(),
+        email: document.getElementById('u-email').value.trim(),
+        phone: document.getElementById('u-phone').value.trim(),
+        role: document.getElementById('u-role').value,
+        walletBalanceMinor: (Number(document.getElementById('u-wallet').value) || 0) * 100
+      };
+      if (!id) body.password = document.getElementById('u-password').value || 'EsbdPlayer@2026';
+      try {
+        await api(id ? '/admin/users/' + encodeURIComponent(id) : '/admin/users', {
+          method: id ? 'PATCH' : 'POST',
+          body: JSON.stringify(body)
+        });
+        closeModal('modal-user');
+        toast(id ? 'User updated!' : 'User created!');
+        await refreshAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function deleteUser(id) {
+      if (!confirm('Delete this user account?')) return;
+      try {
+        await api('/admin/users/' + encodeURIComponent(id), { method: 'DELETE' });
+        toast('User deleted!');
+        await refreshAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    function renderRegsTable() {
+      document.getElementById('reg-count-badge').textContent = cache.registrations.length + ' ENTRIES';
+      const tb = document.getElementById('regs-tbody');
+      if (!cache.registrations.length) { tb.innerHTML = '<tr><td colspan="4" class="empty-msg">No registrations yet.</td></tr>'; return; }
+      tb.innerHTML = cache.registrations.map(r => `
+        <tr>
+          <td>${esc(r.tournamentTitle || r.tournamentId)}</td>
+          <td><strong>${esc(r.teamName || r.playerIgn || 'Team')}</strong></td>
+          <td>${esc(r.contact || r.captainIgn || r.email || '')}</td>
+          <td><span class="badge b-green">${esc(r.status || 'confirmed')}</span></td>
+        </tr>`).join('');
+    }
+
+    /* ─── MATCH OPS ─── */
+    function renderMatchesOps() {
+      document.getElementById('subs-tbody').innerHTML = cache.submissions.length
+        ? cache.submissions.map(s => `<tr><td>${esc(s.matchId)}</td><td>${esc(s.submittedBy)}</td><td>${esc(s.scoreReported)}</td><td><span class="badge b-amber">${esc(s.status)}</span></td><td><button class="btn btn-sm btn-primary" onclick="actSub('${esc(s.id)}','approve')">✓</button> <button class="btn btn-sm btn-danger" onclick="actSub('${esc(s.id)}','reject')">✕</button></td></tr>`).join('')
+        : '<tr><td colspan="5" class="empty-msg">No submissions.</td></tr>';
+
+      document.getElementById('disputes-tbody').innerHTML = cache.disputes.length
+        ? cache.disputes.map(d => `<tr><td>${esc(d.matchId)}</td><td style="font-size:0.75rem;">${esc(d.reason)}</td><td><span class="badge b-red">${esc(d.status)}</span></td><td><button class="btn btn-sm btn-primary" onclick="resolveDispute('${esc(d.id)}')">Resolve</button></td></tr>`).join('')
+        : '<tr><td colspan="4" class="empty-msg">No open disputes.</td></tr>';
+    }
+
+    async function actSub(id, action) {
+      try { await api(`/admin/submissions/${encodeURIComponent(id)}/${action}`, { method: 'POST' }); toast(`Submission ${action}d!`); await refreshAll(); }
+      catch (err) { toast(err.message, true); }
+    }
+    async function resolveDispute(id) {
+      try { await api(`/admin/disputes/${encodeURIComponent(id)}/resolve`, { method: 'POST', body: JSON.stringify({ resolution: 'Resolved by Admin' }) }); toast('Dispute resolved!'); await refreshAll(); }
+      catch (err) { toast(err.message, true); }
+    }
+    async function dispatchRoom(e) {
       e.preventDefault();
       try {
-        await apiFetch('/api/admin/streams', {
+        await api('/admin/matches/dispatch-room', {
           method: 'POST',
           body: JSON.stringify({
-            title: document.getElementById('st-title').value.trim(),
-            caster: document.getElementById('st-caster').value.trim() || 'ESBD Broadcast Desk',
-            streamUrl: document.getElementById('st-url').value.trim()
+            matchId: document.getElementById('rm-matchId').value.trim(),
+            roomCode: document.getElementById('rm-roomCode').value.trim(),
+            roomPassword: document.getElementById('rm-roomPass').value.trim()
+          })
+        });
+        toast('Room credentials AES-256 encrypted & dispatched!');
+      } catch (err) { toast(err.message, true); }
+    }
+
+    /* ─── STREAMS ─── */
+    function renderStreamsTable() {
+      const tb = document.getElementById('streams-tbody');
+      if (!cache.streams.length) { tb.innerHTML = '<tr><td colspan="5" class="empty-msg">No streams found.</td></tr>'; return; }
+      tb.innerHTML = cache.streams.map(s => `
+        <tr>
+          <td><strong>${esc(s.title)}</strong></td>
+          <td>${esc(s.gameTitle || '')}</td>
+          <td><span class="badge b-cyan">${esc(s.type || 'official')}</span></td>
+          <td><span class="badge b-red">${esc(s.status || 'live')}</span></td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteStream('${esc(s.id)}')">Delete</button></td>
+        </tr>`).join('');
+    }
+    async function addStream(e) {
+      e.preventDefault();
+      try {
+        await api('/admin/streams', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: document.getElementById('str-title').value.trim(),
+            gameTitle: document.getElementById('str-game').value.trim(),
+            streamUrl: document.getElementById('str-url').value.trim(),
+            type: 'official', status: 'live'
           })
         });
         e.target.reset();
-        showToast('✅ Live stream published!');
-        loadStreamsAndSettings();
-      } catch (err) { showToast('❌ ' + err.message, true); }
-    });
-
-    async function delStream(id) {
-      try {
-        await apiFetch(`/api/admin/streams/${id}`, { method: 'DELETE' });
-        showToast('🗑️ Stream removed.');
-        loadStreamsAndSettings();
-      } catch (err) { showToast('❌ ' + err.message, true); }
+        toast('Stream added!');
+        await refreshAll();
+      } catch (err) { toast(err.message, true); }
+    }
+    async function deleteStream(id) {
+      try { await api('/admin/streams/' + encodeURIComponent(id), { method: 'DELETE' }); toast('Stream removed!'); await refreshAll(); }
+      catch (err) { toast(err.message, true); }
     }
 
-    document.getElementById('settings-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    /* ─── SETTINGS & MESSAGES ─── */
+    function renderSettings(sets, msgs) {
+      const s = (sets && sets.settings) || sets || {};
+      document.getElementById('set-maintenance').checked = Boolean(s.maintenanceMode);
+      document.getElementById('set-autoBracket').checked = Boolean(s.autoBracketAdvance);
+      document.getElementById('set-proofReq').checked = Boolean(s.requireScreenshotProof);
+      document.getElementById('set-payout').value = s.payoutGateway || '';
+      document.getElementById('set-antiCheat').value = s.antiCheatEngine || '';
+
+      document.getElementById('msgs-tbody').innerHTML = msgs.length
+        ? msgs.map(m => `<tr><td><strong>${esc(m.name || m.email || 'Guest')}</strong></td><td style="font-size:0.78rem;">${esc(m.message || m.subject || '')}</td><td style="font-size:0.72rem; color:#94a3b8;">${esc((m.createdAt||'').slice(0,10))}</td></tr>`).join('')
+        : '<tr><td colspan="3" class="empty-msg">No inbound messages yet.</td></tr>';
+    }
+    async function saveSettings() {
       try {
-        await apiFetch('/api/admin/settings', {
+        await api('/admin/settings', {
           method: 'PUT',
           body: JSON.stringify({
+            maintenanceMode: document.getElementById('set-maintenance').checked,
+            autoBracketAdvance: document.getElementById('set-autoBracket').checked,
+            requireScreenshotProof: document.getElementById('set-proofReq').checked,
             payoutGateway: document.getElementById('set-payout').value.trim(),
-            antiCheatEngine: document.getElementById('set-anticheat').value.trim(),
-            maintenanceMode: document.getElementById('set-maint').checked,
-            requireScreenshotProof: document.getElementById('set-proof').checked
+            antiCheatEngine: document.getElementById('set-antiCheat').value.trim()
           })
         });
-        showToast('✅ Platform settings saved!');
-      } catch (err) { showToast('❌ ' + err.message, true); }
+        toast('Platform settings saved!');
+      } catch (err) { toast(err.message, true); }
+    }
+
+    // Boot
+    document.querySelectorAll('.modal-backdrop').forEach(m => {
+      m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
     });
 
-    verifySession();
+    if (token) {
+      api('/admin/overview').then(() => {
+        showDashboard();
+        refreshAll();
+      }).catch(() => logout());
+    }
   </script>
 </body>
 </html>

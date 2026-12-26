@@ -240,6 +240,44 @@
           ps.textContent = cfg.sections.partnersSubtitle;
         }
       }
+      if (cfg.sections.newsroomTitle) {
+        const nt = document.querySelector('#esbd-newsroom-preview h2');
+        if (nt && nt.textContent !== cfg.sections.newsroomTitle) nt.textContent = cfg.sections.newsroomTitle;
+      }
+      if (cfg.sections.shopPromoTitle) {
+        const st = document.querySelector('#esbd-shop-promo h2');
+        if (st && st.textContent !== cfg.sections.shopPromoTitle) st.textContent = cfg.sections.shopPromoTitle;
+      }
+    }
+
+    if (custom.pages && cfg.pages) {
+      const p = window.location.pathname;
+      const setHeading = (selector, text) => {
+        if (!text) return;
+        const el = document.querySelector(selector);
+        if (el && el.textContent.trim() !== text) el.textContent = text;
+      };
+      if (p.startsWith('/about') || p.startsWith('/team')) {
+        setHeading('#root section h2', cfg.pages.aboutTitle);
+      } else if (p.startsWith('/tournaments')) {
+        setHeading('#root main h1, #root section h1', cfg.pages.tournamentsTitle);
+      } else if (p.startsWith('/communities')) {
+        setHeading('#root main h1, #root section h1', cfg.pages.communityTitle);
+      } else if (p.startsWith('/work')) {
+        setHeading('#root main h1, #root section h1', cfg.pages.workTitle);
+      }
+      if (cfg.pages.contactEmail) {
+        document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
+          a.href = 'mailto:' + cfg.pages.contactEmail;
+          if (a.textContent.includes('@')) a.textContent = cfg.pages.contactEmail;
+        });
+      }
+      if (cfg.pages.contactPhone) {
+        document.querySelectorAll('a[href^="tel:"]').forEach(a => {
+          a.href = 'tel:' + cfg.pages.contactPhone.replace(/[^+\d]/g, '');
+          if (/\+?\d[\d\s-]{6,}/.test(a.textContent)) a.textContent = cfg.pages.contactPhone;
+        });
+      }
     }
 
     if (Array.isArray(cfg.tickerItems) && cfg.tickerItems.length > 0) {

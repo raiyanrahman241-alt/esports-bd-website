@@ -11,7 +11,66 @@ import {
 } from './catalog.js';
 
 const FREE_SHIP_THRESHOLD = 5000;
-const ALL_BUYABLE = [...PRODUCTS, ...DIGITAL_VOUCHERS];
+let liveProducts = [...PRODUCTS];
+let ALL_BUYABLE = [...liveProducts, ...DIGITAL_VOUCHERS];
+
+async function syncProductsFromBackend() {
+  try {
+    const res = await fetch('/api/shop-sync', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || !data.success) return;
+    const deleted = new Set(Array.isArray(data.deletedIds) ? data.deletedIds : []);
+    const backendList = Array.isArray(data.products) ? data.products : [];
+
+    // Start with static catalog.js products filtered by deleted IDs
+    const mergedMap = new Map();
+    for (const p of PRODUCTS) {
+      if (!deleted.has(p.id)) mergedMap.set(p.id, { ...p });
+    }
+    // Apply backend additions/overrides normalized to shop schema
+    for (const bp of backendList) {
+      if (!bp || !bp.id || deleted.has(bp.id)) continue;
+      const existing = mergedMap.get(bp.id) || {};
+      const priceVal = Number(bp.price ?? bp.priceBDT ?? existing.price ?? 0);
+      const oldPriceVal = Number(bp.oldPrice ?? existing.oldPrice ?? 0) || (priceVal ? Math.round(priceVal * 1.1) : 0);
+      const imgVal = bp.image || bp.imageUrl || existing.image || '/img/shop/aula-f75-tkl.webp';
+      const titleVal = bp.title || bp.name || existing.title || 'ESBD Gear';
+      mergedMap.set(bp.id, {
+        ...existing,
+        id: bp.id,
+        title: titleVal,
+        name: titleVal,
+        brand: bp.brand || existing.brand || 'ESBD Official',
+        category: bp.category || existing.category || 'Accessories',
+        price: priceVal,
+        oldPrice: oldPriceVal,
+        badge: bp.badge || existing.badge || 'OFFICIAL',
+        spec: Array.isArray(bp.specs) ? bp.specs.join(' · ') : (bp.spec || existing.spec || 'Tournament Grade'),
+        warranty: bp.warranty || existing.warranty || 'Official BD Warranty',
+        stock: Number(bp.stock ?? bp.stockCount ?? existing.stock ?? 10),
+        image: imgVal,
+        description: bp.description || existing.description || '',
+      });
+    }
+    // Keep backend-added new items at the top
+    const newIds = new Set(backendList.map(p => p.id));
+    const ordered = [];
+    for (const bp of backendList) {
+      if (bp && bp.id && mergedMap.has(bp.id) && !PRODUCTS.some(sp => sp.id === bp.id)) {
+        ordered.push(mergedMap.get(bp.id));
+      }
+    }
+    for (const [id, item] of mergedMap.entries()) {
+      if (!ordered.some(o => o.id === id)) ordered.push(item);
+    }
+    liveProducts = ordered;
+    // Also mutate PRODUCTS array in-place so all references in render functions stay synced
+    PRODUCTS.splice(0, PRODUCTS.length, ...liveProducts);
+    ALL_BUYABLE = [...PRODUCTS, ...DIGITAL_VOUCHERS];
+    if (typeof renderApp === 'function') renderApp();
+  } catch (_) {}
+}
 
 const DEFAULT_ORDERS = [
   {
@@ -1786,3 +1845,4 @@ document.getElementById('apply-promo-btn').onclick = () => {
 
 // 3D Three.js Arena Globe & Nebula handled by /assets/esbd-platform-3d.js
 renderApp();
+syncProductsFromBackend();
