@@ -436,7 +436,7 @@
 
   function enhanceWinnersCircleBrands() {
     const headings = Array.from(document.querySelectorAll('h2'));
-    const winnerHeading = headings.find((h) => /winner.?s circle/i.test(h.textContent || ''));
+    const winnerHeading = headings.find((h) => /Global Brands Powering Our Arena|winner.?s circle/i.test(h.textContent || ''));
     if (!winnerHeading) return;
 
     const section = winnerHeading.closest('section');
@@ -469,7 +469,7 @@
     enhanceWinnersCircleBrands();
 
     const headings = Array.from(document.querySelectorAll('h2'));
-    const leadershipHeading = headings.find((h) => h.textContent.includes('The people behind ESBD'));
+    const leadershipHeading = headings.find((h) => /The Visionary Behind ESBD|The people behind ESBD/i.test(h.textContent || ''));
     if (!leadershipHeading) return;
 
     const section = leadershipHeading.closest('section');

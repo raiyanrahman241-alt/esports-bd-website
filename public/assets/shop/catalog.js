@@ -1,6 +1,6 @@
 export const ESBD_PLATFORM_INFO = {
   brandFull: 'E-SPORTS BANGLADESH (ESBD)',
-  tagline: "Bangladesh's longest-running esports operator. We build the arenas, run the brackets and put players in the winner's circle — online and on LAN since 2012.",
+  tagline: "Bangladesh's longest-running esports operator. We build the arenas, run the brackets and propel Bangladesh's champions onto the global esports stage — online and on LAN since 2012.",
   location: 'Dhaka, Bangladesh · Since 2012',
   pillars: ['Events', 'Activation', 'Esports'],
   email: 'sumit@e-sportsbd.com',

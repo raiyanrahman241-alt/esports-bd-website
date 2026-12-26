@@ -1276,43 +1276,47 @@
 
           const promo = document.createElement('section');
           promo.id = 'esbd-shop-promo';
-          promo.style.cssText = 'position:relative; border-top:1px solid rgba(255,255,255,0.06); background:radial-gradient(ellipse at 70% 30%, rgba(167,139,250,0.08) 0%, rgba(16,185,129,0.03) 45%, transparent 100%);';
+          promo.style.cssText = 'position:relative; border-top:1px solid rgba(255,255,255,0.06); background:radial-gradient(ellipse at 70% 30%, rgba(167,139,250,0.08) 0%, rgba(16,185,129,0.04) 45%, transparent 100%);';
           promo.innerHTML = `
             <div style="max-width:1200px; margin:0 auto; padding:70px 2rem;">
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:40px; justify-content:space-between;">
-                <div style="flex:1; min-width:290px; max-width:500px;">
-                  <span style="font-family:'Oxanium',sans-serif; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:#fbbf24; display:inline-block; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); padding:4px 12px; border-radius:999px; margin-bottom:12px;">🛒 PRO ARMORY · TBA</span>
+                <div style="flex:1; min-width:290px; max-width:480px;">
+                  <span style="font-family:'Oxanium',sans-serif; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:#34d399; display:inline-block; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.45); padding:4px 12px; border-radius:999px; margin-bottom:12px;">🛒 PRO ARMORY · LIVE</span>
                   <h2 style="font-family:'Oxanium',sans-serif; font-size:clamp(1.6rem,3.2vw,2.35rem); font-weight:800; color:#f0f6fc; margin-bottom:12px;">ESBD Gaming Shop</h2>
-                  <p style="color:#cbd5e1; font-size:0.95rem; line-height:1.65; margin-bottom:12px;">Bangladesh's upcoming tournament-grade hardware armory featuring Monitors, Keyboards, Mice, Headsets, Controllers, Chairs &amp; GPUs from ASUS ROG, MSI, Gigabyte AORUS, ViewSonic, Thermaltake &amp; ZOTAC.</p>
-                  <p style="color:#34d399; font-family:'Oxanium',sans-serif; font-size:0.88rem; font-weight:700; margin-bottom:22px;">⏳ TBA — Gaming Shop Products Coming Soon</p>
-                  <a href="/shop" style="display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#10b981,#7c3aed); color:#fff; padding:13px 28px; border-radius:12px; text-decoration:none; font-family:'Oxanium',sans-serif; font-weight:700; font-size:0.95rem; box-shadow:0 8px 24px rgba(16,185,129,0.28);">
-                    Explore Upcoming Armory →
+                  <p style="color:#cbd5e1; font-size:0.95rem; line-height:1.65; margin-bottom:14px;">Bangladesh's tournament-grade hardware armory featuring Esports Monitors, Keyboards, Mice, GPUs, Gaming Chairs &amp; Digital Keys from ASUS ROG, MSI, Gigabyte AORUS, ViewSonic, Thermaltake &amp; ZOTAC.</p>
+                  <p style="color:#fbbf24; font-family:'Oxanium',sans-serif; font-size:0.86rem; font-weight:700; margin-bottom:22px;">⚡ Official Brand Warranty · BD Digital Keys · Custom PC Builder</p>
+                  <a href="/shop.html" style="display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#10b981,#059669); color:#fff; padding:13px 28px; border-radius:12px; text-decoration:none; font-family:'Oxanium',sans-serif; font-weight:700; font-size:0.95rem; box-shadow:0 8px 24px rgba(16,185,129,0.32);">
+                    Enter Pro Armory →
                   </a>
                 </div>
-                <div style="display:grid; grid-template-columns:repeat(2,minmax(175px,1fr)); gap:14px; flex:1; min-width:290px;" id="shop-preview-cards">
-                  <a href="/shop" style="background:linear-gradient(155deg,#101622,#090d14); border:1px solid rgba(16,185,129,0.28); border-radius:16px; padding:18px; text-decoration:none; transition:all 0.25s;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><span style="font-size:1.1rem;">🖥️</span><span style="font-size:0.65rem; background:rgba(245,158,11,0.18); color:#fbbf24; border:1px solid rgba(245,158,11,0.45); padding:2px 8px; border-radius:6px; font-weight:700;">TBA</span></div>
-                    <div style="font-family:'Oxanium',sans-serif; font-size:0.92rem; font-weight:800; color:#f0f6fc;">Esports Monitors</div>
-                    <div style="font-size:0.72rem; color:#94a3b8; margin:4px 0;">ASUS ROG · ViewSonic</div>
-                    <div style="font-size:0.72rem; color:#34d399; font-weight:600;">Products Coming Soon</div>
+                <div style="display:grid; grid-template-columns:repeat(2,minmax(185px,1fr)); gap:14px; flex:1; min-width:300px;" id="shop-preview-cards">
+                  <a href="/shop.html" style="background:linear-gradient(155deg,#101622,#090d14); border:1px solid rgba(16,185,129,0.32); border-radius:16px; padding:14px; text-decoration:none; transition:all 0.25s; display:flex; flex-direction:column; gap:10px;" onmouseover="this.style.borderColor='#10b981';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='rgba(16,185,129,0.32)';this.style.transform='none'">
+                    <div style="height:110px; background:radial-gradient(circle at 50% 45%,#ffffff 0%,#e2e8f0 100%); border-radius:10px; padding:8px; display:grid; place-items:center; overflow:hidden;"><img src="/img/shop/viewsonic-xg2431.png" alt="Esports Monitors" style="max-width:100%; max-height:94px; object-fit:contain;" /></div>
+                    <div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><span style="font-family:'Oxanium',sans-serif; font-size:0.9rem; font-weight:800; color:#f0f6fc;">Esports Monitors</span><span style="font-size:0.62rem; background:rgba(16,185,129,0.18); color:#34d399; border:1px solid rgba(16,185,129,0.4); padding:2px 6px; border-radius:6px; font-weight:700;">240Hz+</span></div>
+                      <div style="font-size:0.72rem; color:#94a3b8; margin-top:3px;">ViewSonic · ASUS ROG · MSI</div>
+                    </div>
                   </a>
-                  <a href="/shop" style="background:linear-gradient(155deg,#101622,#090d14); border:1px solid rgba(167,139,250,0.28); border-radius:16px; padding:18px; text-decoration:none; transition:all 0.25s;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><span style="font-size:1.1rem;">⌨️</span><span style="font-size:0.65rem; background:rgba(245,158,11,0.18); color:#fbbf24; border:1px solid rgba(245,158,11,0.45); padding:2px 8px; border-radius:6px; font-weight:700;">TBA</span></div>
-                    <div style="font-family:'Oxanium',sans-serif; font-size:0.92rem; font-weight:800; color:#f0f6fc;">Pro Keyboards &amp; Mice</div>
-                    <div style="font-size:0.72rem; color:#94a3b8; margin:4px 0;">ASUS ROG · MSI Gaming</div>
-                    <div style="font-size:0.72rem; color:#34d399; font-weight:600;">Products Coming Soon</div>
+                  <a href="/shop.html" style="background:linear-gradient(155deg,#101622,#090d14); border:1px solid rgba(167,139,250,0.32); border-radius:16px; padding:14px; text-decoration:none; transition:all 0.25s; display:flex; flex-direction:column; gap:10px;" onmouseover="this.style.borderColor='#a78bfa';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='rgba(167,139,250,0.32)';this.style.transform='none'">
+                    <div style="height:110px; background:radial-gradient(circle at 50% 45%,#ffffff 0%,#e2e8f0 100%); border-radius:10px; padding:8px; display:grid; place-items:center; overflow:hidden;"><img src="/img/shop/aula-f75-tkl.webp" alt="Pro Keyboards & Mice" style="max-width:100%; max-height:94px; object-fit:contain;" /></div>
+                    <div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><span style="font-family:'Oxanium',sans-serif; font-size:0.9rem; font-weight:800; color:#f0f6fc;">Keyboards &amp; Mice</span><span style="font-size:0.62rem; background:rgba(167,139,250,0.18); color:#c4b5fd; border:1px solid rgba(167,139,250,0.4); padding:2px 6px; border-radius:6px; font-weight:700;">PRO GEAR</span></div>
+                      <div style="font-size:0.72rem; color:#94a3b8; margin-top:3px;">AULA · ASUS ROG · MSI</div>
+                    </div>
                   </a>
-                  <a href="/shop" style="background:linear-gradient(155deg,#101622,#090d14); border:1px solid rgba(56,189,248,0.28); border-radius:16px; padding:18px; text-decoration:none; transition:all 0.25s;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><span style="font-size:1.1rem;">🎧</span><span style="font-size:0.65rem; background:rgba(245,158,11,0.18); color:#fbbf24; border:1px solid rgba(245,158,11,0.45); padding:2px 8px; border-radius:6px; font-weight:700;">TBA</span></div>
-                    <div style="font-family:'Oxanium',sans-serif; font-size:0.92rem; font-weight:800; color:#f0f6fc;">Headsets &amp; Chairs</div>
-                    <div style="font-size:0.72rem; color:#94a3b8; margin:4px 0;">Thermaltake · ROG · MSI</div>
-                    <div style="font-size:0.72rem; color:#34d399; font-weight:600;">Products Coming Soon</div>
+                  <a href="/shop.html" style="background:linear-gradient(155deg,#101622,#090d14); border:1px solid rgba(239,68,68,0.32); border-radius:16px; padding:14px; text-decoration:none; transition:all 0.25s; display:flex; flex-direction:column; gap:10px;" onmouseover="this.style.borderColor='#ef4444';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='rgba(239,68,68,0.32)';this.style.transform='none'">
+                    <div style="height:110px; background:radial-gradient(circle at 50% 45%,#ffffff 0%,#e2e8f0 100%); border-radius:10px; padding:8px; display:grid; place-items:center; overflow:hidden;"><img src="/img/shop/rtx-5080-trio.webp" alt="Graphics Cards & PCs" style="max-width:100%; max-height:94px; object-fit:contain;" /></div>
+                    <div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><span style="font-family:'Oxanium',sans-serif; font-size:0.9rem; font-weight:800; color:#f0f6fc;">GPUs &amp; Gaming PCs</span><span style="font-size:0.62rem; background:rgba(239,68,68,0.18); color:#fca5a5; border:1px solid rgba(239,68,68,0.4); padding:2px 6px; border-radius:6px; font-weight:700;">RTX 50</span></div>
+                      <div style="font-size:0.72rem; color:#94a3b8; margin-top:3px;">MSI · ZOTAC · Gigabyte</div>
+                    </div>
                   </a>
-                  <a href="/shop" style="background:linear-gradient(155deg,#101622,#090d14); border:1px solid rgba(239,68,68,0.28); border-radius:16px; padding:18px; text-decoration:none; transition:all 0.25s;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><span style="font-size:1.1rem;">⚡</span><span style="font-size:0.65rem; background:rgba(245,158,11,0.18); color:#fbbf24; border:1px solid rgba(245,158,11,0.45); padding:2px 8px; border-radius:6px; font-weight:700;">TBA</span></div>
-                    <div style="font-family:'Oxanium',sans-serif; font-size:0.92rem; font-weight:800; color:#f0f6fc;">GPUs &amp; Controllers</div>
-                    <div style="font-size:0.72rem; color:#94a3b8; margin:4px 0;">ZOTAC · Gigabyte AORUS</div>
-                    <div style="font-size:0.72rem; color:#34d399; font-weight:600;">Products Coming Soon</div>
+                  <a href="/shop.html" style="background:linear-gradient(155deg,#101622,#090d14); border:1px solid rgba(56,189,248,0.32); border-radius:16px; padding:14px; text-decoration:none; transition:all 0.25s; display:flex; flex-direction:column; gap:10px;" onmouseover="this.style.borderColor='#38bdf8';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='rgba(56,189,248,0.32)';this.style.transform='none'">
+                    <div style="height:110px; background:#07090c; border-radius:10px; padding:4px; display:grid; place-items:center; overflow:hidden;"><img src="/img/shop/gamepass-pc-3m.svg" alt="PC Game Pass 3-Month Digital Key BD" style="width:100%; height:100%; object-fit:cover; border-radius:7px;" /></div>
+                    <div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><span style="font-family:'Oxanium',sans-serif; font-size:0.9rem; font-weight:800; color:#f0f6fc;">Chairs &amp; Digital Keys</span><span style="font-size:0.62rem; background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4); padding:2px 6px; border-radius:6px; font-weight:700;">INSTANT</span></div>
+                      <div style="font-size:0.72rem; color:#94a3b8; margin-top:3px;">PC Game Pass BD · Thermaltake</div>
+                    </div>
                   </a>
                 </div>
               </div>
