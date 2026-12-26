@@ -157,7 +157,7 @@ export const DIGITAL_VOUCHERS = [
     id: 'gamepass-pc-3m',
     title: 'PC Game Pass 3-Month Digital Key (BD)',
     brand: 'Xbox / Microsoft',
-    image: '/img/shop/gamepass-pc-3m.png',
+    image: '/img/shop/gamepass-pc-3m.svg',
     price: 2690,
     delivery: 'Instant Code • Play 100+ PC Titles',
     category: 'vouchers',

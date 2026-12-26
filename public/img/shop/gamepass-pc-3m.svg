@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#052e16"/>
+      <stop offset="50%" stop-color="#0b1512"/>
+      <stop offset="100%" stop-color="#07090c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="50%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" rx="28" fill="url(#bg)"/>
+  <rect width="640" height="480" rx="28" fill="url(#glow)"/>
+  <rect x="0" y="0" width="640" height="8" fill="url(#bar)"/>
+  <rect x="24" y="24" width="592" height="432" rx="20" fill="none" stroke="#10b981" stroke-opacity="0.45" stroke-width="2"/>
+  <rect x="48" y="48" width="160" height="36" rx="18" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="1.5"/>
+  <text x="128" y="72" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="14" font-weight="700" letter-spacing="1.5">DIGITAL KEY • BD</text>
+  <rect x="430" y="48" width="162" height="36" rx="18" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="511" y="72" text-anchor="middle" fill="#fde68a" font-family="monospace" font-size="14" font-weight="700" letter-spacing="1">3 MONTHS</text>
+  <circle cx="320" cy="182" r="58" fill="#16a34a" fill-opacity="0.22" stroke="#22c55e" stroke-width="3"/>
+  <circle cx="320" cy="182" r="38" fill="#16a34a"/>
+  <path d="M294 156 C309 166, 331 166, 346 156" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M292 204 C306 184, 334 184, 348 204" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M300 162 L340 202 M340 162 L300 202" stroke="#16a34a" stroke-width="4" stroke-opacity="0.25"/>
+  <text x="320" y="294" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="42" font-weight="900" letter-spacing="2">PC GAME PASS</text>
+  <text x="320" y="332" text-anchor="middle" fill="#6ee7b7" font-family="Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="1.2">100+ PC GAMES • EA PLAY • RIOT BENEFITS</text>
+  <rect x="112" y="368" width="416" height="54" rx="14" fill="#0f172a" stroke="#10b981" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="320" y="402" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="16" font-weight="700" letter-spacing="1.2">⚡ INSTANT CODE DELIVERY • VERIFIED KEY</text>
+</svg>

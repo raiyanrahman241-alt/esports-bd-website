@@ -16,44 +16,30 @@
     {
       id: 'facebook',
       label: 'Facebook',
-      url: 'https://www.facebook.com/esportsbd',
+      url: 'https://www.facebook.com/THe.Ro9/',
       colorClass: 'esbd-soc-fb',
       icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99C18.34 21.13 22 16.99 22 12z"/></svg>',
     },
     {
-      id: 'fb-group',
-      label: 'FB Community',
-      url: 'https://facebook.com/groups/esbd',
-      colorClass: 'esbd-soc-fb',
-      icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-    },
-    {
       id: 'instagram',
       label: 'Instagram',
-      url: 'https://www.instagram.com/esportsbd',
+      url: 'https://www.instagram.com/sumit_s_ron?lqvp=dHF3cDlpY2R2dHI5',
       colorClass: 'esbd-soc-ig',
       icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
     },
     {
       id: 'linkedin',
       label: 'LinkedIn',
-      url: 'https://www.linkedin.com/company/esports-bangladesh',
+      url: 'https://www.linkedin.com/in/sumitsron/',
       colorClass: 'esbd-soc-in',
       icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>',
     },
     {
-      id: 'youtube',
-      label: 'YouTube',
-      url: 'https://www.youtube.com/@esportsbd',
-      colorClass: 'esbd-soc-yt',
-      icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/></svg>',
-    },
-    {
-      id: 'discord',
-      label: 'Discord',
-      url: 'https://discord.gg/esbd',
-      colorClass: 'esbd-soc-dc',
-      icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>',
+      id: 'fb-group',
+      label: 'ESBD Community',
+      url: 'https://www.facebook.com/share/1CdTQ492wf/?mibextid=wwXIfr',
+      colorClass: 'esbd-soc-fb',
+      icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     },
   ];
 
@@ -65,7 +51,7 @@
     secondaryRole: "Country Head — Let's Game Now (LGN) Bangladesh",
     tagline: '"The Architect of Bangladesh\'s Esports Ecosystem"',
     imageUrl: '/img/team/sumit-s-ron-circle.jpg',
-    portfolioImageUrl: '/img/team/sumit-s-ron-portfolio.jpg',
+    portfolioImageUrl: '/img/team/sumit-s-ron.jpg',
     phone: '+880 1892 575999',
     email: 'sumit@e-sportsbd.com',
     location: 'Dhaka, Bangladesh',
@@ -281,8 +267,9 @@
         <button type="button" id="esbd-close-leader-modal" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#fff; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:700;">Close ✕</button>
       </div>
       <div class="esbd-modal-profile-grid ${isPoster ? 'esbd-modal-poster-grid' : ''}">
-        <div class="${isPoster ? 'esbd-modal-poster-frame' : 'esbd-modal-portrait-frame'}">
-          <img src="${modalImg}" alt="${person.name} — Full Portfolio" />
+        <div class="${isPoster ? 'esbd-modal-poster-frame' : 'esbd-modal-portrait-frame'}" style="position:relative; overflow:hidden; border-radius:16px; border:1px solid rgba(16,185,129,0.4);">
+          <img src="${modalImg}" alt="${person.name}" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          <img src="/img/logo.png" alt="ESBD" style="position:absolute; top:14px; left:14px; height:36px; width:auto; filter:drop-shadow(0 4px 14px rgba(0,0,0,0.85)); pointer-events:none;" />
         </div>
         <div>
           <h3 style="font-family:'Oxanium',sans-serif; font-size:1.75rem; font-weight:800; color:#fff;">${person.name}</h3>

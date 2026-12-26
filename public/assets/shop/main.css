@@ -517,15 +517,22 @@ html[data-theme='light'] .header-nav-bar { background: var(--color-secondary-bg)
 }
 .tilt-3d:hover::before { opacity: 1; }
 
-.brands-logo-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.brands-logo-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
 .partner-logo-card {
-  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--color-border);
-  border-radius: var(--radius-md); padding: 18px 14px; display: grid; place-items: center; gap: 10px;
-  text-align: center; cursor: pointer;
+  background: rgba(13, 18, 25, 0.92); border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-md); padding: 22px 14px; display: grid; place-items: center; gap: 12px;
+  text-align: center; cursor: pointer; position: relative; overflow: hidden;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
-.partner-logo-card:hover { border-color: var(--color-accent); background: rgba(16, 185, 129, 0.08); box-shadow: var(--shadow-emerald); }
-.partner-logo-card img { height: 36px; width: auto; object-fit: contain; }
-.partner-logo-card span { font-family: var(--font-mono); font-size: 11px; color: var(--color-text-muted); font-weight: 700; }
+.partner-logo-card:nth-child(6n+1) { background: linear-gradient(145deg, rgba(239,68,68,0.22), rgba(13,18,25,0.94)); border-color: rgba(239,68,68,0.48); }
+.partner-logo-card:nth-child(6n+2) { background: linear-gradient(145deg, rgba(249,115,22,0.22), rgba(13,18,25,0.94)); border-color: rgba(249,115,22,0.48); }
+.partner-logo-card:nth-child(6n+3) { background: linear-gradient(145deg, rgba(244,63,94,0.22), rgba(13,18,25,0.94)); border-color: rgba(244,63,94,0.48); }
+.partner-logo-card:nth-child(6n+4) { background: linear-gradient(145deg, rgba(56,189,248,0.22), rgba(13,18,25,0.94)); border-color: rgba(56,189,248,0.48); }
+.partner-logo-card:nth-child(6n+5) { background: linear-gradient(145deg, rgba(168,85,247,0.22), rgba(13,18,25,0.94)); border-color: rgba(168,85,247,0.48); }
+.partner-logo-card:nth-child(6n+6) { background: linear-gradient(145deg, rgba(16,185,129,0.22), rgba(13,18,25,0.94)); border-color: rgba(16,185,129,0.48); }
+.partner-logo-card:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 14px 32px rgba(0,0,0,0.55), var(--shadow-emerald); }
+.partner-logo-card img { height: 48px; width: auto; max-width: 100%; object-fit: contain; filter: brightness(1.18) saturate(1.25) drop-shadow(0 0 12px rgba(255,255,255,0.25)); }
+.partner-logo-card span { font-family: var(--font-mono); font-size: 11px; color: #cbd5e1; font-weight: 700; }
 
 .tournament-sync-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .arena-strip-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }

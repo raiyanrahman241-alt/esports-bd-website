@@ -12,13 +12,15 @@
     {
       id: 'bsgl-2027',
       slug: 'bsgl-2027',
+      kind: 'league',
       accent: 'emerald',
-      seasonTag: '2027 Flagship Circuit',
+      seasonTag: 'Official League · 2027',
       statusLabel: 'Registration Open',
-      kicker: '8 Esports Titles · National Championship',
+      kicker: '8 Esports Titles · National Championship League',
       title: 'Bangladesh Super Gaming League 2027 (BSGL)',
       logoUrl: '/img/tournaments/bsgl-2027.svg',
       bannerUrl: '/img/gallery/arena-stage.jpg',
+      fbUrl: 'https://www.facebook.com/share/1CdTQ492wf/?mibextid=wwXIfr',
       prizePool: 'BDT 25,00,000',
       pathway: 'Online → Regional → LAN',
       slots: '512 Teams / Players',
@@ -34,6 +36,7 @@
     {
       id: 'wcg-national-showdown-bd-2027',
       slug: 'wcg-national-showdown-2027',
+      kind: 'tournament',
       accent: 'cyan',
       seasonTag: 'Official WCG Concept',
       statusLabel: '2027 Open Track',
@@ -41,6 +44,7 @@
       title: 'WCG National Showdown Bangladesh 2027',
       logoUrl: '/img/tournaments/wcg-bd-2027.svg',
       bannerUrl: '/img/events/wcg-2012.jpg',
+      fbUrl: 'https://www.facebook.com/share/1A2CsyLmhE/?mibextid=wwXIfr',
       prizePool: 'BDT 15,00,000',
       pathway: 'National → WCG Global',
       slots: '256 Roster & Creator Slots',
@@ -56,6 +60,7 @@
     {
       id: 'valorant-cup-bangladesh-s2',
       slug: 'valorant-cup-bangladesh-s2',
+      kind: 'tournament',
       accent: 'crimson',
       seasonTag: 'Season 2 · Tactical FPS',
       statusLabel: 'Qualifiers Open',
@@ -63,6 +68,7 @@
       title: 'VALORANT Cup Bangladesh — Season 2',
       logoUrl: '/img/tournaments/valorant-cup-s2.svg',
       bannerUrl: '/img/events/valorant-cup-2024.jpg',
+      fbUrl: 'https://www.facebook.com/share/1FUN76A1si/?mibextid=wwXIfr',
       prizePool: 'BDT 8,00,000',
       pathway: 'Open → Pro Playoffs → LAN',
       slots: '128 Squads · 5v5',
@@ -78,6 +84,7 @@
     {
       id: 'afgc-bangladesh-2027',
       slug: 'afgc-bangladesh-2027',
+      kind: 'tournament',
       accent: 'gold',
       seasonTag: 'Asian Continental Pathway',
       statusLabel: '2027 Qualifiers',
@@ -85,6 +92,7 @@
       title: 'Asian Football Gaming Championship Bangladesh 2027 (AFGC)',
       logoUrl: '/img/tournaments/afgc-bd-2027.svg',
       bannerUrl: '/img/events/afgc-2017.jpg',
+      fbUrl: 'https://www.facebook.com/share/1ADc4dixxz/?mibextid=wwXIfr',
       prizePool: 'BDT 6,00,000',
       pathway: 'National → Asia Finals',
       slots: '256 Competitors · 1v1',
@@ -149,6 +157,72 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function renderEventCard(ev) {
+    return `
+      <article class="esbd-t27-card" data-accent="${ev.accent}" data-testid="card-major-2027-${ev.id}">
+        <div class="esbd-t27-banner">
+          <img src="${ev.bannerUrl}" alt="${ev.title}" loading="lazy" />
+          <div class="esbd-t27-banner-overlay"></div>
+          <div class="esbd-t27-top-tags">
+            <span class="esbd-t27-season">${ev.seasonTag}</span>
+            <span class="esbd-t27-status">● ${ev.statusLabel}</span>
+          </div>
+        </div>
+
+        <div class="esbd-t27-body">
+          <div class="esbd-t27-head">
+            <div class="esbd-t27-logo-box">
+              <img src="${ev.logoUrl}" alt="${ev.title} Logo" />
+            </div>
+            <div class="esbd-t27-title-wrap">
+              <div class="esbd-t27-kicker">${ev.kicker}</div>
+              <h3>${ev.title}</h3>
+            </div>
+          </div>
+
+          <div class="esbd-t27-telemetry">
+            <div class="esbd-t27-stat">
+              <span>Prize Pool</span>
+              <strong class="emerald">${ev.prizePool}</strong>
+            </div>
+            <div class="esbd-t27-stat">
+              <span>Circuit Pathway</span>
+              <strong>${ev.pathway}</strong>
+            </div>
+            <div class="esbd-t27-stat">
+              <span>Bracket Scale</span>
+              <strong>${ev.slots}</strong>
+            </div>
+          </div>
+
+          <ul class="esbd-t27-features">
+            ${ev.features
+              .map(
+                (f) => `
+              <li>
+                <span class="esbd-t27-check">✓</span>
+                <span>${f}</span>
+              </li>
+            `
+              )
+              .join('')}
+          </ul>
+
+          <div class="esbd-t27-chips">
+            ${ev.tags.map((t) => `<span class="esbd-t27-chip">${t}</span>`).join('')}
+          </div>
+
+          <div class="esbd-t27-actions">
+            <a href="/tournaments/${ev.slug}" class="esbd-t27-btn-primary" data-esbd-nav="/tournaments/${ev.slug}">
+              View &amp; Register →
+            </a>
+            ${ev.fbUrl ? `<a href="${ev.fbUrl}" target="_blank" rel="noopener noreferrer" class="esbd-t27-btn-sponsor">Facebook Coverage ↗</a>` : `<a href="/contact" class="esbd-t27-btn-sponsor" data-esbd-nav="/contact">Partner / Sponsor</a>`}
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
   function buildSectionHTML() {
     const cards = Array.isArray(liveApiTournaments)
       ? MAJOR_EVENTS_2027.map(mergeEventWithApi).filter(Boolean)
@@ -156,90 +230,45 @@
 
     if (!cards.length) return '';
 
+    const leagues = cards.filter(c => c.kind === 'league');
+    const tournaments = cards.filter(c => c.kind !== 'league');
+
     return `
       <div class="esbd-2027-header">
         <div>
-          <div class="esbd-2027-eyebrow">Official 2027 Tournament Circuit</div>
-          <h2 class="esbd-2027-title">E-sports Bangladesh — <span>2027 Major Events</span></h2>
+          <div class="esbd-2027-eyebrow">Official 2027 Circuit · Separated Views</div>
+          <h2 class="esbd-2027-title">E-sports Bangladesh — <span>Leagues &amp; Major Tournaments</span></h2>
           <p class="esbd-2027-sub">
-            Flagship national leagues, WCG showdowns, tactical shooter cups, and continental football pathways with online qualifiers, LAN finals, and multi-brand partnerships.
+            Dedicated sections separating multi-title National Leagues from flagship Championship Tournaments &amp; Cups — with direct official Facebook coverage.
           </p>
         </div>
         <div class="esbd-2027-badge-strip">
-          <span class="esbd-2027-pill">${cards.length} Major 2027 Circuits</span>
+          <span class="esbd-2027-pill">${leagues.length} League${leagues.length === 1 ? '' : 's'} · ${tournaments.length} Tournaments</span>
           <span class="esbd-2027-pill esbd-2027-pill-red">Free Player Entry · Pro Broadcast</span>
         </div>
       </div>
 
-      <div class="esbd-2027-grid">
-        ${cards.map(
-          (ev) => `
-          <article class="esbd-t27-card" data-accent="${ev.accent}" data-testid="card-major-2027-${ev.id}">
-            <div class="esbd-t27-banner">
-              <img src="${ev.bannerUrl}" alt="${ev.title}" loading="lazy" />
-              <div class="esbd-t27-banner-overlay"></div>
-              <div class="esbd-t27-top-tags">
-                <span class="esbd-t27-season">${ev.seasonTag}</span>
-                <span class="esbd-t27-status">● ${ev.statusLabel}</span>
-              </div>
-            </div>
+      ${leagues.length ? `
+      <div style="margin-bottom:2.4rem;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:1rem; padding-bottom:0.65rem; border-bottom:1px solid rgba(16,185,129,0.28);">
+          <h3 style="font-family:'Oxanium',sans-serif; font-size:1.3rem; font-weight:800; color:#f0f6fc; margin:0;">🏆 Official Leagues Section</h3>
+          <span class="esbd-2027-pill">Multi-Title Season Circuits</span>
+        </div>
+        <div class="esbd-2027-grid">
+          ${leagues.map(renderEventCard).join('')}
+        </div>
+      </div>` : ''}
 
-            <div class="esbd-t27-body">
-              <div class="esbd-t27-head">
-                <div class="esbd-t27-logo-box">
-                  <img src="${ev.logoUrl}" alt="${ev.title} Logo" />
-                </div>
-                <div class="esbd-t27-title-wrap">
-                  <div class="esbd-t27-kicker">${ev.kicker}</div>
-                  <h3>${ev.title}</h3>
-                </div>
-              </div>
-
-              <div class="esbd-t27-telemetry">
-                <div class="esbd-t27-stat">
-                  <span>Prize Pool</span>
-                  <strong class="emerald">${ev.prizePool}</strong>
-                </div>
-                <div class="esbd-t27-stat">
-                  <span>Circuit Pathway</span>
-                  <strong>${ev.pathway}</strong>
-                </div>
-                <div class="esbd-t27-stat">
-                  <span>Bracket Scale</span>
-                  <strong>${ev.slots}</strong>
-                </div>
-              </div>
-
-              <ul class="esbd-t27-features">
-                ${ev.features
-                  .map(
-                    (f) => `
-                  <li>
-                    <span class="esbd-t27-check">✓</span>
-                    <span>${f}</span>
-                  </li>
-                `
-                  )
-                  .join('')}
-              </ul>
-
-              <div class="esbd-t27-chips">
-                ${ev.tags.map((t) => `<span class="esbd-t27-chip">${t}</span>`).join('')}
-              </div>
-
-              <div class="esbd-t27-actions">
-                <a href="/tournaments/${ev.slug}" class="esbd-t27-btn-primary" data-esbd-nav="/tournaments/${ev.slug}">
-                  View Tournament &amp; Register →
-                </a>
-                <a href="/contact" class="esbd-t27-btn-sponsor" data-esbd-nav="/contact">
-                  Partner / Sponsor
-                </a>
-              </div>
-            </div>
-          </article>
-        `
-        ).join('')}
-      </div>
+      ${tournaments.length ? `
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:1rem; padding-bottom:0.65rem; border-bottom:1px solid rgba(239,68,68,0.28);">
+          <h3 style="font-family:'Oxanium',sans-serif; font-size:1.3rem; font-weight:800; color:#f0f6fc; margin:0;">⚔️ Major Tournaments &amp; Cups Section</h3>
+          <span class="esbd-2027-pill esbd-2027-pill-red">WCG · VALORANT Cup · AFGC</span>
+        </div>
+        <div class="esbd-2027-grid">
+          ${tournaments.map(renderEventCard).join('')}
+        </div>
+      </div>` : ''}
     `;
   }
 
