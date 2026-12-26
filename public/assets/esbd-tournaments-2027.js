@@ -18,9 +18,9 @@
       statusLabel: 'Registration Open',
       kicker: '8 Esports Titles · National Championship League',
       title: 'Bangladesh Super Gaming League 2027 (BSGL)',
-      logoUrl: '/img/tournaments/bsgl-2027.svg',
+      logoUrl: '/img/events/esbd-fb.jpg',
       bannerUrl: '/img/gallery/arena-stage.jpg',
-      fbUrl: 'https://www.facebook.com/share/1CdTQ492wf/?mibextid=wwXIfr',
+      fbUrl: 'https://www.facebook.com/share/1FUN76A1si/?mibextid=wwXIfr',
       prizePool: 'BDT 25,00,000',
       pathway: 'Online → Regional → LAN',
       slots: '512 Teams / Players',
@@ -42,7 +42,7 @@
       statusLabel: '2027 Open Track',
       kicker: 'World Cyber Games · Bangladesh',
       title: 'WCG National Showdown Bangladesh 2027',
-      logoUrl: '/img/tournaments/wcg-bd-2027.svg',
+      logoUrl: '/img/events/wcg-fb.jpg',
       bannerUrl: '/img/events/wcg-2012.jpg',
       fbUrl: 'https://www.facebook.com/share/1A2CsyLmhE/?mibextid=wwXIfr',
       prizePool: 'BDT 15,00,000',
@@ -66,9 +66,9 @@
       statusLabel: 'Qualifiers Open',
       kicker: 'National VALORANT Championship',
       title: 'VALORANT Cup Bangladesh — Season 2',
-      logoUrl: '/img/tournaments/valorant-cup-s2.svg',
+      logoUrl: '/img/events/lgn-fb.jpg',
       bannerUrl: '/img/events/valorant-cup-2024.jpg',
-      fbUrl: 'https://www.facebook.com/share/1FUN76A1si/?mibextid=wwXIfr',
+      fbUrl: 'https://www.facebook.com/share/1ADc4dixxz/?mibextid=wwXIfr',
       prizePool: 'BDT 8,00,000',
       pathway: 'Open → Pro Playoffs → LAN',
       slots: '128 Squads · 5v5',
@@ -90,9 +90,10 @@
       statusLabel: '2027 Qualifiers',
       kicker: 'EA SPORTS FC × KONAMI eFootball',
       title: 'Asian Football Gaming Championship Bangladesh 2027 (AFGC)',
-      logoUrl: '/img/tournaments/afgc-bd-2027.svg',
+      logoUrl: '/img/events/afgc-fb.jpg',
       bannerUrl: '/img/events/afgc-2017.jpg',
-      fbUrl: 'https://www.facebook.com/share/1ADc4dixxz/?mibextid=wwXIfr',
+      bannerContain: true,
+      fbUrl: 'https://www.facebook.com/share/1CdTQ492wf/?mibextid=wwXIfr',
       prizePool: 'BDT 6,00,000',
       pathway: 'National → Asia Finals',
       slots: '256 Competitors · 1v1',
@@ -160,8 +161,8 @@
   function renderEventCard(ev) {
     return `
       <article class="esbd-t27-card" data-accent="${ev.accent}" data-testid="card-major-2027-${ev.id}">
-        <div class="esbd-t27-banner">
-          <img src="${ev.bannerUrl}" alt="${ev.title}" loading="lazy" />
+        <div class="esbd-t27-banner"${ev.bannerContain ? ' style="background:#ffffff;"' : ''}>
+          <img src="${ev.bannerUrl}" alt="${ev.title}" loading="lazy"${ev.bannerContain ? ' style="object-fit:contain; padding:12px; background:#ffffff;"' : ''} />
           <div class="esbd-t27-banner-overlay"></div>
           <div class="esbd-t27-top-tags">
             <span class="esbd-t27-season">${ev.seasonTag}</span>
