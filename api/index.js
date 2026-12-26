@@ -536,10 +536,164 @@ function saveStateSnapshot() {
       // Try next writable path (e.g. /tmp on serverless)
     }
   }
+  if (typeof saveStateSnapshotAsync === 'function' && isSupabaseConfigured && supabase) {
+    saveStateSnapshotAsync().catch(() => {});
+  }
   return null;
 }
 
 loadStateSnapshot();
+
+// ─── Durable Multi-Instance Supabase Storage State Sync ─────────────────────
+const REMOTE_STATE_BUCKET = 'match-proofs';
+const REMOTE_STATE_PATH = 'system/esbd-state.json';
+let lastRemoteSyncMs = 0;
+let remoteSyncInFlight = null;
+
+function buildSnapshotObject() {
+  const payload = { savedAt: new Date().toISOString() };
+  SNAPSHOT_KEYS.forEach(k => {
+    payload[k] = memoryStore[k];
+  });
+  payload.customUsers = (memoryStore.users || []).filter(u => u && u.id !== 'admin-primary-001');
+  const customPasswords = {};
+  payload.customUsers.forEach(u => {
+    if (memoryStore.passwords && memoryStore.passwords[u.id]) {
+      customPasswords[u.id] = memoryStore.passwords[u.id];
+    }
+  });
+  payload.customPasswords = customPasswords;
+  return payload;
+}
+
+function applyParsedSnapshot(parsed) {
+  if (!parsed || typeof parsed !== 'object') return false;
+  SNAPSHOT_KEYS.forEach(k => {
+    if (parsed[k] !== undefined) {
+      if (k === 'siteConfig' && parsed.siteConfig && typeof parsed.siteConfig === 'object') {
+        memoryStore.siteConfig = {
+          ...memoryStore.siteConfig,
+          ...parsed.siteConfig,
+          brand: { ...memoryStore.siteConfig.brand, ...(parsed.siteConfig.brand || {}) },
+          hero: { ...memoryStore.siteConfig.hero, ...(parsed.siteConfig.hero || {}) },
+          sections: { ...memoryStore.siteConfig.sections, ...(parsed.siteConfig.sections || {}) },
+          pages: { ...(memoryStore.siteConfig.pages || {}), ...(parsed.siteConfig.pages || {}) },
+          _customized: { ...(memoryStore.siteConfig._customized || {}), ...(parsed.siteConfig._customized || {}) }
+        };
+      } else {
+        memoryStore[k] = parsed[k];
+      }
+    }
+  });
+  if (Array.isArray(parsed.customUsers)) {
+    const keepIds = new Set(['admin-primary-001', ...parsed.customUsers.map(u => u && u.id).filter(Boolean)]);
+    memoryStore.users = (memoryStore.users || []).filter(u => u && keepIds.has(u.id));
+    parsed.customUsers.forEach(cu => {
+      if (!cu || !cu.id) return;
+      const idx = memoryStore.users.findIndex(u => u.id === cu.id);
+      if (idx === -1) memoryStore.users.push(cu);
+      else memoryStore.users[idx] = cu;
+    });
+  }
+  if (parsed.customPasswords && typeof parsed.customPasswords === 'object') {
+    memoryStore.passwords = { ...memoryStore.passwords, ...parsed.customPasswords };
+  }
+  return true;
+}
+
+async function ensureStateSynced(force = false) {
+  if (!isSupabaseConfigured || !supabase) return false;
+  const now = Date.now();
+  // Short TTL so different Vercel lambdas always stay in near-real-time sync
+  if (!force && now - lastRemoteSyncMs < 1500) return true;
+  if (remoteSyncInFlight) return remoteSyncInFlight;
+  remoteSyncInFlight = (async () => {
+    try {
+      const { data, error } = await supabase.storage.from(REMOTE_STATE_BUCKET).download(REMOTE_STATE_PATH);
+      if (!error && data) {
+        const text = await data.text();
+        if (text) {
+          const parsed = JSON.parse(text);
+          applyParsedSnapshot(parsed);
+        }
+      }
+      lastRemoteSyncMs = Date.now();
+      return true;
+    } catch (err) {
+      lastRemoteSyncMs = Date.now();
+      return false;
+    } finally {
+      remoteSyncInFlight = null;
+    }
+  })();
+  return remoteSyncInFlight;
+}
+
+async function saveStateSnapshotAsync() {
+  const payload = buildSnapshotObject();
+  const json = JSON.stringify(payload);
+  // 1. Local fallback write
+  for (const fp of getSnapshotPaths()) {
+    try {
+      const dir = path.dirname(fp);
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(fp, json, 'utf8');
+      break;
+    } catch (_) {}
+  }
+  // 2. Durable Supabase Storage write (survives ALL serverless cold starts & instances)
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const buf = Buffer.from(json, 'utf8');
+      let { error } = await supabase.storage
+        .from(REMOTE_STATE_BUCKET)
+        .upload(REMOTE_STATE_PATH, buf, { contentType: 'application/json', upsert: true, cacheControl: '0' });
+      if (error && /not found|bucket/i.test(error.message || '')) {
+        await supabase.storage.createBucket(REMOTE_STATE_BUCKET, { public: true }).catch(() => {});
+        const retry = await supabase.storage
+          .from(REMOTE_STATE_BUCKET)
+          .upload(REMOTE_STATE_PATH, buf, { contentType: 'application/json', upsert: true, cacheControl: '0' });
+        error = retry.error;
+      }
+      if (!error) {
+        lastRemoteSyncMs = Date.now();
+        return true;
+      }
+      console.warn('Supabase remote state upload error:', error.message);
+    } catch (err) {
+      console.warn('Supabase remote state save failed:', err.message);
+    }
+  }
+  return false;
+}
+
+// Middleware: automatically hydrate latest durable state on every read/write route
+router.use(async (req, res, next) => {
+  try {
+    const p = req.path || '';
+    const isSyncPath =
+      p === '/site-config' ||
+      p === '/shop-sync' ||
+      p.startsWith('/tournaments') ||
+      p.startsWith('/products') ||
+      p.startsWith('/games') ||
+      p.startsWith('/clients') ||
+      p.startsWith('/influencers') ||
+      p.startsWith('/milestones') ||
+      p.startsWith('/gallery') ||
+      p.startsWith('/news') ||
+      p.startsWith('/staff') ||
+      p.startsWith('/communities') ||
+      p.startsWith('/streams') ||
+      p.startsWith('/admin');
+    if (isSyncPath) {
+      // Always force-fetch before mutating admin requests so concurrent writes never clobber each other
+      const isMutation = req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS';
+      await ensureStateSynced(isMutation && p.startsWith('/admin'));
+    }
+  } catch (_) {}
+  next();
+});
 
 // Helper: Extract current user from Bearer Token
 function authenticateUser(req) {
@@ -1479,7 +1633,7 @@ router.get('/tournaments', async (req, res) => {
             slots: (localMatch && (localMatch.maxSlots || localMatch.slots)) || t.max_slots,
             maxSlots: (localMatch && (localMatch.maxSlots || localMatch.slots)) || t.max_slots,
             registeredCount: (localMatch && localMatch.registeredCount !== undefined) ? localMatch.registeredCount : (t.registered_count || 0),
-            bannerUrl: (localMatch && localMatch.bannerUrl) || t.banner_url || resolveGameBanner(t.game_id),
+            bannerUrl: t.banner_url || (localMatch && localMatch.bannerUrl) || resolveGameBanner(t.game_id),
             logoUrl: (localMatch && localMatch.logoUrl) || t.logo_url,
             rules: (localMatch && localMatch.rules) || t.rules || [],
             bracket: (localMatch && localMatch.bracket) || t.bracket_data || { rounds: [] },
@@ -2239,7 +2393,7 @@ router.post('/admin/tournaments', requireAdmin, async (req, res) => {
   memoryStore.tournaments.unshift(newTournament);
   memoryStore._cmsDirty = memoryStore._cmsDirty || {};
   memoryStore._cmsDirty.tournaments = true;
-  saveStateSnapshot();
+  await saveStateSnapshotAsync();
 
   if (isSupabaseConfigured && supabase) {
     try {
@@ -2296,23 +2450,27 @@ router.put('/admin/tournaments/:id', requireAdmin, async (req, res) => {
   tournament.game = buildTournamentGameObj(tournament);
   memoryStore._cmsDirty = memoryStore._cmsDirty || {};
   memoryStore._cmsDirty.tournaments = true;
-  saveStateSnapshot();
+  await saveStateSnapshotAsync();
 
   if (isSupabaseConfigured && supabase) {
     try {
-      await supabase.from('tournaments').update({
+      await supabase.from('tournaments').upsert([{
+        id: tournament.id,
+        slug: tournament.slug || tournament.id,
         title: tournament.title,
         game_id: tournament.gameId,
         format: tournament.format,
         status: tournament.status,
-        prize_pool_minor: tournament.prizePoolMinor,
-        entry_fee_minor: tournament.entryFeeMinor,
-        max_slots: tournament.maxSlots,
-        sponsor: tournament.sponsor,
-        banner_url: tournament.bannerUrl
-      }).eq('id', tournament.id);
+        prize_pool_minor: tournament.prizePoolMinor || 0,
+        entry_fee_minor: tournament.entryFeeMinor || 0,
+        max_slots: tournament.maxSlots || 64,
+        sponsor: tournament.sponsor || 'ESBD Official',
+        banner_url: tournament.bannerUrl || null,
+        start_date: tournament.startDate || new Date().toISOString(),
+        end_date: tournament.endDate || null
+      }], { onConflict: 'id' });
     } catch (err) {
-      console.warn('Supabase tournament update fallback:', err.message);
+      console.warn('Supabase tournament upsert fallback:', err.message);
     }
   }
 
@@ -2329,7 +2487,7 @@ router.delete('/admin/tournaments/:id', requireAdmin, async (req, res) => {
   memoryStore._deletedIds.tournaments = memoryStore._deletedIds.tournaments || [];
   if (!memoryStore._deletedIds.tournaments.includes(removed.id)) memoryStore._deletedIds.tournaments.push(removed.id);
   if (removed.slug && !memoryStore._deletedIds.tournaments.includes(removed.slug)) memoryStore._deletedIds.tournaments.push(removed.slug);
-  saveStateSnapshot();
+  await saveStateSnapshotAsync();
 
   if (isSupabaseConfigured && supabase) {
     try {
@@ -2482,7 +2640,7 @@ router.get('/admin/site-config', requireAdmin, (req, res) => {
   return res.json({ success: true, config: memoryStore.siteConfig });
 });
 
-router.put('/admin/site-config', requireAdmin, (req, res) => {
+router.put('/admin/site-config', requireAdmin, async (req, res) => {
   const body = req.body || {};
   memoryStore.siteConfig._customized = memoryStore.siteConfig._customized || {};
   if (body.brand) {
@@ -2505,7 +2663,7 @@ router.put('/admin/site-config', requireAdmin, (req, res) => {
     memoryStore.siteConfig.pages = { ...(memoryStore.siteConfig.pages || {}), ...body.pages };
     memoryStore.siteConfig._customized.pages = true;
   }
-  saveStateSnapshot();
+  await saveStateSnapshotAsync();
   return res.json({ success: true, message: 'Site writings, logos & section settings updated!', config: memoryStore.siteConfig });
 });
 
@@ -2530,7 +2688,7 @@ router.get('/admin/products', requireAdmin, (req, res) => {
   });
 });
 
-router.post('/admin/products', requireAdmin, (req, res) => {
+router.post('/admin/products', requireAdmin, async (req, res) => {
   const b = req.body || {};
   const title = String(b.title || b.name || '').trim();
   if (!title) return res.status(400).json({ error: 'Product title/name is required.' });
@@ -2574,11 +2732,11 @@ router.post('/admin/products', requireAdmin, (req, res) => {
   if (memoryStore._deletedIds && Array.isArray(memoryStore._deletedIds.products)) {
     memoryStore._deletedIds.products = memoryStore._deletedIds.products.filter(id => id !== product.id);
   }
-  saveStateSnapshot();
+  await saveStateSnapshotAsync();
   return res.json({ success: true, message: 'Product added & synced to Shop!', product });
 });
 
-router.put('/admin/products/:id', requireAdmin, (req, res) => {
+router.put('/admin/products/:id', requireAdmin, async (req, res) => {
   const b = req.body || {};
   memoryStore.products = memoryStore.products || [];
   let prod = memoryStore.products.find(p => p.id === req.params.id);
@@ -2645,11 +2803,11 @@ router.put('/admin/products/:id', requireAdmin, (req, res) => {
 
   memoryStore._cmsDirty = memoryStore._cmsDirty || {};
   memoryStore._cmsDirty.products = true;
-  saveStateSnapshot();
+  await saveStateSnapshotAsync();
   return res.json({ success: true, message: 'Product updated & synced to Shop!', product: prod });
 });
 
-router.delete('/admin/products/:id', requireAdmin, (req, res) => {
+router.delete('/admin/products/:id', requireAdmin, async (req, res) => {
   const id = req.params.id;
   memoryStore.products = memoryStore.products || [];
   const idx = memoryStore.products.findIndex(p => p.id === id);
@@ -2661,7 +2819,7 @@ router.delete('/admin/products/:id', requireAdmin, (req, res) => {
   if (!memoryStore._deletedIds.products.includes(id)) {
     memoryStore._deletedIds.products.push(id);
   }
-  saveStateSnapshot();
+  await saveStateSnapshotAsync();
   return res.json({ success: true, message: 'Product deleted & removed from Shop!' });
 });
 
@@ -2794,7 +2952,7 @@ router.get('/admin/content/:section', requireAdmin, (req, res) => {
   return res.json({ success: true, section: sec, items: memoryStore[sec] || [] });
 });
 
-router.post('/admin/content/:section', requireAdmin, (req, res) => {
+router.post('/admin/content/:section', requireAdmin, async (req, res) => {
   const sec = req.params.section;
   if (!CMS_SECTIONS.includes(sec)) return res.status(400).json({ error: 'Invalid section.' });
   const item = {
@@ -2806,11 +2964,11 @@ router.post('/admin/content/:section', requireAdmin, (req, res) => {
   memoryStore[sec].unshift(item);
   memoryStore._cmsDirty = memoryStore._cmsDirty || {};
   memoryStore._cmsDirty[sec] = true;
-  saveStateSnapshot();
+  await saveStateSnapshotAsync();
   return res.json({ success: true, message: `Added item to ${sec}`, item });
 });
 
-router.put('/admin/content/:section/:id', requireAdmin, (req, res) => {
+router.put('/admin/content/:section/:id', requireAdmin, async (req, res) => {
   const sec = req.params.section;
   if (!CMS_SECTIONS.includes(sec)) return res.status(400).json({ error: 'Invalid section.' });
   const list = memoryStore[sec] || [];
@@ -2819,11 +2977,11 @@ router.put('/admin/content/:section/:id', requireAdmin, (req, res) => {
   Object.assign(item, req.body);
   memoryStore._cmsDirty = memoryStore._cmsDirty || {};
   memoryStore._cmsDirty[sec] = true;
-  saveStateSnapshot();
+  await saveStateSnapshotAsync();
   return res.json({ success: true, message: `Updated ${sec} item`, item });
 });
 
-router.delete('/admin/content/:section/:id', requireAdmin, (req, res) => {
+router.delete('/admin/content/:section/:id', requireAdmin, async (req, res) => {
   const sec = req.params.section;
   if (!CMS_SECTIONS.includes(sec)) return res.status(400).json({ error: 'Invalid section.' });
   const list = memoryStore[sec] || [];
@@ -2836,7 +2994,7 @@ router.delete('/admin/content/:section/:id', requireAdmin, (req, res) => {
   memoryStore._deletedIds[sec] = memoryStore._deletedIds[sec] || [];
   if (removed.id && !memoryStore._deletedIds[sec].includes(removed.id)) memoryStore._deletedIds[sec].push(removed.id);
   if (removed.slug && !memoryStore._deletedIds[sec].includes(removed.slug)) memoryStore._deletedIds[sec].push(removed.slug);
-  saveStateSnapshot();
+  await saveStateSnapshotAsync();
   return res.json({ success: true, message: `Deleted item from ${sec}` });
 });
 
