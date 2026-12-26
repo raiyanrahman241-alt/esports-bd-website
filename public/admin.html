@@ -1105,6 +1105,7 @@
         const res = await api('/auth/admin/login', {
           method: 'POST',
           body: JSON.stringify({
+            identifier: document.getElementById('login-email').value.trim(),
             email: document.getElementById('login-email').value.trim(),
             password: document.getElementById('login-password').value
           })

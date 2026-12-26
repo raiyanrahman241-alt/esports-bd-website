@@ -588,7 +588,8 @@ function requireAdmin(req, res, next) {
 // Dedicated Admin Login Route
 router.post('/auth/admin/login', authLimiter, async (req, res) => {
   try {
-    const { identifier, password, secretKey } = req.body;
+    const { identifier: rawId, email, ign, password, secretKey } = req.body || {};
+    const identifier = rawId || email || ign;
     if (!identifier || !password) {
       return res.status(400).json({ error: "Admin Email/IGN and Password are required." });
     }
