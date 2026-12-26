@@ -709,61 +709,108 @@
     return divider;
   }
 
-  // Clean up duplicate consecutive bars
+  // Clean up duplicate, orphaned, or wrong-route bars & laser dividers
   function cleanupRedundantBars() {
+    const cleanPath = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+    const isHome = cleanPath === '/' || cleanPath === '/index.html';
+
+    // Remove #esbd-hero-bar when leaving Home, or if orphaned (no preceding <section>)
+    const heroBars = document.querySelectorAll('#esbd-hero-bar');
+    heroBars.forEach((bar) => {
+      const prev = bar.previousElementSibling;
+      if (!isHome || !prev || prev.tagName !== 'SECTION') {
+        try { bar.remove(); } catch (_) {}
+      }
+    });
+
+    // Remove ALL orphaned or consecutive duplicate .esbd-sleek-laser-divider nodes
+    const dividers = document.querySelectorAll('.esbd-sleek-laser-divider');
+    dividers.forEach((div) => {
+      const prev = div.previousElementSibling;
+      if (!prev || prev.tagName !== 'SECTION' || prev.classList.contains('esbd-sleek-laser-divider')) {
+        try { div.remove(); } catch (_) {}
+      }
+    });
+
+    // Hide duplicate consecutive .esbd-3d-animated-bar
     const bars = document.querySelectorAll('.esbd-3d-animated-bar');
     let lastText = '';
     bars.forEach((bar, idx) => {
       const text = (bar.textContent || '').trim().substring(0, 50);
       if (idx > 0 && text === lastText) {
-        bar.style.display = 'none';
+        try { bar.remove(); } catch (_) {}
+        return;
       }
       lastText = text;
     });
   }
 
-  // Inject Spacious 3D Bars & Laser Dividers without touching ad/sponsor slots
+  function clearRouteInjections() {
+    document.querySelectorAll('.esbd-sleek-laser-divider, #esbd-hero-bar, #esbd-subpage-bar').forEach((el) => {
+      try { el.remove(); } catch (_) {}
+    });
+  }
+
+  // Inject Spacious 3D Bars & Laser Dividers without touching ad/sponsor slots or leaking across routes
   function injectSpacious3DBars() {
+    const cleanPath = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+    const isHome = cleanPath === '/' || cleanPath === '/index.html';
     cleanupRedundantBars();
 
-    // 1. Below Hero section (Prominent grand 3D animated bar)
-    const heroSection = document.querySelector('section.min-h-\\[100svh\\], #root section:first-of-type');
-    if (heroSection && !document.getElementById('esbd-hero-bar')) {
-      const heroBar = create3DAnimatedBar({
-        telemetry: 'NATIONAL ESPORTS HUB // DHAKA 128-TICK',
-        status: 'VERIFIED PRIZE POOLS • INSTANT ESCROW',
+    // Never inject laser dividers inside SPA sub-pages that swap <section> trees frequently
+    if (!isHome) {
+      document.querySelectorAll('.esbd-sleek-laser-divider').forEach((el) => {
+        try { el.remove(); } catch (_) {}
       });
-      heroBar.id = 'esbd-hero-bar';
-      heroSection.parentNode.insertBefore(heroBar, heroSection.nextSibling);
     }
 
-    // 2. Subpages Hero Bar (newsroom and shop only)
+    // 1. Below Hero section on Home ONLY
+    if (isHome) {
+      const heroSection = document.querySelector('section.min-h-\\[100svh\\], #root section:first-of-type');
+      if (heroSection && heroSection.parentNode && !document.getElementById('esbd-hero-bar')) {
+        const heroBar = create3DAnimatedBar({
+          telemetry: 'NATIONAL ESPORTS HUB // DHAKA 128-TICK',
+          status: 'VERIFIED PRIZE POOLS • INSTANT ESCROW',
+        });
+        heroBar.id = 'esbd-hero-bar';
+        try {
+          heroSection.parentNode.insertBefore(heroBar, heroSection.nextSibling);
+        } catch (_) {}
+      }
+    }
+
+    // 2. Subpages Hero Bar (standalone newsroom.html and shop.html only)
     const subpageHeader = document.querySelector('.news-header, .shop-header, .page-header');
-    if (subpageHeader && !document.getElementById('esbd-subpage-bar')) {
+    if (subpageHeader && subpageHeader.parentNode && !document.getElementById('esbd-subpage-bar')) {
       const isShop = window.location.pathname.includes('shop');
       const subBar = create3DAnimatedBar({
         telemetry: isShop ? 'OFFICIAL PRO GEAR SHOP // HARDWARE DECK' : 'ESBD NEWSROOM // PATCH NOTES & ROSTERS',
         status: isShop ? 'AUTHENTIC HARDWARE • 2-YR WARRANTY' : 'LIVE JOURNALISM • 24/7 DISPATCH',
       });
       subBar.id = 'esbd-subpage-bar';
-      subpageHeader.parentNode.insertBefore(subBar, subpageHeader.nextSibling);
+      try {
+        subpageHeader.parentNode.insertBefore(subBar, subpageHeader.nextSibling);
+      } catch (_) {}
     }
 
-    // 3. Insert Sleek Laser Dividers between major sections (Spaced generously)
-    const sections = document.querySelectorAll(
-      '#root > div > section, #root > div > main > section, main section, #root section'
-    );
+    // 3. Insert Sleek Laser Dividers between major sections on Home ONLY (no leaks on SPA nav)
+    if (isHome) {
+      const sections = Array.from(document.querySelectorAll('#root main section, #root > div > main > section'))
+        .filter((s) => s.parentNode && s.offsetHeight > 140);
 
-    if (sections.length > 1) {
-      sections.forEach((sec, idx) => {
-        // Skip hero, skip very short sections, preserve sponsor/ad container spacing
-        if (idx > 0 && sec.offsetHeight > 140) {
-          if (!sec.nextElementSibling || !sec.nextElementSibling.classList.contains('esbd-sleek-laser-divider')) {
-            const divider = createSleekLaserDivider();
-            sec.parentNode.insertBefore(divider, sec.nextSibling);
+      if (sections.length > 1) {
+        sections.forEach((sec, idx) => {
+          if (idx > 0 && idx < sections.length - 1) {
+            const next = sec.nextElementSibling;
+            if (next && next.tagName === 'SECTION' && !next.classList.contains('esbd-sleek-laser-divider')) {
+              const divider = createSleekLaserDivider();
+              try {
+                sec.parentNode.insertBefore(divider, next);
+              } catch (_) {}
+            }
           }
-        }
-      });
+        });
+      }
     }
   }
 
@@ -906,37 +953,79 @@
   // ===========================================================================
   // 6. MASTER INITIALIZATION
   // ===========================================================================
+  let scanTimer = null;
+  let isScanning = false;
   function masterScan() {
-    injectSpacious3DBars();
-    setupSection3DEngine();
-    setup3DCardInteractions();
-    enhanceSectionHighlights();
+    if (isScanning) return;
+    isScanning = true;
+    try {
+      injectSpacious3DBars();
+      setupSection3DEngine();
+      setup3DCardInteractions();
+      enhanceSectionHighlights();
+    } finally {
+      isScanning = false;
+    }
+  }
+
+  function scheduleScan(delay = 140) {
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(masterScan, delay);
+  }
+
+  function wrapHistoryCleanup() {
+    if (window.__esbd3dHistoryWrapped) return;
+    window.__esbd3dHistoryWrapped = true;
+    ['pushState', 'replaceState'].forEach((fn) => {
+      const orig = history[fn];
+      if (typeof orig !== 'function') return;
+      history[fn] = function () {
+        // Remove injected divider/bar siblings BEFORE React unmounts the route
+        clearRouteInjections();
+        const result = orig.apply(this, arguments);
+        scheduleScan(160);
+        return result;
+      };
+    });
   }
 
   function initPlatformMaster() {
     setupAmbientAtmosphere();
     initThreeArenaCore();
+    wrapHistoryCleanup();
 
     // Check periodically as React SPA mounts DOM elements
     let attempts = 0;
     const interval = setInterval(() => {
       attempts++;
       masterScan();
-      if (attempts > 20) clearInterval(interval);
+      if (attempts > 16) clearInterval(interval);
     }, 400);
 
     // Scroll listener for real-time section focus detection
     window.addEventListener('scroll', updateSectionFocus, { passive: true });
+    window.addEventListener('popstate', () => {
+      clearRouteInjections();
+      scheduleScan(160);
+    });
 
-    // Re-scan when React re-renders routes or components
-    const observer = new MutationObserver(() => {
-      masterScan();
+    // Re-scan when React re-renders routes (debounced so we never loop on our own mutations)
+    const observer = new MutationObserver((mutations) => {
+      if (isScanning) return;
+      const hasExternalChange = mutations.some((m) =>
+        Array.from(m.addedNodes).concat(Array.from(m.removedNodes)).some((n) => {
+          if (!n || n.nodeType !== 1) return false;
+          const cl = n.classList;
+          return !(cl && (cl.contains('esbd-sleek-laser-divider') || cl.contains('esbd-3d-animated-bar') || cl.contains('esbd-hud-corner')));
+        })
+      );
+      if (hasExternalChange) scheduleScan(160);
     });
     const root = document.getElementById('root') || document.body;
     observer.observe(root, { childList: true, subtree: true });
 
-    // Continuous smooth scan
-    setInterval(masterScan, 2500);
+    // Continuous light cleanup/reveal scan
+    setInterval(masterScan, 3000);
   }
 
   if (document.readyState === 'loading') {

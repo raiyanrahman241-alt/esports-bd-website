@@ -504,6 +504,21 @@ footer.esbd-footer {
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 26px rgba(239, 68, 68, 0.24) !important;
 }
 
+/* Guarantee tournament cards & reveal wrappers are never stuck invisible at opacity:0 */
+[data-testid^="card-tournament-"],
+[data-testid^="card-tournament-"] > article,
+div:has(> a[data-testid^="card-tournament-"]) {
+  opacity: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+}
+
+/* Remove any stray orphaned laser dividers that lack a preceding section */
+main > .esbd-sleek-laser-divider:first-child,
+.esbd-sleek-laser-divider + .esbd-sleek-laser-divider {
+  display: none !important;
+}
+
 #esbd-portal-command-hub > div {
   background: linear-gradient(155deg, rgba(13, 18, 25, 0.94), rgba(20, 11, 14, 0.94)) !important;
   border: 1px solid rgba(239, 68, 68, 0.42) !important;
