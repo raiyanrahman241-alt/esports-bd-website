@@ -382,7 +382,8 @@
             <div class="esbd-founder-actions">
               <a class="esbd-contact-chip" href="tel:${founder.phone.replace(/[^+\d]/g, '')}">📞 ${founder.phone}</a>
               <a class="esbd-contact-chip" href="mailto:${founder.email}">✉️ ${founder.email}</a>
-              <button type="button" class="esbd-btn-emerald" id="esbd-open-founder-modal">Open Full Founder Portfolio →</button>
+              <a class="esbd-btn-3d-launch" href="/portfolio">Launch 3D Portfolio ↗</a>
+              <button type="button" class="esbd-btn-emerald" id="esbd-open-founder-modal">Quick Poster View →</button>
             </div>
           </div>
         </div>

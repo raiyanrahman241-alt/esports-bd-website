@@ -367,6 +367,36 @@
   transform: translateY(-1px);
 }
 
+.esbd-btn-3d-launch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #38bdf8 0%, #10b981 100%);
+  color: #03150e;
+  border: 1px solid rgba(56, 189, 248, 0.7);
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-family: 'Oxanium', sans-serif;
+  font-weight: 800;
+  font-size: 0.8rem;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease;
+}
+
+.esbd-btn-3d-launch:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(16, 185, 129, 0.42);
+}
+
+/* Smooth 3D tilt polish for embedded leadership cards */
+.esbd-founder-card,
+.esbd-ambassador-card {
+  will-change: transform;
+  transform-style: preserve-3d;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
 /* ---------- 2. SECTION SUB-HEADERS (3 COOs + AMBASSADORS) ---------- */
 .esbd-tier-header {
   display: flex;

@@ -37,6 +37,10 @@ app.get(['/promo', '/promo-preview', '/promo-preview.html'], (req, res) => {
 });
 
 // Clean routes for static sub-pages
+app.get(['/portfolio', '/portfolio.html', '/founder'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'portfolio.html'));
+});
+
 app.get(['/newsroom', '/newsroom.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'newsroom.html'));
 });

@@ -42,6 +42,18 @@
       "destination": "/admin.html"
     },
     {
+      "source": "/portfolio",
+      "destination": "/portfolio.html"
+    },
+    {
+      "source": "/portfolio.html",
+      "destination": "/portfolio.html"
+    },
+    {
+      "source": "/founder",
+      "destination": "/portfolio.html"
+    },
+    {
       "source": "/newsroom",
       "destination": "/newsroom.html"
     },
