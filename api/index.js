@@ -587,6 +587,7 @@ loadStateSnapshot();
 const REMOTE_STATE_BUCKET = 'match-proofs';
 const REMOTE_STATE_PATH = 'system/esbd-state.json';
 let lastRemoteSyncMs = 0;
+let lastLocalWriteMs = 0;
 let remoteSyncInFlight = null;
 
 function buildSnapshotObject() {
@@ -643,18 +644,31 @@ function applyParsedSnapshot(parsed) {
 async function ensureStateSynced(force = false) {
   if (!isSupabaseConfigured || !supabase) return false;
   const now = Date.now();
-  // Short TTL so different Vercel lambdas always stay in near-real-time sync
-  if (!force && now - lastRemoteSyncMs < 1500) return true;
+  if (!force && now - lastRemoteSyncMs < 1000) return true;
+  if (!force && now - lastLocalWriteMs < 2000) return true;
   if (remoteSyncInFlight) return remoteSyncInFlight;
   remoteSyncInFlight = (async () => {
     try {
-      const { data, error } = await supabase.storage.from(REMOTE_STATE_BUCKET).download(REMOTE_STATE_PATH);
-      if (!error && data) {
-        const text = await data.text();
-        if (text) {
-          const parsed = JSON.parse(text);
-          applyParsedSnapshot(parsed);
+      let parsed = null;
+      const { data: pub } = supabase.storage.from(REMOTE_STATE_BUCKET).getPublicUrl(REMOTE_STATE_PATH);
+      if (pub && pub.publicUrl) {
+        const resp = await fetch(`${pub.publicUrl}?cb=${Date.now()}_${Math.random().toString(36).slice(2)}`, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
+        });
+        if (resp.ok) {
+          parsed = await resp.json().catch(() => null);
         }
+      }
+      if (!parsed) {
+        const { data, error } = await supabase.storage.from(REMOTE_STATE_BUCKET).download(REMOTE_STATE_PATH);
+        if (!error && data) {
+          const text = await data.text();
+          if (text) parsed = JSON.parse(text);
+        }
+      }
+      if (parsed && (!parsed.savedAt || Date.parse(parsed.savedAt) >= lastLocalWriteMs - 500)) {
+        applyParsedSnapshot(parsed);
       }
       lastRemoteSyncMs = Date.now();
       return true;
@@ -696,6 +710,7 @@ async function saveStateSnapshotAsync() {
       }
       if (!error) {
         lastRemoteSyncMs = Date.now();
+        lastLocalWriteMs = Date.now();
         return true;
       }
       console.warn('Supabase remote state upload error:', error.message);
