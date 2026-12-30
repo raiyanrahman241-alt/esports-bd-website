@@ -290,7 +290,7 @@ const memoryStore = {
       workTitle: "Sixteen years on the main stage",
       workSubtitle: "From WCG 2012 to IESF Bali & AFGC — documented milestones across Bangladesh's esports history.",
       contactEmail: "sumit@e-sportsbd.com",
-      contactPhone: "+880 1892 575999",
+      contactPhone: "+8801828617744",
       contactAddress: "Dhaka, Bangladesh",
       facebookUrl: "https://www.facebook.com/share/1FUN76A1si/?mibextid=wwXIfr",
       discordUrl: "https://discord.gg/esbd"
@@ -453,7 +453,7 @@ const DEFAULT_PORTFOLIO_CONFIG = {
     contactTitle: "Thank You. Let's Build What's Next.",
     contactBody: 'Available for flagship tournament partnerships, brand activations, international esports collaborations, university circuits, and keynote speaking.',
     contactBannerUrl: '/img/gallery/arena-stage.jpg',
-    phone: '+880 1892 575999',
+    phone: '+8801828617744',
     email: 'sumit@e-sportsbd.com',
     location: 'Dhaka, Bangladesh'
   },

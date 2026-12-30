@@ -52,7 +52,7 @@
     tagline: '"The Architect of Bangladesh\'s Esports Ecosystem"',
     imageUrl: '/img/team/sumit-s-ron-circle.jpg',
     portfolioImageUrl: '/img/team/sumit-s-ron.jpg',
-    phone: '+880 1892 575999',
+    phone: '+8801828617744',
     email: 'sumit@e-sportsbd.com',
     location: 'Dhaka, Bangladesh',
     summary:

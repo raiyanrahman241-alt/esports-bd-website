@@ -4,8 +4,8 @@ export const ESBD_PLATFORM_INFO = {
   location: 'Dhaka, Bangladesh · Since 2012',
   pillars: ['Events', 'Activation', 'Esports'],
   email: 'sumit@e-sportsbd.com',
-  phone: '+880 1892 575999',
-  phoneHref: 'tel:+8801892575999',
+  phone: '+8801828617744',
+  phoneHref: 'tel:+8801828617744',
   baseUrl: '',
   complianceNote:
     'Entry to all ESBD tournaments is free. Prize pools are sponsor-funded — no wagering, no paid-entry contests of chance.',
@@ -553,7 +553,7 @@ export const FAQS = [
   },
   {
     q: 'How do I contact the ESBD Armory team for PC builds or partnerships?',
-    a: 'Reach our Dhaka team directly at sumit@e-sportsbd.com or +880 1892 575999 (10:00 AM – 10:00 PM BST) for custom PC guidance, tournament stage hardware, or corporate partnerships.',
+    a: 'Reach our Dhaka team directly at sumit@e-sportsbd.com or +8801828617744 (10:00 AM – 10:00 PM BST) for custom PC guidance, tournament stage hardware, or corporate partnerships.',
   },
   {
     q: 'How does Official BD Warranty work?',
