@@ -1644,6 +1644,11 @@ function enrichTournamentRecord(t) {
   };
 }
 
+function isTournamentHidden(t) {
+  if (!t) return true;
+  return Boolean(t.hidden === true || t.archived === true || t.status === 'archived' || t.status === 'hidden');
+}
+
 router.get('/tournaments', async (req, res) => {
   const cmsDirty = memoryStore._cmsDirty && memoryStore._cmsDirty.tournaments;
   const deleted = new Set((memoryStore._deletedIds && memoryStore._deletedIds.tournaments) || []);
@@ -1681,7 +1686,8 @@ router.get('/tournaments', async (req, res) => {
           };
           return enrichTournamentRecord(merged);
         });
-        const localOnly = (memoryStore.tournaments || [])
+        const visibleFromSupa = fromSupa.filter(t => !isTournamentHidden(t));
+        const localOnly = (memoryStore.tournaments || []).filter(t => !isTournamentHidden(t))
           .filter(lt => !supaIds.has(lt.id) && !deleted.has(lt.id) && !deleted.has(lt.slug))
           .map(enrichTournamentRecord);
         return res.json([...localOnly, ...fromSupa]);
@@ -1690,7 +1696,7 @@ router.get('/tournaments', async (req, res) => {
       console.warn('Supabase tournaments query fallback:', err.message);
     }
   }
-  return res.json((memoryStore.tournaments || []).filter(t => !deleted.has(t.id) && !deleted.has(t.slug)).map(enrichTournamentRecord));
+  return res.json((memoryStore.tournaments || []).filter(t => !deleted.has(t.id) && !deleted.has(t.slug) && !isTournamentHidden(t)).map(enrichTournamentRecord));
 });
 
 router.get('/tournaments/:slug', async (req, res) => {
@@ -2494,7 +2500,29 @@ router.put('/admin/tournaments/:id', requireAdmin, async (req, res) => {
   const tournament = memoryStore.tournaments.find(t => t.id === req.params.id || t.slug === req.params.id);
   if (!tournament) return res.status(404).json({ error: 'Tournament not found.' });
 
-  const fields = ['title', 'shortTitle', 'tagline', 'gameId', 'format', 'category', 'status', 'sponsor', 'bannerUrl', 'logoUrl', 'description', 'startDate', 'endDate'];
+  const fields = ['title', 'shortTitle', 'tagline', 'gameId', 'format', 'category', 'status', 'sponsor', 'bannerUrl', 'logoUrl', 'description', 'startDate', 'endDate', 'previousStatus'];
+  if (req.body.hidden !== undefined || req.body.archived !== undefined) {
+    const shouldHide = Boolean(req.body.hidden !== undefined ? req.body.hidden : req.body.archived);
+    if (shouldHide && !tournament.hidden && !tournament.archived && tournament.status !== 'archived' && tournament.status !== 'hidden') {
+      tournament.previousStatus = tournament.status || 'upcoming';
+    }
+    tournament.hidden = shouldHide;
+    tournament.archived = shouldHide;
+    if (shouldHide) {
+      tournament.status = 'archived';
+    } else if (tournament.status === 'archived' || tournament.status === 'hidden') {
+      tournament.status = tournament.previousStatus || 'upcoming';
+    }
+  } else if (req.body.status === 'archived' || req.body.status === 'hidden') {
+    if (tournament.status !== 'archived' && tournament.status !== 'hidden') {
+      tournament.previousStatus = tournament.status || 'upcoming';
+    }
+    tournament.hidden = true;
+    tournament.archived = true;
+  } else if (req.body.status && (tournament.hidden || tournament.archived)) {
+    tournament.hidden = false;
+    tournament.archived = false;
+  }
   fields.forEach(f => {
     if (req.body[f] !== undefined) tournament[f] = req.body[f];
   });
@@ -2545,6 +2573,60 @@ router.put('/admin/tournaments/:id', requireAdmin, async (req, res) => {
   }
 
   return res.json({ success: true, message: 'Tournament updated!', tournament: enrichTournamentRecord(tournament) });
+});
+
+router.patch('/admin/tournaments/:id/visibility', requireAdmin, async (req, res) => {
+  const tournament = (memoryStore.tournaments || []).find(t => t.id === req.params.id || t.slug === req.params.id);
+  if (!tournament) return res.status(404).json({ error: 'Tournament not found.' });
+
+  const hideFlag = req.body && (req.body.hidden !== undefined ? Boolean(req.body.hidden) : (req.body.archived !== undefined ? Boolean(req.body.archived) : !(tournament.hidden || tournament.archived || tournament.status === 'archived')));
+
+  if (hideFlag) {
+    if (tournament.status !== 'archived' && tournament.status !== 'hidden') {
+      tournament.previousStatus = tournament.status || 'upcoming';
+    }
+    tournament.hidden = true;
+    tournament.archived = true;
+    tournament.status = 'archived';
+  } else {
+    tournament.hidden = false;
+    tournament.archived = false;
+    tournament.status = (tournament.previousStatus && tournament.previousStatus !== 'archived' && tournament.previousStatus !== 'hidden')
+      ? tournament.previousStatus
+      : 'upcoming';
+  }
+
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty.tournaments = true;
+  await saveStateSnapshotAsync();
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      await supabase.from('tournaments').upsert([{
+        id: tournament.id,
+        slug: tournament.slug || tournament.id,
+        title: tournament.title,
+        game_id: tournament.gameId,
+        format: tournament.format,
+        status: tournament.status,
+        prize_pool_minor: tournament.prizePoolMinor || 0,
+        entry_fee_minor: tournament.entryFeeMinor || 0,
+        max_slots: tournament.maxSlots || 64,
+        sponsor: tournament.sponsor || 'ESBD Official',
+        banner_url: tournament.bannerUrl || null,
+        start_date: tournament.startDate || new Date().toISOString(),
+        end_date: tournament.endDate || null
+      }], { onConflict: 'id' });
+    } catch (err) {
+      console.warn('Supabase tournament visibility upsert fallback:', err.message);
+    }
+  }
+
+  return res.json({
+    success: true,
+    message: hideFlag ? 'Tournament hidden & archived from live website.' : 'Tournament restored & visible on live website!',
+    tournament: enrichTournamentRecord(tournament)
+  });
 });
 
 router.delete('/admin/tournaments/:id', requireAdmin, async (req, res) => {

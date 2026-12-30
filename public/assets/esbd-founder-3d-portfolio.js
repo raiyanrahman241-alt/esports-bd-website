@@ -940,12 +940,16 @@
       setTxt('.p3d-brand-copy strong', p.name);
       setTxt('.p3d-id-top strong', p.name);
       setTxt('.p3d-intro-text', p.name + ' · PORTFOLIO 3D');
+      document.title = p.name + ' — 3D Executive Portfolio | ESBD';
     }
     if (p.brandSub) setTxt('.p3d-brand-copy span', p.brandSub);
     if (p.roleTitle) setTxt('.p3d-chip-bottom strong', p.roleTitle);
     if (p.roleSub) setTxt('.p3d-chip-bottom small', p.roleSub);
     if (p.eyebrow) setTxt('.p3d-hero .p3d-eyebrow span:last-child', p.eyebrow);
-    if (p.heroQuote) setTxt('.p3d-hero-title', p.heroQuote);
+    if (p.heroQuote) {
+      const h1 = document.querySelector('.p3d-hero-title');
+      if (h1) h1.textContent = String(p.heroQuote);
+    }
     if (p.heroSub) setTxt('.p3d-hero-sub', p.heroSub);
     if (p.heroImageUrl) setSrc('.p3d-stage-media img', p.heroImageUrl);
     if (p.avatarUrl) setSrc('.p3d-portrait-frame img, .p3d-chip-bottom img, .p3d-id-top img', p.avatarUrl);
@@ -958,25 +962,56 @@
     if (p.contactBody) setTxt('#contact .p3d-body', p.contactBody);
     if (p.contactBannerUrl) setSrc('.p3d-contact-bg img', p.contactBannerUrl);
 
-    if (p.phone) {
-      const phoneBtn = document.querySelector('#contact .p3d-contact-list button[data-copy*="+"]');
-      if (phoneBtn) {
-        phoneBtn.dataset.copy = p.phone;
-        const st = phoneBtn.querySelector('strong');
-        if (st) st.textContent = p.phone;
+    // Handle phone (supports clearing/hiding when left blank)
+    const phoneBtn = Array.from(document.querySelectorAll('#contact .p3d-contact-list button[data-copy]'))
+      .find(b => {
+        const lbl = b.querySelector('.p3d-c-label');
+        return lbl && /PHONE/i.test(lbl.textContent || '');
+      });
+    const telLink = document.querySelector('#contact a[href^="tel:"]');
+    if (p.phone !== undefined) {
+      const cleanPhone = String(p.phone || '').trim();
+      if (cleanPhone) {
+        if (phoneBtn) {
+          phoneBtn.style.display = '';
+          phoneBtn.dataset.copy = cleanPhone;
+          const st = phoneBtn.querySelector('strong');
+          if (st) st.textContent = cleanPhone;
+        }
+        if (telLink) {
+          telLink.style.display = '';
+          telLink.href = 'tel:' + cleanPhone.replace(/[^+\d]/g, '');
+        }
+      } else {
+        if (phoneBtn) phoneBtn.style.display = 'none';
+        if (telLink) telLink.style.display = 'none';
       }
-      const telLink = document.querySelector('#contact a[href^="tel:"]');
-      if (telLink) telLink.href = 'tel:' + String(p.phone).replace(/[^+\d]/g, '');
     }
-    if (p.email) {
-      const emailBtn = document.querySelector('#contact .p3d-contact-list button[data-copy*="@"]');
-      if (emailBtn) {
-        emailBtn.dataset.copy = p.email;
-        const st = emailBtn.querySelector('strong');
-        if (st) st.textContent = p.email;
+
+    // Handle email (supports clearing/hiding when left blank)
+    const emailBtn = Array.from(document.querySelectorAll('#contact .p3d-contact-list button[data-copy]'))
+      .find(b => {
+        const lbl = b.querySelector('.p3d-c-label');
+        return lbl && /EMAIL/i.test(lbl.textContent || '');
+      });
+    const mailLink = document.querySelector('#contact a[href^="mailto:"]');
+    if (p.email !== undefined) {
+      const cleanEmail = String(p.email || '').trim();
+      if (cleanEmail) {
+        if (emailBtn) {
+          emailBtn.style.display = '';
+          emailBtn.dataset.copy = cleanEmail;
+          const st = emailBtn.querySelector('strong');
+          if (st) st.textContent = cleanEmail;
+        }
+        if (mailLink) {
+          mailLink.style.display = '';
+          mailLink.href = 'mailto:' + cleanEmail + '?subject=Esports%20Partnership%20Inquiry';
+        }
+      } else {
+        if (emailBtn) emailBtn.style.display = 'none';
+        if (mailLink) mailLink.style.display = 'none';
       }
-      const mailLink = document.querySelector('#contact a[href^="mailto:"]');
-      if (mailLink) mailLink.href = 'mailto:' + p.email + '?subject=Esports%20Partnership%20Inquiry';
     }
     if (p.location) setTxt('#contact .p3d-contact-static strong', p.location);
 
@@ -990,7 +1025,15 @@
     };
     document.querySelectorAll('.p3d-social-row .p3d-social-chip').forEach((a) => {
       const key = (a.textContent || '').trim();
-      if (socialMap[key]) a.href = socialMap[key];
+      if (Object.prototype.hasOwnProperty.call(socialMap, key) && socialMap[key] !== undefined) {
+        const url = String(socialMap[key] || '').trim();
+        if (url) {
+          a.style.display = '';
+          a.href = url;
+        } else {
+          a.style.display = 'none';
+        }
+      }
     });
 
     if (Array.isArray(cfg.globalStages) && cfg.globalStages.length) {
@@ -1009,13 +1052,18 @@
   }
 
   function loadLivePortfolioConfig() {
-    fetch('/api/portfolio-config', { cache: 'no-store' })
+    fetch('/api/portfolio-config?t=' + Date.now(), { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((res) => {
         if (res && res.config) applyPortfolioConfig(res.config);
       })
       .catch(() => {});
   }
+
+  window.addEventListener('focus', loadLivePortfolioConfig);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) loadLivePortfolioConfig();
+  });
 
   /* -------------------- BOOTSTRAP -------------------- */
   function init() {

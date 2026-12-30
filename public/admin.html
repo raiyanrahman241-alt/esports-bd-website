@@ -420,8 +420,15 @@
 
             <div class="panel glass">
               <div class="panel-head">
-                <div class="panel-title">🏆 Active &amp; Scheduled Events</div>
-                <input type="text" class="form-control search-bar" id="tourn-search" placeholder="Search tournaments or games..." oninput="renderTournamentsTable()" />
+                <div class="panel-title">🏆 Active, Scheduled &amp; Archived Events</div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <select id="tourn-vis-filter" class="form-control" style="width:auto; padding:7px 10px; font-size:0.78rem;" onchange="renderTournamentsTable()">
+                    <option value="all">Show All</option>
+                    <option value="visible">Visible Only</option>
+                    <option value="hidden">Hidden / Archived</option>
+                  </select>
+                  <input type="text" class="form-control search-bar" id="tourn-search" placeholder="Search tournaments or games..." oninput="renderTournamentsTable()" />
+                </div>
               </div>
               <div class="table-wrap">
                 <table>
@@ -916,6 +923,13 @@
               <option value="upcoming">Upcoming</option>
               <option value="check_in_open">Check-In Open</option>
               <option value="completed">Completed</option>
+              <option value="archived">Archived (Hidden)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Website Visibility</label>
+            <select id="t-visibility" class="form-control">
+              <option value="visible">Visible on Website</option>
+              <option value="hidden">Hidden / Archived</option>
             </select>
           </div>
           <div class="form-group"><label>Prize Pool Text</label><input id="t-prizePoolText" class="form-control" placeholder="BDT 1,00,000" /></div>
@@ -1306,25 +1320,51 @@
     }
 
     /* ─── TOURNAMENTS ─── */
+    function isEventHidden(t) {
+      return Boolean(t && (t.hidden === true || t.archived === true || t.status === 'archived' || t.status === 'hidden'));
+    }
+
     function renderTournamentsTable() {
       const q = (document.getElementById('tourn-search').value || '').toLowerCase();
-      const list = cache.tournaments.filter(t => `${t.title} ${t.gameId} ${t.category || ''}`.toLowerCase().includes(q));
+      const visFilter = (document.getElementById('tourn-vis-filter') && document.getElementById('tourn-vis-filter').value) || 'all';
+      const list = cache.tournaments.filter(t => {
+        const matchesQ = `${t.title} ${t.gameId} ${t.category || ''}`.toLowerCase().includes(q);
+        const hidden = isEventHidden(t);
+        if (visFilter === 'visible' && hidden) return false;
+        if (visFilter === 'hidden' && !hidden) return false;
+        return matchesQ;
+      });
       const tb = document.getElementById('tournaments-tbody');
       if (!list.length) { tb.innerHTML = '<tr><td colspan="7" class="empty-msg">No events found.</td></tr>'; return; }
-      tb.innerHTML = list.map(t => `
-        <tr>
+      tb.innerHTML = list.map(t => {
+        const hidden = isEventHidden(t);
+        return `
+        <tr style="${hidden ? 'opacity:0.65; background:rgba(245,158,11,0.05);' : ''}">
           <td><img src="${esc(t.logoUrl || t.bannerUrl || '/img/logo.png')}" class="thumb thumb-contain" alt="" /></td>
           <td><strong>${esc(t.title)}</strong><div style="font-size:0.72rem; color:#94a3b8;">${esc(t.sponsor || '')}</div></td>
           <td><span class="badge ${t.category === 'league' ? 'b-violet' : 'b-cyan'}">${esc(t.category || 'tournament')}</span><div style="font-size:0.72rem; color:#cbd5e1; margin-top:3px;">${esc(typeof t.game === 'object' ? t.game.title : (t.gameId || ''))}</div></td>
           <td style="font-family:'JetBrains Mono',monospace; color:#6ee7b7;">${esc(t.prizePool || 'TBD')}</td>
           <td>${esc(t.registeredCount || 0)} / ${esc(t.maxSlots || t.slots || 64)}</td>
-          <td><span class="badge ${t.status === 'live' ? 'b-red' : 'b-green'}">${esc(t.status || 'upcoming')}</span></td>
+          <td>${hidden ? '<span class="badge b-amber">HIDDEN / ARCHIVED</span>' : `<span class="badge ${t.status === 'live' ? 'b-red' : 'b-green'}">${esc(t.status || 'upcoming')}</span>`}</td>
           <td style="white-space:nowrap;">
             <button class="btn btn-sm btn-cyan" onclick="openTournamentModal('${esc(t.id)}')">Edit</button>
-            <button class="btn btn-sm btn-amber" onclick="generateBracket('${esc(t.id)}')">Bracket</button>
+            <button class="btn btn-sm ${hidden ? 'btn-primary' : 'btn-amber'}" onclick="toggleTournamentVisibility('${esc(t.id)}', ${hidden ? 'false' : 'true'})">${hidden ? '👁 Unhide' : '📦 Hide / Archive'}</button>
+            <button class="btn btn-sm btn-violet" onclick="generateBracket('${esc(t.id)}')">Bracket</button>
             <button class="btn btn-sm btn-danger" onclick="deleteTournament('${esc(t.id)}')">Delete</button>
           </td>
-        </tr>`).join('');
+        </tr>`;
+      }).join('');
+    }
+
+    async function toggleTournamentVisibility(id, hide) {
+      try {
+        const res = await api('/admin/tournaments/' + encodeURIComponent(id) + '/visibility', {
+          method: 'PATCH',
+          body: JSON.stringify({ hidden: Boolean(hide) })
+        });
+        toast(res.message || (hide ? 'Tournament hidden & archived.' : 'Tournament unhidden & visible live!'));
+        await refreshAll();
+      } catch (err) { toast(err.message, true); }
     }
 
     function openTournamentModal(id = '') {
@@ -1335,6 +1375,7 @@
       document.getElementById('t-type').value = t ? (t.category || 'tournament') : 'league';
       document.getElementById('t-gameId').value = t ? (t.gameId || 'free-fire') : 'free-fire';
       document.getElementById('t-status').value = t ? (t.status || 'registration_open') : 'registration_open';
+      document.getElementById('t-visibility').value = t && isEventHidden(t) ? 'hidden' : 'visible';
       document.getElementById('t-prizePoolText').value = t ? (t.prizePool || '') : 'BDT 1,00,000';
       document.getElementById('t-maxSlots').value = t ? (t.maxSlots || t.slots || 64) : 64;
       document.getElementById('t-sponsor').value = t ? (t.sponsor || 'ESBD Official') : 'ESBD Official';
@@ -1356,7 +1397,9 @@
         type: document.getElementById('t-type').value,
         category: document.getElementById('t-type').value,
         gameId: document.getElementById('t-gameId').value,
-        status: document.getElementById('t-status').value,
+        status: (document.getElementById('t-visibility').value === 'hidden' || document.getElementById('t-status').value === 'archived') ? 'archived' : document.getElementById('t-status').value,
+        hidden: document.getElementById('t-visibility').value === 'hidden' || document.getElementById('t-status').value === 'archived',
+        archived: document.getElementById('t-visibility').value === 'hidden' || document.getElementById('t-status').value === 'archived',
         prizePoolText: document.getElementById('t-prizePoolText').value.trim(),
         maxSlots: Number(document.getElementById('t-maxSlots').value) || 64,
         sponsor: document.getElementById('t-sponsor').value.trim(),
