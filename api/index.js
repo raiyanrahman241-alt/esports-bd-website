@@ -434,6 +434,44 @@ const memoryStore = {
   ]
 };
 
+const DEFAULT_PORTFOLIO_CONFIG = {
+  profile: {
+    name: 'SUMIT SAHA RON',
+    brandSub: 'ESBD · LGN BANGLADESH',
+    roleTitle: 'CEO & Country Head',
+    roleSub: "ESBD · Let's Game Now (LGN)",
+    eyebrow: 'BANGLADESH ESPORTS · EST. 2009',
+    heroQuote: "“The Architect of Bangladesh's Esports Ecosystem”",
+    heroSub: "Sumit Saha Ron — Founder & CEO of E-SPORTS BANGLADESH and Country Head of Let's Game Now (LGN) Bangladesh. Building competitive infrastructure, campus hubs, and global pathways that put Bangladesh on the world stage.",
+    heroImageUrl: '/img/team/sumit-s-ron-portfolio.jpg',
+    avatarUrl: '/img/team/sumit-s-ron-circle.jpg',
+    summaryTitle: 'Not Just a Former Champion — A Builder.',
+    summaryLead: 'Sumit brings the discipline and mindset of a top competitive athlete into everything he builds — from executing high-stakes national LAN arenas to shaping grassroots communities and advancing esports education.',
+    summaryBody: "The result is tangible ecosystem momentum: transforming raw local talent into world-stage competitors and positioning Bangladesh to stand shoulder-to-shoulder with Asia's leading esports hubs.",
+    badgeLocation: 'DHAKA · BANGLADESH',
+    badgeRole: 'Former Pro FIFA Athlete',
+    contactTitle: "Thank You. Let's Build What's Next.",
+    contactBody: 'Available for flagship tournament partnerships, brand activations, international esports collaborations, university circuits, and keynote speaking.',
+    contactBannerUrl: '/img/gallery/arena-stage.jpg',
+    phone: '+880 1892 575999',
+    email: 'sumit@e-sportsbd.com',
+    location: 'Dhaka, Bangladesh'
+  },
+  socials: {
+    facebook: 'https://www.facebook.com/THe.Ro9/',
+    instagram: 'https://www.instagram.com/sumit_s_ron?lqvp=dHF3cDlpY2R2dHI5',
+    linkedin: 'https://www.linkedin.com/in/sumitsron/',
+    community: 'https://www.facebook.com/share/1FUN76A1si/?mibextid=wwXIfr',
+    youtube: 'https://www.youtube.com/@esportsbd',
+    discord: 'https://discord.gg/esbd'
+  },
+  globalStages: null,
+  events: null,
+  archiveFrames: null,
+  _customized: false
+};
+memoryStore.portfolioConfig = JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO_CONFIG));
+
 // ─── Lightweight JSON Snapshot Persistence (survives restarts without Supabase) ─
 const SNAPSHOT_KEYS = [
   'siteConfig',
@@ -453,6 +491,7 @@ const SNAPSHOT_KEYS = [
   'registrations',
   'contactMessages',
   'platformSettings',
+  'portfolioConfig',
   'streams',
   'matches',
   'submissions',
@@ -673,6 +712,7 @@ router.use(async (req, res, next) => {
     const p = req.path || '';
     const isSyncPath =
       p === '/site-config' ||
+      p === '/portfolio-config' ||
       p === '/shop-sync' ||
       p.startsWith('/tournaments') ||
       p.startsWith('/products') ||
@@ -2317,6 +2357,36 @@ router.post('/matches/:id/result', (req, res) => {
 // -----------------------------------------------------------------------------
 router.get('/site-config', (req, res) => {
   return res.json({ success: true, config: memoryStore.siteConfig });
+});
+
+router.get('/portfolio-config', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  return res.json({ success: true, config: memoryStore.portfolioConfig || DEFAULT_PORTFOLIO_CONFIG });
+});
+
+router.get('/admin/portfolio-config', requireAdmin, (req, res) => {
+  return res.json({ success: true, config: memoryStore.portfolioConfig || DEFAULT_PORTFOLIO_CONFIG });
+});
+
+router.put('/admin/portfolio-config', requireAdmin, async (req, res) => {
+  const b = req.body || {};
+  const cur = memoryStore.portfolioConfig || JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO_CONFIG));
+  memoryStore.portfolioConfig = {
+    ...cur,
+    profile: { ...(cur.profile || {}), ...(b.profile || {}) },
+    socials: { ...(cur.socials || {}), ...(b.socials || {}) },
+    globalStages: Array.isArray(b.globalStages) ? b.globalStages : cur.globalStages,
+    events: Array.isArray(b.events) ? b.events : cur.events,
+    archiveFrames: Array.isArray(b.archiveFrames) ? b.archiveFrames : cur.archiveFrames,
+    _customized: true,
+    updatedAt: new Date().toISOString()
+  };
+  await saveStateSnapshotAsync();
+  return res.json({
+    success: true,
+    message: '3D Founder Portfolio saved & synced live!',
+    config: memoryStore.portfolioConfig
+  });
 });
 
 router.get('/admin/overview', requireAdmin, (req, res) => {

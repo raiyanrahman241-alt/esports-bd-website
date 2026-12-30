@@ -359,6 +359,7 @@
           <div class="side-kicker">Full Website CMS</div>
           <button class="nav-btn" data-tab="sitecms" onclick="switchTab('sitecms', this)">🎨 Pages, Logos &amp; Text</button>
           <button class="nav-btn" data-tab="sections" onclick="switchTab('sections', this)">🗂️ Content Sections</button>
+          <button class="nav-btn" data-tab="portfolio" onclick="switchTab('portfolio', this)">🪪 3D Founder Portfolio</button>
 
           <div class="side-kicker">Operations</div>
           <button class="nav-btn" data-tab="players" onclick="switchTab('players', this)">🎮 Players &amp; Users</button>
@@ -587,6 +588,96 @@
                   <div class="form-group"><label>Official Facebook URL</label><input id="cfg-pg-facebookUrl" class="form-control" /></div>
                   <div class="form-group"><label>Official Discord URL</label><input id="cfg-pg-discordUrl" class="form-control" /></div>
                 </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB: 3D FOUNDER PORTFOLIO CMS -->
+          <section id="tab-portfolio" class="tab-pane">
+            <div class="section-head">
+              <div>
+                <h2>3D Founder Portfolio CMS</h2>
+                <p>Customize Sumit Saha Ron's 3D executive portfolio at <a href="/portfolio" target="_blank" style="color:#6ee7b7;">/portfolio</a> — profile, photos, bio, socials, global stages, events &amp; archive.</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a href="/portfolio" target="_blank" class="btn btn-cyan">Open 3D Portfolio ↗</a>
+                <button class="btn btn-primary" onclick="savePortfolioConfig()">💾 Save &amp; Publish 3D Portfolio</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel glass">
+                <div class="panel-head"><div class="panel-title">🪪 Identity, Hero &amp; Photos</div></div>
+                <div class="grid-2">
+                  <div class="form-group"><label>Founder Name</label><input id="pf-name" class="form-control" /></div>
+                  <div class="form-group"><label>Brand Subtitle</label><input id="pf-brandSub" class="form-control" /></div>
+                  <div class="form-group"><label>Role Badge Title</label><input id="pf-roleTitle" class="form-control" /></div>
+                  <div class="form-group"><label>Role Badge Subtitle</label><input id="pf-roleSub" class="form-control" /></div>
+                </div>
+                <div class="form-group"><label>Hero Eyebrow</label><input id="pf-eyebrow" class="form-control" /></div>
+                <div class="form-group"><label>Hero Headline Quote</label><input id="pf-heroQuote" class="form-control" /></div>
+                <div class="form-group"><label>Hero Bio Subtitle</label><textarea id="pf-heroSub" class="form-control"></textarea></div>
+                <div class="form-group">
+                  <label>Hero 3D Card Photo / Poster</label>
+                  <div class="media-field">
+                    <div class="media-preview" id="prev-pf-heroImageUrl">HERO</div>
+                    <div class="media-controls">
+                      <input id="pf-heroImageUrl" class="form-control" oninput="setPreview('prev-pf-heroImageUrl', this.value)" />
+                      <div class="upload-row"><label class="file-btn">⬆ Upload Hero Photo<input type="file" accept="image/*" onchange="uploadMediaFile(this, 'pf-heroImageUrl', 'prev-pf-heroImageUrl', 'portfolio')" /></label><span class="upload-status" id="st-pf-heroImageUrl"></span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Executive Circle Avatar Photo</label>
+                  <div class="media-field">
+                    <div class="media-preview" id="prev-pf-avatarUrl">AVATAR</div>
+                    <div class="media-controls">
+                      <input id="pf-avatarUrl" class="form-control" oninput="setPreview('prev-pf-avatarUrl', this.value)" />
+                      <div class="upload-row"><label class="file-btn">⬆ Upload Avatar<input type="file" accept="image/*" onchange="uploadMediaFile(this, 'pf-avatarUrl', 'prev-pf-avatarUrl', 'portfolio')" /></label><span class="upload-status" id="st-pf-avatarUrl"></span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel glass">
+                <div class="panel-head"><div class="panel-title">📝 Summary, Contact &amp; Socials</div></div>
+                <div class="form-group"><label>Summary Heading</label><input id="pf-summaryTitle" class="form-control" /></div>
+                <div class="form-group"><label>Summary Lead</label><textarea id="pf-summaryLead" class="form-control"></textarea></div>
+                <div class="form-group"><label>Summary Body</label><textarea id="pf-summaryBody" class="form-control"></textarea></div>
+                <div class="grid-2">
+                  <div class="form-group"><label>Location Badge</label><input id="pf-badgeLocation" class="form-control" /></div>
+                  <div class="form-group"><label>Athlete Role Badge</label><input id="pf-badgeRole" class="form-control" /></div>
+                  <div class="form-group"><label>Phone</label><input id="pf-phone" class="form-control" /></div>
+                  <div class="form-group"><label>Email</label><input id="pf-email" class="form-control" /></div>
+                  <div class="form-group"><label>Facebook URL</label><input id="pf-soc-facebook" class="form-control" /></div>
+                  <div class="form-group"><label>Instagram URL</label><input id="pf-soc-instagram" class="form-control" /></div>
+                  <div class="form-group"><label>LinkedIn URL</label><input id="pf-soc-linkedin" class="form-control" /></div>
+                  <div class="form-group"><label>ESBD Community URL</label><input id="pf-soc-community" class="form-control" /></div>
+                  <div class="form-group"><label>YouTube URL</label><input id="pf-soc-youtube" class="form-control" /></div>
+                  <div class="form-group"><label>Discord URL</label><input id="pf-soc-discord" class="form-control" /></div>
+                </div>
+                <div class="form-group">
+                  <label>Contact Section Banner Image</label>
+                  <div class="media-field">
+                    <div class="media-preview" id="prev-pf-contactBannerUrl">BG</div>
+                    <div class="media-controls">
+                      <input id="pf-contactBannerUrl" class="form-control" oninput="setPreview('prev-pf-contactBannerUrl', this.value)" />
+                      <div class="upload-row"><label class="file-btn">⬆ Upload Banner<input type="file" accept="image/*" onchange="uploadMediaFile(this, 'pf-contactBannerUrl', 'prev-pf-contactBannerUrl', 'portfolio')" /></label><span class="upload-status" id="st-pf-contactBannerUrl"></span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title">🌍 Advanced Deck Overrides (Global Stages, Events &amp; Visual Archive JSON)</div>
+                <span class="badge b-violet">OPTIONAL · LEAVE BLANK TO KEEP DEFAULTS</span>
+              </div>
+              <div class="grid-3">
+                <div class="form-group"><label>Global Stages JSON Array</label><textarea id="pf-globalStages" class="form-control" style="min-height:130px; font-family:'JetBrains Mono',monospace; font-size:0.72rem;" placeholder="Leave blank to keep default 4 global stages"></textarea></div>
+                <div class="form-group"><label>Signature Events JSON Array</label><textarea id="pf-events" class="form-control" style="min-height:130px; font-family:'JetBrains Mono',monospace; font-size:0.72rem;" placeholder="Leave blank to keep default 18 events"></textarea></div>
+                <div class="form-group"><label>Archive Frames JSON Array</label><textarea id="pf-archiveFrames" class="form-control" style="min-height:130px; font-family:'JetBrains Mono',monospace; font-size:0.72rem;" placeholder="Leave blank to keep default archive strip"></textarea></div>
               </div>
             </div>
           </section>
@@ -1178,6 +1269,7 @@
         renderStreamsTable();
         renderSettings(sets, cache.messages);
         populateSiteConfig(cache.siteConfig);
+        await loadPortfolioConfig();
         await loadCmsSection(cache.activeCmsSec);
 
         const pill = document.getElementById('sync-status-pill');
@@ -1437,6 +1529,98 @@
       document.getElementById('cfg-pg-contactPhone').value = p.contactPhone || '';
       document.getElementById('cfg-pg-facebookUrl').value = p.facebookUrl || '';
       document.getElementById('cfg-pg-discordUrl').value = p.discordUrl || '';
+    }
+
+    async function loadPortfolioConfig() {
+      try {
+        const res = await api('/admin/portfolio-config');
+        cache.portfolioConfig = (res && res.config) || {};
+        populatePortfolioConfig(cache.portfolioConfig);
+      } catch (err) { console.warn('Portfolio config load skipped:', err.message); }
+    }
+
+    function populatePortfolioConfig(cfg) {
+      const p = (cfg && cfg.profile) || {};
+      const s = (cfg && cfg.socials) || {};
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setV('pf-name', p.name);
+      setV('pf-brandSub', p.brandSub);
+      setV('pf-roleTitle', p.roleTitle);
+      setV('pf-roleSub', p.roleSub);
+      setV('pf-eyebrow', p.eyebrow);
+      setV('pf-heroQuote', p.heroQuote);
+      setV('pf-heroSub', p.heroSub);
+      setV('pf-heroImageUrl', p.heroImageUrl);
+      setV('pf-avatarUrl', p.avatarUrl);
+      setV('pf-summaryTitle', p.summaryTitle);
+      setV('pf-summaryLead', p.summaryLead);
+      setV('pf-summaryBody', p.summaryBody);
+      setV('pf-badgeLocation', p.badgeLocation);
+      setV('pf-badgeRole', p.badgeRole);
+      setV('pf-phone', p.phone);
+      setV('pf-email', p.email);
+      setV('pf-contactBannerUrl', p.contactBannerUrl);
+      setV('pf-soc-facebook', s.facebook);
+      setV('pf-soc-instagram', s.instagram);
+      setV('pf-soc-linkedin', s.linkedin);
+      setV('pf-soc-community', s.community);
+      setV('pf-soc-youtube', s.youtube);
+      setV('pf-soc-discord', s.discord);
+      setPreview('prev-pf-heroImageUrl', p.heroImageUrl);
+      setPreview('prev-pf-avatarUrl', p.avatarUrl);
+      setPreview('prev-pf-contactBannerUrl', p.contactBannerUrl);
+      setV('pf-globalStages', Array.isArray(cfg.globalStages) ? JSON.stringify(cfg.globalStages, null, 2) : '');
+      setV('pf-events', Array.isArray(cfg.events) ? JSON.stringify(cfg.events, null, 2) : '');
+      setV('pf-archiveFrames', Array.isArray(cfg.archiveFrames) ? JSON.stringify(cfg.archiveFrames, null, 2) : '');
+    }
+
+    async function savePortfolioConfig() {
+      const parseOptArr = (id, label) => {
+        const raw = (document.getElementById(id).value || '').trim();
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error(label + ' must be a JSON array.');
+        return parsed;
+      };
+      try {
+        const gv = (id) => (document.getElementById(id).value || '').trim();
+        const body = {
+          profile: {
+            name: gv('pf-name'),
+            brandSub: gv('pf-brandSub'),
+            roleTitle: gv('pf-roleTitle'),
+            roleSub: gv('pf-roleSub'),
+            eyebrow: gv('pf-eyebrow'),
+            heroQuote: gv('pf-heroQuote'),
+            heroSub: gv('pf-heroSub'),
+            heroImageUrl: gv('pf-heroImageUrl'),
+            avatarUrl: gv('pf-avatarUrl'),
+            summaryTitle: gv('pf-summaryTitle'),
+            summaryLead: gv('pf-summaryLead'),
+            summaryBody: gv('pf-summaryBody'),
+            badgeLocation: gv('pf-badgeLocation'),
+            badgeRole: gv('pf-badgeRole'),
+            phone: gv('pf-phone'),
+            email: gv('pf-email'),
+            contactBannerUrl: gv('pf-contactBannerUrl')
+          },
+          socials: {
+            facebook: gv('pf-soc-facebook'),
+            instagram: gv('pf-soc-instagram'),
+            linkedin: gv('pf-soc-linkedin'),
+            community: gv('pf-soc-community'),
+            youtube: gv('pf-soc-youtube'),
+            discord: gv('pf-soc-discord')
+          },
+          globalStages: parseOptArr('pf-globalStages', 'Global Stages'),
+          events: parseOptArr('pf-events', 'Signature Events'),
+          archiveFrames: parseOptArr('pf-archiveFrames', 'Archive Frames')
+        };
+        const res = await api('/admin/portfolio-config', { method: 'PUT', body: JSON.stringify(body) });
+        cache.portfolioConfig = res.config || body;
+        populatePortfolioConfig(cache.portfolioConfig);
+        toast('3D Founder Portfolio saved & synced live!');
+      } catch (err) { toast(err.message, true); }
     }
 
     async function saveSiteConfig() {

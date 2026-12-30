@@ -11,7 +11,7 @@
   let fxEnabled = !prefersReduced;
 
   /* -------------------- PORTFOLIO DATA (28-PAGE PDF) -------------------- */
-  const GLOBAL_STAGES = [
+  let GLOBAL_STAGES = [
     {
       id: 'commonwealth',
       eyebrow: 'BIRMINGHAM, UK · AUG 2022',
@@ -78,7 +78,7 @@
     },
   ];
 
-  const EVENTS = [
+  let EVENTS = [
     {
       title: 'Digital World Gaming Championship 2017',
       year: '2017',
@@ -333,7 +333,7 @@
     },
   ];
 
-  const ARCHIVE_FRAMES = [
+  let ARCHIVE_FRAMES = [
     { img: '/img/events/commonwealth-2022.jpg', label: 'Commonwealth Esports UK 2022' },
     { img: '/img/events/wcg-2012.jpg', label: 'WCG Bangladesh Legacy 2012' },
     { img: '/img/events/bali-2023.jpg', label: 'IESF World Finals Bali 2023' },
@@ -921,6 +921,102 @@
     }
   }
 
+  /* -------------------- LIVE ADMIN CMS SYNC -------------------- */
+  function applyPortfolioConfig(cfg) {
+    if (!cfg || !cfg._customized) return;
+    const p = cfg.profile || {};
+    const s = cfg.socials || {};
+    const setTxt = (sel, val) => {
+      if (val === undefined || val === null || val === '') return;
+      const el = document.querySelector(sel);
+      if (el) el.textContent = String(val);
+    };
+    const setSrc = (sel, val) => {
+      if (!val) return;
+      document.querySelectorAll(sel).forEach((el) => { el.src = val; });
+    };
+
+    if (p.name) {
+      setTxt('.p3d-brand-copy strong', p.name);
+      setTxt('.p3d-id-top strong', p.name);
+      setTxt('.p3d-intro-text', p.name + ' · PORTFOLIO 3D');
+    }
+    if (p.brandSub) setTxt('.p3d-brand-copy span', p.brandSub);
+    if (p.roleTitle) setTxt('.p3d-chip-bottom strong', p.roleTitle);
+    if (p.roleSub) setTxt('.p3d-chip-bottom small', p.roleSub);
+    if (p.eyebrow) setTxt('.p3d-hero .p3d-eyebrow span:last-child', p.eyebrow);
+    if (p.heroQuote) setTxt('.p3d-hero-title', p.heroQuote);
+    if (p.heroSub) setTxt('.p3d-hero-sub', p.heroSub);
+    if (p.heroImageUrl) setSrc('.p3d-stage-media img', p.heroImageUrl);
+    if (p.avatarUrl) setSrc('.p3d-portrait-frame img, .p3d-chip-bottom img, .p3d-id-top img', p.avatarUrl);
+    if (p.summaryTitle) setTxt('#summary .p3d-sec-title', p.summaryTitle);
+    if (p.summaryLead) setTxt('#summary .p3d-lead', p.summaryLead);
+    if (p.summaryBody) setTxt('#summary .p3d-body', p.summaryBody);
+    if (p.badgeLocation) setTxt('.p3d-portrait-badge .p3d-mono', p.badgeLocation);
+    if (p.badgeRole) setTxt('.p3d-portrait-badge strong', p.badgeRole);
+    if (p.contactTitle) setTxt('.p3d-contact-title', p.contactTitle);
+    if (p.contactBody) setTxt('#contact .p3d-body', p.contactBody);
+    if (p.contactBannerUrl) setSrc('.p3d-contact-bg img', p.contactBannerUrl);
+
+    if (p.phone) {
+      const phoneBtn = document.querySelector('#contact .p3d-contact-list button[data-copy*="+"]');
+      if (phoneBtn) {
+        phoneBtn.dataset.copy = p.phone;
+        const st = phoneBtn.querySelector('strong');
+        if (st) st.textContent = p.phone;
+      }
+      const telLink = document.querySelector('#contact a[href^="tel:"]');
+      if (telLink) telLink.href = 'tel:' + String(p.phone).replace(/[^+\d]/g, '');
+    }
+    if (p.email) {
+      const emailBtn = document.querySelector('#contact .p3d-contact-list button[data-copy*="@"]');
+      if (emailBtn) {
+        emailBtn.dataset.copy = p.email;
+        const st = emailBtn.querySelector('strong');
+        if (st) st.textContent = p.email;
+      }
+      const mailLink = document.querySelector('#contact a[href^="mailto:"]');
+      if (mailLink) mailLink.href = 'mailto:' + p.email + '?subject=Esports%20Partnership%20Inquiry';
+    }
+    if (p.location) setTxt('#contact .p3d-contact-static strong', p.location);
+
+    const socialMap = {
+      Facebook: s.facebook,
+      Instagram: s.instagram,
+      LinkedIn: s.linkedin,
+      'ESBD Community': s.community,
+      YouTube: s.youtube,
+      Discord: s.discord
+    };
+    document.querySelectorAll('.p3d-social-row .p3d-social-chip').forEach((a) => {
+      const key = (a.textContent || '').trim();
+      if (socialMap[key]) a.href = socialMap[key];
+    });
+
+    if (Array.isArray(cfg.globalStages) && cfg.globalStages.length) {
+      GLOBAL_STAGES = cfg.globalStages;
+      if (!GLOBAL_STAGES.some((g) => g.id === activeStageId)) activeStageId = GLOBAL_STAGES[0].id;
+      renderGlobalStages();
+    }
+    if (Array.isArray(cfg.events) && cfg.events.length) {
+      EVENTS = cfg.events;
+      renderEvents();
+    }
+    if (Array.isArray(cfg.archiveFrames) && cfg.archiveFrames.length) {
+      ARCHIVE_FRAMES = cfg.archiveFrames;
+      renderArchive();
+    }
+  }
+
+  function loadLivePortfolioConfig() {
+    fetch('/api/portfolio-config', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        if (res && res.config) applyPortfolioConfig(res.config);
+      })
+      .catch(() => {});
+  }
+
   /* -------------------- BOOTSTRAP -------------------- */
   function init() {
     const yearEl = document.getElementById('p3d-year');
@@ -935,6 +1031,7 @@
     initScrollAndCursor();
     initInteractions();
     initWebGL();
+    loadLivePortfolioConfig();
 
     // Dismiss intro swiftly
     setTimeout(() => {
