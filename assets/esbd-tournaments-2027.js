@@ -122,8 +122,15 @@
 
   function mergeEventWithApi(ev) {
     if (!Array.isArray(liveApiTournaments)) return ev;
-    const match = liveApiTournaments.find(t => t.id === ev.id || t.slug === ev.slug);
-    if (!match) return null; // Removed in admin CMS
+    const match = liveApiTournaments.find(t =>
+      t.id === ev.id ||
+      t.slug === ev.slug ||
+      (ev.id === 'bsgl-2027' && /bsgl|bangladesh super gaming league/i.test(`${t.id} ${t.slug} ${t.title}`)) ||
+      (ev.id === 'wcg-national-showdown-bd-2027' && /wcg national showdown/i.test(t.title || '')) ||
+      (ev.id === 'valorant-cup-bangladesh-s2' && /valorant cup bangladesh/i.test(t.title || '')) ||
+      (ev.id === 'afgc-bangladesh-2027' && /afgc|asian football gaming championship/i.test(t.title || ''))
+    );
+    if (!match) return null; // Removed or hidden in admin CMS
     const statusMap = {
       live: 'Live Now',
       registration_open: ev.statusLabel || 'Registration Open',
@@ -136,12 +143,15 @@
     const mergedTags = Array.isArray(match.titles) && match.titles.length ? match.titles : ev.tags;
     const mergedFeatures = Array.isArray(match.highlights) && match.highlights.length
       ? match.highlights
-      : (Array.isArray(match.rules) && match.rules.length ? match.rules.slice(0, 5) : ev.features);
+      : ev.features;
     return {
       ...ev,
+      id: match.id || ev.id,
+      slug: match.slug || ev.slug,
       title: match.title || ev.title,
       logoUrl: match.logoUrl || (match.game && match.game.iconUrl) || ev.logoUrl,
       bannerUrl: match.bannerUrl || ev.bannerUrl,
+      bannerContain: (match.bannerUrl && match.bannerUrl !== ev.bannerUrl) ? false : ev.bannerContain,
       prizePool: match.prizePool || ev.prizePool,
       statusLabel: statusMap[match.status] || match.status || ev.statusLabel,
       slots: match.maxSlots || match.slots ? `${match.registeredCount || 0} / ${match.maxSlots || match.slots} Slots` : ev.slots,
