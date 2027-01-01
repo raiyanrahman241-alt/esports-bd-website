@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://e-sportsbd.com/</loc><priority>1.0</priority><changefreq>daily</changefreq></url>
+  <url><loc>https://e-sportsbd.com/tournaments</loc><priority>0.95</priority><changefreq>daily</changefreq></url>
+  <url><loc>https://e-sportsbd.com/partners</loc><priority>0.90</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://e-sportsbd.com/campus</loc><priority>0.85</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://e-sportsbd.com/portfolio</loc><priority>0.85</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://e-sportsbd.com/shop</loc><priority>0.85</priority><changefreq>daily</changefreq></url>
+  <url><loc>https://e-sportsbd.com/newsroom</loc><priority>0.80</priority><changefreq>daily</changefreq></url>
+  <url><loc>https://e-sportsbd.com/communities</loc><priority>0.75</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://e-sportsbd.com/creators</loc><priority>0.75</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://e-sportsbd.com/work</loc><priority>0.75</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://e-sportsbd.com/about</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://e-sportsbd.com/contact</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
+</urlset>

@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "echo \"Build ready.\""
+    "sync:public": "node lib/sync-public.js",
+    "build": "node lib/sync-public.js"
   },
   "keywords": [
     "esports",
