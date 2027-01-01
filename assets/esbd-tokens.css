@@ -1,0 +1,34 @@
+/* ============================================================================
+   E-SPORTS BANGLADESH (ESBD) — SHARED DESIGN TOKENS v1.0
+   Single source of truth for palette, typography, elevation, and motion
+   ============================================================================ */
+
+:root {
+  /* Core Surfaces */
+  --esbd-bg: #05070b;
+  --esbd-bg-elevated: #0a1019;
+  --esbd-surface: rgba(12, 18, 28, 0.72);
+  --esbd-surface-strong: rgba(14, 21, 33, 0.9);
+  --esbd-border: rgba(255, 255, 255, 0.1);
+  --esbd-border-hi: rgba(16, 185, 129, 0.45);
+
+  /* Brand & Status Colors */
+  --esbd-emerald: #10b981;
+  --esbd-emerald-hi: #34d399;
+  --esbd-cyan: #38bdf8;
+  --esbd-crimson: #ef4444;
+  --esbd-gold: #f59e0b;
+
+  /* Typography */
+  --esbd-font-display: 'Oxanium', 'Space Grotesk', sans-serif;
+  --esbd-font-body: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --esbd-font-mono: 'JetBrains Mono', monospace;
+  --esbd-text: #f1f5f9;
+  --esbd-muted: #94a3b8;
+
+  /* Radii & Motion */
+  --esbd-radius-sm: 12px;
+  --esbd-radius-md: 18px;
+  --esbd-radius-lg: 24px;
+  --esbd-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}

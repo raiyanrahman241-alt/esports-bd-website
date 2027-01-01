@@ -54,6 +54,30 @@
       "destination": "/portfolio.html"
     },
     {
+      "source": "/partners",
+      "destination": "/partners.html"
+    },
+    {
+      "source": "/partners.html",
+      "destination": "/partners.html"
+    },
+    {
+      "source": "/sponsors",
+      "destination": "/partners.html"
+    },
+    {
+      "source": "/campus",
+      "destination": "/campus.html"
+    },
+    {
+      "source": "/campus.html",
+      "destination": "/campus.html"
+    },
+    {
+      "source": "/university",
+      "destination": "/campus.html"
+    },
+    {
       "source": "/newsroom",
       "destination": "/newsroom.html"
     },

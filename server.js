@@ -41,6 +41,14 @@ app.get(['/portfolio', '/portfolio.html', '/founder'], (req, res) => {
   res.sendFile(path.join(__dirname, 'portfolio.html'));
 });
 
+app.get(['/partners', '/partners.html', '/sponsors'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'partners.html'));
+});
+
+app.get(['/campus', '/campus.html', '/university'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'campus.html'));
+});
+
 app.get(['/newsroom', '/newsroom.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'newsroom.html'));
 });
