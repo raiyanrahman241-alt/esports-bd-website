@@ -406,6 +406,19 @@
                 </div>
               </div>
             </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title">🛡️ Recent Admin Activity &amp; Audit Log</div>
+                <button type="button" class="btn btn-sm btn-cyan" onclick="loadAuditLogs()">↻ Refresh Log</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead>
+                  <tbody id="audit-tbody"><tr><td colspan="5" class="empty-msg">No activity recorded yet.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
           </section>
 
           <!-- TAB 2: CUSTOM LEAGUES & TOURNAMENTS GENERATOR -->
@@ -1296,6 +1309,7 @@
         renderSettings(sets, cache.messages);
         populateSiteConfig(cache.siteConfig);
         await loadPortfolioConfig();
+        await loadAuditLogs();
         await loadCmsSection(cache.activeCmsSec);
 
         const pill = document.getElementById('sync-status-pill');
@@ -1303,6 +1317,24 @@
       } catch (err) {
         toast('Sync notice: ' + err.message, true);
       }
+    }
+
+    async function loadAuditLogs() {
+      try {
+        const res = await api('/admin/audit-logs');
+        const logs = (res && res.logs) || [];
+        const tb = document.getElementById('audit-tbody');
+        if (!tb) return;
+        tb.innerHTML = logs.length
+          ? logs.map(l => `<tr>
+              <td style="font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:#94a3b8; white-space:nowrap;">${esc((l.createdAt||'').replace('T',' ').slice(0,19))}</td>
+              <td><strong>${esc(l.actor||'Admin')}</strong></td>
+              <td><span class="badge b-cyan">${esc(l.action||'')}</span></td>
+              <td style="font-family:'JetBrains Mono',monospace; font-size:0.72rem;">${esc(l.target||'')}</td>
+              <td style="font-size:0.76rem; color:#cbd5e1;">${esc(l.detail||'')}</td>
+            </tr>`).join('')
+          : '<tr><td colspan="5" class="empty-msg">No admin activity logged yet.</td></tr>';
+      } catch (_) {}
     }
 
     function renderOverview(ov, sync) {
@@ -1827,7 +1859,7 @@
       if (!list.length) { tb.innerHTML = '<tr><td colspan="5" class="empty-msg">No users found.</td></tr>'; return; }
       tb.innerHTML = list.map(u => `
         <tr>
-          <td><strong>${esc(u.ign || u.displayName)}</strong><div style="font-size:0.72rem; color:#94a3b8;">${esc(u.displayName || '')}</div></td>
+          <td><strong><a href="/player/${encodeURIComponent(u.ign || u.displayName)}" target="_blank" style="color:#6ee7b7; text-decoration:none;">${esc(u.ign || u.displayName)} ↗</a></strong><div style="font-size:0.72rem; color:#94a3b8;">${esc(u.displayName || '')}</div></td>
           <td>${esc(u.email || '')}<div style="font-size:0.72rem; color:#94a3b8;">${esc(u.phone || '')}</div></td>
           <td><span class="badge ${u.role==='admin'?'b-red':u.role==='organizer'?'b-violet':'b-green'}">${esc(u.role || 'player')}</span></td>
           <td style="font-family:'JetBrains Mono',monospace;">৳${Math.round((u.walletBalanceMinor || 0)/100).toLocaleString('en-IN')}</td>

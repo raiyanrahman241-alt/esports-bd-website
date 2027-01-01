@@ -62,6 +62,18 @@
       "destination": "/rules.html"
     },
     {
+      "source": "/player",
+      "destination": "/player.html"
+    },
+    {
+      "source": "/player.html",
+      "destination": "/player.html"
+    },
+    {
+      "source": "/player/(.*)",
+      "destination": "/player.html"
+    },
+    {
       "source": "/admin",
       "destination": "/admin.html"
     },

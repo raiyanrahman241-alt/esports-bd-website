@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <title>Verified Player Profile — E-SPORTS BANGLADESH (ESBD)</title>
+    <meta name="description" content="Official verified ESBD player profile — competitive stats, tournament registrations, and match history." />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="Verified ESBD Player Profile — E-SPORTS BANGLADESH" />
+    <meta property="og:description" content="Track verified esports players, tournament appearances, and match results on e-sportsbd.com." />
+    <meta property="og:image" content="/img/gallery/arena-stage.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#05070b" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Oxanium:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/esbd-tokens.css" />
+    <link rel="stylesheet" href="/assets/esbd-hubs.css" />
+  </head>
+  <body>
+    <div class="hub-bg" aria-hidden="true"></div>
+    <div class="hub-grid-bg" aria-hidden="true"></div>
+
+    <header class="hub-nav-wrap">
+      <nav class="hub-nav" aria-label="ESBD Primary Navigation">
+        <a href="/" class="hub-brand">
+          <img src="/img/logo-mark.png" alt="ESBD" />
+          <div class="hub-brand-text">
+            <strong>E-SPORTS BD</strong>
+            <span>PLAYER CARD</span>
+          </div>
+        </a>
+        <div class="hub-nav-links">
+          <a href="/">Platform</a>
+          <a href="/tournaments">Tournaments</a>
+          <a href="/leaderboards">Results</a>
+          <a href="/communities">Community</a>
+          <a href="/partners">Partners</a>
+          <a href="/campus">Campus</a>
+        </div>
+        <div class="hub-nav-actions">
+          <button type="button" class="hub-btn hub-btn-glass hub-btn-sm" id="copy-profile-btn">Copy Profile Link</button>
+        </div>
+      </nav>
+    </header>
+
+    <main style="padding-top:110px;">
+      <section class="hub-section" style="padding-top:20px;">
+        <div class="hub-container" style="max-width:980px;">
+          <div id="player-card-root" class="hub-card" style="padding:32px; text-align:center;">
+            <p style="color:var(--esbd-muted); font-family:var(--esbd-font-mono);">Loading verified ESBD player profile...</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="hub-footer">
+      <div class="hub-container hub-footer-inner">
+        <span>© 2012–2027 E-SPORTS BANGLADESH (ESBD).</span>
+        <div class="hub-footer-links">
+          <a href="/tournaments">Tournaments</a>
+          <a href="/rules">Rules</a>
+          <a href="/terms">Terms</a>
+          <a href="/privacy">Privacy</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        const root = document.getElementById('player-card-root');
+        const parts = window.location.pathname.split('/').filter(Boolean);
+        const ign = decodeURIComponent(parts.length >= 2 ? parts[1] : (new URLSearchParams(window.location.search).get('ign') || 'ESBD_Admin'));
+
+        document.getElementById('copy-profile-btn').addEventListener('click', async () => {
+          const url = window.location.href;
+          try { await navigator.clipboard.writeText(url); } catch (_) {}
+          const btn = document.getElementById('copy-profile-btn');
+          const old = btn.textContent;
+          btn.textContent = '✓ Link Copied';
+          setTimeout(() => { btn.textContent = old; }, 2000);
+        });
+
+        fetch('/api/players/' + encodeURIComponent(ign), { cache: 'no-store' })
+          .then(r => r.json().then(d => ({ ok: r.ok, d })))
+          .then(({ ok, d }) => {
+            if (!ok || !d.player) {
+              root.innerHTML = `<span class="hub-badge">PLAYER NOT FOUND</span><h2 style="margin:12px 0;">No verified profile for "${esc(ign)}"</h2><p style="color:var(--esbd-muted);">Check the spelling of the IGN or browse active tournaments.</p><div style="margin-top:20px;"><a href="/tournaments" class="hub-btn hub-btn-primary">Browse Tournaments</a></div>`;
+              return;
+            }
+            const p = d.player;
+            document.title = p.ign + ' — Verified ESBD Player Profile';
+            const tournamentsHtml = (d.tournaments || []).length
+              ? d.tournaments.map(t => `<div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);"><div><strong>${esc(t.tournamentTitle || t.tournamentId)}</strong><div style="font-size:0.78rem; color:var(--esbd-muted);">Team: ${esc(t.teamName || p.ign)}</div></div><span class="hub-badge">${esc(t.status || 'CONFIRMED')}</span></div>`).join('')
+              : `<p style="color:var(--esbd-muted); font-size:0.9rem;">No tournament entries recorded yet.</p>`;
+
+            const matchesHtml = (d.matches || []).length
+              ? d.matches.map(m => `<div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);"><div><strong>${esc(m.winnerTeam)} ${esc(m.scoreA)} – ${esc(m.scoreB)} ${esc(m.loserTeam)}</strong><div style="font-size:0.78rem; color:var(--esbd-muted);">${esc(m.tournamentTitle || '')} · ${esc(m.roundName || '')}</div></div><span class="hub-badge hub-badge-cyan">MVP: ${esc(m.mvp || 'N/A')}</span></div>`).join('')
+              : `<p style="color:var(--esbd-muted); font-size:0.9rem;">No verified matches logged yet.</p>`;
+
+            root.style.textAlign = 'left';
+            root.innerHTML = `
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:20px; padding-bottom:24px; border-bottom:1px solid rgba(255,255,255,0.1);">
+                <img src="${esc(p.avatarUrl || '/img/logo-mark.png')}" alt="${esc(p.ign)}" style="width:92px; height:92px; border-radius:50%; object-fit:cover; border:2px solid var(--esbd-emerald); background:#0a1019;" />
+                <div style="flex:1; min-width:220px;">
+                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
+                    <span class="hub-badge">✓ VERIFIED ESBD</span>
+                    <span class="hub-badge hub-badge-cyan">${esc((p.role || 'player').toUpperCase())}</span>
+                  </div>
+                  <h1 style="font-family:var(--esbd-font-display); font-size:clamp(1.7rem,4vw,2.4rem); margin:0;">${esc(p.ign)}</h1>
+                  <p style="color:var(--esbd-muted); margin-top:4px;">${esc(p.displayName || p.ign)} · Member since ${esc((p.createdAt || '2026').slice(0,4))}</p>
+                </div>
+              </div>
+              <div class="hub-kpi-grid" style="margin:24px 0;">
+                <div class="hub-kpi"><strong>${esc(d.stats.tournamentsEntered)}</strong><span>Tournaments Entered</span></div>
+                <div class="hub-kpi"><strong>${esc(d.stats.verifiedMatches)}</strong><span>Verified Matches</span></div>
+                <div class="hub-kpi"><strong>${esc(d.stats.mvpAwards)}</strong><span>MVP Mentions</span></div>
+                <div class="hub-kpi"><strong>BD</strong><span>Verified Region</span></div>
+              </div>
+              <div style="display:grid; gap:22px;">
+                <div>
+                  <h3 style="margin-bottom:12px;">Tournament Appearances</h3>
+                  <div style="display:grid; gap:10px;">${tournamentsHtml}</div>
+                </div>
+                <div>
+                  <h3 style="margin-bottom:12px;">Recent Verified Matches</h3>
+                  <div style="display:grid; gap:10px;">${matchesHtml}</div>
+                </div>
+              </div>
+            `;
+          })
+          .catch(() => {
+            root.innerHTML = `<p style="color:#fca5a5;">Could not load profile right now. Please try again shortly.</p>`;
+          });
+      })();
+    </script>
+  </body>
+</html>

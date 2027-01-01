@@ -471,6 +471,25 @@ const DEFAULT_PORTFOLIO_CONFIG = {
   _customized: false
 };
 memoryStore.portfolioConfig = JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO_CONFIG));
+memoryStore.auditLogs = memoryStore.auditLogs || [];
+
+function recordAudit(req, action, target, detail) {
+  try {
+    memoryStore.auditLogs = memoryStore.auditLogs || [];
+    const actor = (req && req.user && (req.user.ign || req.user.email)) || 'ESBD_Admin';
+    memoryStore.auditLogs.unshift({
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      actor,
+      action: String(action || 'update'),
+      target: String(target || ''),
+      detail: String(detail || '').slice(0, 180),
+      createdAt: new Date().toISOString()
+    });
+    if (memoryStore.auditLogs.length > 120) {
+      memoryStore.auditLogs = memoryStore.auditLogs.slice(0, 120);
+    }
+  } catch (_) {}
+}
 
 // ─── Lightweight JSON Snapshot Persistence (survives restarts without Supabase) ─
 const SNAPSHOT_KEYS = [
@@ -492,6 +511,7 @@ const SNAPSHOT_KEYS = [
   'contactMessages',
   'platformSettings',
   'portfolioConfig',
+  'auditLogs',
   'streams',
   'matches',
   'submissions',
@@ -728,6 +748,8 @@ router.use(async (req, res, next) => {
     const isSyncPath =
       p === '/site-config' ||
       p === '/portfolio-config' ||
+      p.startsWith('/players') ||
+      p.startsWith('/orders') ||
       p === '/shop-sync' ||
       p.startsWith('/tournaments') ||
       p.startsWith('/products') ||
@@ -2407,6 +2429,7 @@ router.put('/admin/portfolio-config', requireAdmin, async (req, res) => {
     _customized: true,
     updatedAt: new Date().toISOString()
   };
+  recordAudit(req, 'portfolio.publish', '3d-portfolio', memoryStore.portfolioConfig.profile.name || 'Founder Portfolio');
   await saveStateSnapshotAsync();
   return res.json({
     success: true,
@@ -2618,6 +2641,7 @@ router.patch('/admin/tournaments/:id/visibility', requireAdmin, async (req, res)
 
   memoryStore._cmsDirty = memoryStore._cmsDirty || {};
   memoryStore._cmsDirty.tournaments = true;
+  recordAudit(req, hideFlag ? 'tournament.hide' : 'tournament.unhide', tournament.id, tournament.title);
   await saveStateSnapshotAsync();
 
   if (isSupabaseConfigured && supabase) {
@@ -3373,6 +3397,69 @@ router.post('/admin/disputes/:id/resolve', requireAdmin, (req, res) => {
   return res.json({ success: true });
 });
 
+// Public Verified Player Profile Card (/player/:ign)
+router.get('/players/:ign', (req, res) => {
+  const raw = String(req.params.ign || '').trim().toLowerCase();
+  if (!raw) return res.status(400).json({ error: 'IGN is required.' });
+  const user = (memoryStore.users || []).find(u =>
+    (u.ign && u.ign.toLowerCase() === raw) ||
+    (u.displayName && u.displayName.toLowerCase() === raw)
+  );
+  const regs = (memoryStore.registrations || []).filter(r => {
+    const hay = `${r.playerIgn || ''} ${r.captainIgn || ''} ${r.teamName || ''}`.toLowerCase();
+    return hay.includes(raw);
+  });
+  const matches = (memoryStore.matchResults || []).filter(m => {
+    const hay = `${m.winnerTeam || ''} ${m.loserTeam || ''} ${m.mvp || ''}`.toLowerCase();
+    return hay.includes(raw);
+  });
+  if (!user && !regs.length && !matches.length) {
+    return res.status(404).json({ error: 'Player profile not found.' });
+  }
+  const mvpAwards = matches.filter(m => m.mvp && m.mvp.toLowerCase().includes(raw)).length;
+  return res.json({
+    success: true,
+    player: {
+      ign: user ? user.ign : req.params.ign,
+      displayName: user ? (user.displayName || user.ign) : req.params.ign,
+      role: user ? (user.role || 'player') : 'player',
+      avatarUrl: user ? (user.avatarUrl || '/img/logo-mark.png') : '/img/logo-mark.png',
+      createdAt: user ? user.createdAt : '2026-01-01T00:00:00.000Z'
+    },
+    stats: {
+      tournamentsEntered: regs.length,
+      verifiedMatches: matches.length,
+      mvpAwards
+    },
+    tournaments: regs.slice(0, 12).map(r => ({ tournamentId: r.tournamentId, tournamentTitle: r.tournamentTitle, teamName: r.teamName, status: r.status })),
+    matches: matches.slice(0, 12).map(m => ({ tournamentTitle: m.tournamentTitle, roundName: m.roundName, winnerTeam: m.winnerTeam, loserTeam: m.loserTeam, scoreA: m.scoreA, scoreB: m.scoreB, mvp: m.mvp }))
+  });
+});
+
+// Public-safe Shop Order Status Tracker (no private phone/address returned)
+router.get('/orders/:orderId', (req, res) => {
+  const id = String(req.params.orderId || '').trim();
+  const order = (memoryStore.productOrders || []).find(o => o.id === id);
+  if (!order) return res.status(404).json({ error: 'Order not found.' });
+  return res.json({
+    success: true,
+    order: {
+      id: order.id,
+      productName: order.productName,
+      brand: order.brand,
+      quantity: order.quantity,
+      totalBDT: order.totalBDT,
+      paymentMethod: order.paymentMethod,
+      status: order.status,
+      createdAt: order.createdAt
+    }
+  });
+});
+
+router.get('/admin/audit-logs', requireAdmin, (req, res) => {
+  return res.json({ success: true, logs: (memoryStore.auditLogs || []).slice(0, 40) });
+});
+
 router.get('/admin/messages', requireAdmin, (req, res) => {
   return res.json(memoryStore.contactMessages || []);
 });
@@ -3388,6 +3475,7 @@ router.patch('/admin/messages/:id', requireAdmin, async (req, res) => {
     msg.notes = String(req.body.notes);
   }
   msg.updatedAt = new Date().toISOString();
+  recordAudit(req, 'lead.status', msg.id, `${msg.name} -> ${msg.status}`);
   await saveStateSnapshotAsync();
   return res.json({ success: true, message: msg });
 });

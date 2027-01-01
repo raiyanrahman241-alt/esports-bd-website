@@ -69,6 +69,10 @@ app.get(['/rules', '/rules.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'rules.html'));
 });
 
+app.get(['/player', '/player.html', '/player/:ign'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'player.html'));
+});
+
 // Serve static assets with no-cache headers for assets
 app.use('/assets', express.static(path.join(__dirname, 'assets'), {
   setHeaders: (res) => {
