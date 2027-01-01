@@ -484,7 +484,10 @@
             <div class="panel glass">
               <div class="panel-head">
                 <div class="panel-title">📦 Customer Shop Orders</div>
-                <span class="badge b-cyan" id="orders-count-badge">0 ORDERS</span>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <span class="badge b-cyan" id="orders-count-badge">0 ORDERS</span>
+                  <button type="button" class="btn btn-sm btn-cyan" onclick="exportOrdersCsv()">⬇ CSV</button>
+                </div>
               </div>
               <div class="table-wrap">
                 <table>
@@ -745,7 +748,10 @@
             <div class="panel glass">
               <div class="panel-head">
                 <div class="panel-title">🎮 Registered Accounts</div>
-                <input type="text" class="form-control search-bar" id="user-search" placeholder="Search IGN, name, email..." oninput="renderUsersTable()" />
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-cyan" onclick="exportUsersCsv()">⬇ CSV</button>
+                  <input type="text" class="form-control search-bar" id="user-search" placeholder="Search IGN, name, email..." oninput="renderUsersTable()" />
+                </div>
               </div>
               <div class="table-wrap">
                 <table>
@@ -766,7 +772,10 @@
             <div class="panel glass">
               <div class="panel-head">
                 <div class="panel-title">📝 Tournament Registrations</div>
-                <span class="badge b-green" id="reg-count-badge">0 ENTRIES</span>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <span class="badge b-green" id="reg-count-badge">0 ENTRIES</span>
+                  <button type="button" class="btn btn-sm btn-cyan" onclick="exportRegsCsv()">⬇ CSV</button>
+                </div>
               </div>
               <div class="table-wrap">
                 <table>
@@ -871,10 +880,13 @@
                 <div class="form-group"><label>Anti-Cheat Engine</label><input id="set-antiCheat" class="form-control" /></div>
               </div>
               <div class="panel glass">
-                <div class="panel-head"><div class="panel-title">📬 Inbound Contact Messages</div></div>
+                <div class="panel-head">
+                  <div class="panel-title">📬 Inbound Leads &amp; Messages</div>
+                  <button type="button" class="btn btn-sm btn-cyan" onclick="exportMessagesCsv()">⬇ Export CSV</button>
+                </div>
                 <div class="table-wrap">
                   <table>
-                    <thead><tr><th>Sender</th><th>Subject / Message</th><th>Date</th></tr></thead>
+                    <thead><tr><th>Sender</th><th>Subject / Message</th><th>Status</th><th>Date</th></tr></thead>
                     <tbody id="msgs-tbody"></tbody>
                   </table>
                 </div>
@@ -1965,9 +1977,62 @@
       document.getElementById('set-antiCheat').value = s.antiCheatEngine || '';
 
       document.getElementById('msgs-tbody').innerHTML = msgs.length
-        ? msgs.map(m => `<tr><td><strong>${esc(m.name || m.email || 'Guest')}</strong></td><td style="font-size:0.78rem;">${esc(m.message || m.subject || '')}</td><td style="font-size:0.72rem; color:#94a3b8;">${esc((m.createdAt||'').slice(0,10))}</td></tr>`).join('')
-        : '<tr><td colspan="3" class="empty-msg">No inbound messages yet.</td></tr>';
+        ? msgs.map(m => {
+            const st = m.status || 'new';
+            return `<tr>
+              <td><strong>${esc(m.name || 'Guest')}</strong><div style="font-size:0.7rem; color:#94a3b8;">${esc(m.company || m.email || '')}</div><div style="font-size:0.68rem; color:#6ee7b7;">${esc(m.phone || '')}</div></td>
+              <td style="font-size:0.77rem;"><strong>${esc(m.subject || 'Inquiry')}</strong><div style="color:#cbd5e1; margin-top:2px;">${esc(m.message || '')}</div></td>
+              <td>
+                <select class="form-control" style="padding:4px 8px; font-size:0.72rem; width:auto;" onchange="updateMessageStatus('${esc(m.id)}', this.value)">
+                  ${['new','contacted','proposal_sent','closed'].map(opt => `<option value="${opt}" ${st===opt || (st==='unread' && opt==='new') ? 'selected' : ''}>${opt.replace('_',' ').toUpperCase()}</option>`).join('')}
+                </select>
+              </td>
+              <td style="font-size:0.72rem; color:#94a3b8; white-space:nowrap;">${esc((m.createdAt||'').slice(0,10))}</td>
+            </tr>`;
+          }).join('')
+        : '<tr><td colspan="4" class="empty-msg">No inbound leads or messages yet.</td></tr>';
     }
+    async function updateMessageStatus(id, status) {
+      try {
+        await api('/admin/messages/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ status }) });
+        const m = cache.messages.find(x => x.id === id);
+        if (m) m.status = status;
+        toast('Lead status updated to ' + status.replace('_', ' ').toUpperCase());
+      } catch (err) { toast(err.message, true); }
+    }
+
+    function downloadCsv(filename, headers, rows) {
+      const cell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const csv = [headers.map(cell).join(','), ...rows.map(r => r.map(cell).join(','))].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast('Exported ' + filename);
+    }
+
+    function exportOrdersCsv() {
+      downloadCsv('esbd-orders.csv', ['Order ID','Product','Qty','Customer','Phone','Total BDT','Payment','Status','Date'],
+        cache.orders.map(o => [o.id, o.productName, o.quantity, o.customerName, o.customerPhone, o.totalBDT, o.paymentMethod, o.status, o.createdAt]));
+    }
+    function exportUsersCsv() {
+      downloadCsv('esbd-players.csv', ['ID','IGN','Display Name','Email','Phone','Role','Wallet BDT'],
+        cache.users.map(u => [u.id, u.ign, u.displayName, u.email, u.phone, u.role, Math.round((u.walletBalanceMinor||0)/100)]));
+    }
+    function exportRegsCsv() {
+      downloadCsv('esbd-registrations.csv', ['Tournament','Team/Player','Contact/IGN','Status'],
+        cache.registrations.map(r => [r.tournamentTitle || r.tournamentId, r.teamName || r.playerIgn, r.contact || r.captainIgn || r.email, r.status]));
+    }
+    function exportMessagesCsv() {
+      downloadCsv('esbd-sponsor-leads.csv', ['ID','Name','Company','Email','Phone','Subject','Status','Message','Date'],
+        cache.messages.map(m => [m.id, m.name, m.company, m.email, m.phone, m.subject, m.status || 'new', m.message, m.createdAt]));
+    }
+
     async function saveSettings() {
       try {
         await api('/admin/settings', {

@@ -12,4 +12,7 @@
   <url><loc>https://e-sportsbd.com/work</loc><priority>0.75</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://e-sportsbd.com/about</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://e-sportsbd.com/contact</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://e-sportsbd.com/rules</loc><priority>0.65</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://e-sportsbd.com/terms</loc><priority>0.40</priority><changefreq>yearly</changefreq></url>
+  <url><loc>https://e-sportsbd.com/privacy</loc><priority>0.40</priority><changefreq>yearly</changefreq></url>
 </urlset>

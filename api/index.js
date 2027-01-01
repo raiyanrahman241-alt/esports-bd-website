@@ -1891,21 +1891,26 @@ router.get('/config', (req, res) => {
   });
 });
 
-router.post('/contact', (req, res) => {
-  const { name, email, phone, company, subject, message } = req.body;
+router.post('/contact', async (req, res) => {
+  const { name, email, phone, company, subject, message } = req.body || {};
+  if (!name || !email || !message) {
+    return res.status(400).json({ error: "Name, email, and message are required." });
+  }
   const record = {
     id: `msg-${Date.now()}`,
-    name,
-    email,
-    phone,
-    company,
-    subject: subject || "Partnership Inquiry",
-    message,
-    status: "unread",
+    name: String(name).trim(),
+    email: String(email).trim(),
+    phone: String(phone || '').trim(),
+    company: String(company || '').trim(),
+    subject: String(subject || "Partnership Inquiry").trim(),
+    message: String(message).trim(),
+    status: "new",
     createdAt: new Date().toISOString()
   };
-  memoryStore.contactMessages.push(record);
-  return res.json({ success: true, message: "Inquiry received. The ESBD team will contact you shortly." });
+  memoryStore.contactMessages = memoryStore.contactMessages || [];
+  memoryStore.contactMessages.unshift(record);
+  await saveStateSnapshotAsync();
+  return res.json({ success: true, message: "Inquiry received. The ESBD team will contact you shortly.", inquiry: record });
 });
 
 // -----------------------------------------------------------------------------
@@ -3369,7 +3374,22 @@ router.post('/admin/disputes/:id/resolve', requireAdmin, (req, res) => {
 });
 
 router.get('/admin/messages', requireAdmin, (req, res) => {
-  return res.json(memoryStore.contactMessages);
+  return res.json(memoryStore.contactMessages || []);
+});
+
+router.patch('/admin/messages/:id', requireAdmin, async (req, res) => {
+  const msg = (memoryStore.contactMessages || []).find(m => m.id === req.params.id);
+  if (!msg) return res.status(404).json({ error: 'Message not found.' });
+  const allowed = ['new', 'unread', 'contacted', 'proposal_sent', 'closed'];
+  if (req.body && req.body.status && allowed.includes(String(req.body.status))) {
+    msg.status = String(req.body.status);
+  }
+  if (req.body && req.body.notes !== undefined) {
+    msg.notes = String(req.body.notes);
+  }
+  msg.updatedAt = new Date().toISOString();
+  await saveStateSnapshotAsync();
+  return res.json({ success: true, message: msg });
 });
 
 router.get('/admin/settings', requireAdmin, (req, res) => {
