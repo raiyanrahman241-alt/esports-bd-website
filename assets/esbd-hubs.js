@@ -56,7 +56,7 @@
       } catch (err) {
         status.className = 'hub-status err';
         status.textContent =
-          'Submission failed right now. Please email sumit@e-sportsbd.com or call +880 1892 575999.';
+          'Submission failed right now. Please email sumit@e-sportsbd.com or call +8801828617744.';
       } finally {
         if (btn) {
           btn.disabled = false;
