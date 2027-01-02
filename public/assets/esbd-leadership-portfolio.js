@@ -322,8 +322,8 @@
 
   function buildPortfolioHTML(staffList) {
     const founder = resolveFounderData(staffList);
-    const apiAmbassadors = staffList.filter((m) => m.kind === 'ambassador');
-    const ambassadors = apiAmbassadors.length > 0 ? apiAmbassadors : DEFAULT_AMBASSADORS;
+    const apiAmbassadors = staffList.filter((m) => m.kind === 'ambassador' && !m.hidden && !m.archived);
+    const ambassadors = apiAmbassadors;
 
     return `
       <!-- 1. IN-DEPTH FOUNDER PORTFOLIO: SUMIT SAHA RON (CIRCLE PORTRAIT -> FULL POSTER MODAL) -->
@@ -389,7 +389,7 @@
         </div>
       </article>
 
-      <!-- 2. AMBASSADORS — BIGGER SPOTLIGHT VIEW -->
+      ${ambassadors.length ? `<!-- 2. AMBASSADORS — BIGGER SPOTLIGHT VIEW -->
       <section aria-label="ESBD Ambassadors">
         <div class="esbd-tier-header">
           <div>
@@ -402,13 +402,14 @@
         <div class="esbd-ambassador-grid">
           ${ambassadors
             .map((amb, idx) => {
-              const fallback = DEFAULT_AMBASSADORS[idx] || DEFAULT_AMBASSADORS[0];
-              const specialty = amb.specialty || fallback.specialty;
+              const fallback = DEFAULT_AMBASSADORS[idx] || DEFAULT_AMBASSADORS[0] || {};
+              const specialty = amb.specialty || fallback.specialty || 'ESBD Official Ambassador';
+              const handle = amb.handle || fallback.handle || '';
               return `
               <article class="esbd-ambassador-card bg-card">
                 <div class="esbd-ambassador-photo">
-                  <img src="${amb.imageUrl || fallback.imageUrl}" alt="${amb.name}" />
-                  <span class="esbd-ambassador-handle-tag">${amb.handle || fallback.handle}</span>
+                  <img src="${amb.imageUrl || fallback.imageUrl || '/img/logo-mark.png'}" alt="${amb.name}" />
+                  ${handle ? `<span class="esbd-ambassador-handle-tag">${handle}</span>` : ''}
                 </div>
                 <div class="esbd-ambassador-body">
                   <div>
@@ -431,7 +432,7 @@
             })
             .join('')}
         </div>
-      </section>
+      </section>` : ''}
     `;
   }
 

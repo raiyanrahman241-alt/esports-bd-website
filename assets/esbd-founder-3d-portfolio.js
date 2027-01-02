@@ -1036,17 +1036,39 @@
       }
     });
 
-    if (Array.isArray(cfg.globalStages) && cfg.globalStages.length) {
-      GLOBAL_STAGES = cfg.globalStages;
-      if (!GLOBAL_STAGES.some((g) => g.id === activeStageId)) activeStageId = GLOBAL_STAGES[0].id;
-      renderGlobalStages();
+    if (cfg.sectionVisibility && typeof cfg.sectionVisibility === 'object') {
+      const sv = cfg.sectionVisibility;
+      const toggleSec = (sel, show) => {
+        const el = document.querySelector(sel);
+        if (el) el.style.display = show === false ? 'none' : '';
+      };
+      toggleSec('#summary', sv.showSummary);
+      toggleSec('#experience', sv.showExperience);
+      toggleSec('#global', sv.showGlobal);
+      toggleSec('#events', sv.showEvents);
+      toggleSec('#ecosystem', sv.showEcosystem);
+      toggleSec('#p3d-archive-grid', sv.showArchive);
+      const arHead = document.querySelector('.p3d-archive-head');
+      if (arHead) arHead.style.display = sv.showArchive === false ? 'none' : '';
+      toggleSec('#contact', sv.showContact);
     }
-    if (Array.isArray(cfg.events) && cfg.events.length) {
-      EVENTS = cfg.events;
+
+    if (Array.isArray(cfg.globalStages)) {
+      GLOBAL_STAGES = cfg.globalStages.filter((g) => g && !g.hidden);
+      const gSec = document.getElementById('global');
+      if (!GLOBAL_STAGES.length && (!cfg.sectionVisibility || cfg.sectionVisibility.showGlobal !== true)) {
+        if (gSec) gSec.style.display = 'none';
+      } else {
+        if (!GLOBAL_STAGES.some((g) => g.id === activeStageId) && GLOBAL_STAGES[0]) activeStageId = GLOBAL_STAGES[0].id;
+        renderGlobalStages();
+      }
+    }
+    if (Array.isArray(cfg.events)) {
+      EVENTS = cfg.events.filter((ev) => ev && !ev.hidden);
       renderEvents();
     }
-    if (Array.isArray(cfg.archiveFrames) && cfg.archiveFrames.length) {
-      ARCHIVE_FRAMES = cfg.archiveFrames;
+    if (Array.isArray(cfg.archiveFrames)) {
+      ARCHIVE_FRAMES = cfg.archiveFrames.filter((fr) => fr && !fr.hidden);
       renderArchive();
     }
   }

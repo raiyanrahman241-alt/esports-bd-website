@@ -360,6 +360,8 @@
           <button class="nav-btn" data-tab="sitecms" onclick="switchTab('sitecms', this)">🎨 Pages, Logos &amp; Text</button>
           <button class="nav-btn" data-tab="sections" onclick="switchTab('sections', this)">🗂️ Content Sections</button>
           <button class="nav-btn" data-tab="portfolio" onclick="switchTab('portfolio', this)">🪪 3D Founder Portfolio</button>
+          <button class="nav-btn" data-tab="ambassadors" onclick="switchTab('ambassadors', this)">🌟 Ambassadors</button>
+          <button class="nav-btn" data-tab="partners" onclick="switchTab('partners', this)">🤝 Partner Hub</button>
 
           <div class="side-kicker">Operations</div>
           <button class="nav-btn" data-tab="players" onclick="switchTab('players', this)">🎮 Players &amp; Users</button>
@@ -694,13 +696,143 @@
 
             <div class="panel glass">
               <div class="panel-head">
-                <div class="panel-title">🌍 Advanced Deck Overrides (Global Stages, Events &amp; Visual Archive JSON)</div>
-                <span class="badge b-violet">OPTIONAL · LEAVE BLANK TO KEEP DEFAULTS</span>
+                <div class="panel-title">👁 3D Portfolio Section Visibility (Scroll Sections)</div>
+                <span class="badge b-green">LIVE ON /PORTFOLIO</span>
               </div>
-              <div class="grid-3">
-                <div class="form-group"><label>Global Stages JSON Array</label><textarea id="pf-globalStages" class="form-control" style="min-height:130px; font-family:'JetBrains Mono',monospace; font-size:0.72rem;" placeholder="Leave blank to keep default 4 global stages"></textarea></div>
-                <div class="form-group"><label>Signature Events JSON Array</label><textarea id="pf-events" class="form-control" style="min-height:130px; font-family:'JetBrains Mono',monospace; font-size:0.72rem;" placeholder="Leave blank to keep default 18 events"></textarea></div>
-                <div class="form-group"><label>Archive Frames JSON Array</label><textarea id="pf-archiveFrames" class="form-control" style="min-height:130px; font-family:'JetBrains Mono',monospace; font-size:0.72rem;" placeholder="Leave blank to keep default archive strip"></textarea></div>
+              <div class="grid-4" style="gap:10px;">
+                <label class="toggle-row" style="margin:0; cursor:pointer;"><span>01 · Summary</span><input type="checkbox" id="pf-vis-summary" checked /></label>
+                <label class="toggle-row" style="margin:0; cursor:pointer;"><span>02 · Experience</span><input type="checkbox" id="pf-vis-experience" checked /></label>
+                <label class="toggle-row" style="margin:0; cursor:pointer;"><span>03 · Global Stages</span><input type="checkbox" id="pf-vis-global" checked /></label>
+                <label class="toggle-row" style="margin:0; cursor:pointer;"><span>04 · Events Deck</span><input type="checkbox" id="pf-vis-events" checked /></label>
+                <label class="toggle-row" style="margin:0; cursor:pointer;"><span>05 · Ecosystem</span><input type="checkbox" id="pf-vis-ecosystem" checked /></label>
+                <label class="toggle-row" style="margin:0; cursor:pointer;"><span>Visual Archive Strip</span><input type="checkbox" id="pf-vis-archive" checked /></label>
+                <label class="toggle-row" style="margin:0; cursor:pointer;"><span>06 · Contact Card</span><input type="checkbox" id="pf-vis-contact" checked /></label>
+              </div>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title">🌍 Global Stages (Hide / Unhide / Edit / Add)</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-violet" onclick="loadDefaultPortfolioDecks('stages')">↻ Load Defaults</button>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="openPfStageModal()">＋ Add Global Stage</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Photo</th><th>Stage Title</th><th>Eyebrow / Badge</th><th>Visibility</th><th>Actions</th></tr></thead>
+                  <tbody id="pf-stages-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title">🏆 Scroll Events &amp; Works Deck (Hide / Unhide / Edit / Add)</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-violet" onclick="loadDefaultPortfolioDecks('events')">↻ Load Defaults</button>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="openPfEventModal()">＋ Add Event</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Photo</th><th>Event Title</th><th>Year / Tag / Metric</th><th>Visibility</th><th>Actions</th></tr></thead>
+                  <tbody id="pf-events-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title">🖼️ Visual Archive Photo Strip (Hide / Unhide / Edit / Add)</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-violet" onclick="loadDefaultPortfolioDecks('archive')">↻ Load Defaults</button>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="openPfFrameModal()">＋ Add Photo</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Photo</th><th>Caption / Label</th><th>Visibility</th><th>Actions</th></tr></thead>
+                  <tbody id="pf-frames-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB: AMBASSADORS MANAGEMENT -->
+          <section id="tab-ambassadors" class="tab-pane">
+            <div class="section-head">
+              <div>
+                <h2>ESBD Official Ambassadors Manager</h2>
+                <p>Add, edit, customize fields, upload photos, and hide/unhide ambassadors displayed on <a href="/about" target="_blank" style="color:#6ee7b7;">/about</a>.</p>
+              </div>
+              <button class="btn btn-primary" onclick="openAmbassadorModal()">＋ Add New Ambassador</button>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title">🌟 Ambassador Roster</div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <select id="amb-vis-filter" class="form-control" style="width:auto; padding:7px 10px; font-size:0.78rem;" onchange="renderAmbassadorsTable()">
+                    <option value="all">Show All</option>
+                    <option value="visible">Visible Only</option>
+                    <option value="hidden">Hidden Only</option>
+                  </select>
+                  <input type="text" class="form-control search-bar" id="amb-search" placeholder="Search ambassadors..." oninput="renderAmbassadorsTable()" />
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Photo</th><th>Name / Handle</th><th>Role / Specialty</th><th>Region</th><th>Visibility</th><th>Actions</th></tr></thead>
+                  <tbody id="amb-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB: PARTNER HUB MANAGEMENT -->
+          <section id="tab-partners" class="tab-pane">
+            <div class="section-head">
+              <div>
+                <h2>Partner Hub &amp; Sponsors Manager</h2>
+                <p>Add, edit, accept, reject, hide/unhide official partners synced live with <a href="/partners" target="_blank" style="color:#6ee7b7;">/partners</a>.</p>
+              </div>
+              <button class="btn btn-primary" onclick="openPartnerModal()">＋ Add Official Partner</button>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title">🤝 Official &amp; Pipeline Partners</div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <select id="prt-status-filter" class="form-control" style="width:auto; padding:7px 10px; font-size:0.78rem;" onchange="renderPartnersTable()">
+                    <option value="all">All Statuses</option>
+                    <option value="active">Active / Live</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="pending">Pending Review</option>
+                    <option value="hidden">Hidden</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                  <input type="text" class="form-control search-bar" id="prt-search" placeholder="Search partner name or tier..." oninput="renderPartnersTable()" />
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Logo</th><th>Partner / Company</th><th>Tier / Category</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody id="prt-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel glass">
+              <div class="panel-head">
+                <div class="panel-title">📥 Incoming Sponsorship Inquiries (From /partners)</div>
+                <span class="badge b-amber" id="prt-inq-badge">0 NEW</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Company / Sender</th><th>Subject &amp; Brief</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody id="prt-inq-tbody"></tbody>
+                </table>
               </div>
             </div>
           </section>
@@ -1119,6 +1251,209 @@
     </div>
   </div>
 
+  <!-- MODAL: AMBASSADOR -->
+  <div class="modal-backdrop" id="modal-ambassador">
+    <div class="modal-card glass">
+      <div class="panel-head">
+        <div class="panel-title" id="amb-modal-title">Add Ambassador</div>
+        <button class="btn btn-sm" onclick="closeModal('modal-ambassador')">✕</button>
+      </div>
+      <form onsubmit="saveAmbassador(event)">
+        <input type="hidden" id="amb-id" />
+        <div class="grid-2">
+          <div class="form-group"><label>Full Name *</label><input id="amb-name" class="form-control" required /></div>
+          <div class="form-group"><label>Handle / Tag</label><input id="amb-handle" class="form-control" placeholder="@username" /></div>
+          <div class="form-group"><label>Role</label><input id="amb-role" class="form-control" value="ESBD Official Ambassador" /></div>
+          <div class="form-group"><label>Specialty / Game</label><input id="amb-specialty" class="form-control" placeholder="Content Creator · Free Fire / FIFA" /></div>
+          <div class="form-group"><label>Region</label><input id="amb-region" class="form-control" value="Bangladesh" /></div>
+          <div class="form-group"><label>Website Visibility</label>
+            <select id="amb-hidden" class="form-control">
+              <option value="false">Visible on /about</option>
+              <option value="true">Hidden</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Ambassador Photo</label>
+          <div class="media-field">
+            <div class="media-preview" id="prev-amb-imageUrl">IMG</div>
+            <div class="media-controls">
+              <input id="amb-imageUrl" class="form-control" placeholder="/img/team/..." oninput="setPreview('prev-amb-imageUrl', this.value)" />
+              <div class="upload-row"><label class="file-btn">⬆ Upload Photo<input type="file" accept="image/*" onchange="uploadMediaFile(this, 'amb-imageUrl', 'prev-amb-imageUrl', 'ambassadors')" /></label><span class="upload-status" id="st-amb-imageUrl"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group"><label>Bio / Description</label><textarea id="amb-bio" class="form-control"></textarea></div>
+        <div class="form-group"><label>Highlights (one per line)</label><textarea id="amb-highlights" class="form-control"></textarea></div>
+        <div class="grid-2">
+          <div class="form-group"><label>Facebook URL</label><input id="amb-fb" class="form-control" /></div>
+          <div class="form-group"><label>Instagram URL</label><input id="amb-ig" class="form-control" /></div>
+          <div class="form-group"><label>YouTube URL</label><input id="amb-yt" class="form-control" /></div>
+          <div class="form-group"><label>TikTok / LinkedIn URL</label><input id="amb-other" class="form-control" /></div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn" onclick="closeModal('modal-ambassador')">Cancel</button>
+          <button type="submit" class="btn btn-primary">💾 Save Ambassador</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PARTNER -->
+  <div class="modal-backdrop" id="modal-partner">
+    <div class="modal-card glass">
+      <div class="panel-head">
+        <div class="panel-title" id="prt-modal-title">Add Official Partner</div>
+        <button class="btn btn-sm" onclick="closeModal('modal-partner')">✕</button>
+      </div>
+      <form onsubmit="savePartner(event)">
+        <input type="hidden" id="prt-id" />
+        <div class="grid-2">
+          <div class="form-group"><label>Company / Brand Name *</label><input id="prt-name" class="form-control" required /></div>
+          <div class="form-group"><label>Partnership Tier</label>
+            <select id="prt-tier" class="form-control">
+              <option value="Title Partner">Title Partner</option>
+              <option value="Official Hardware Partner">Official Hardware Partner</option>
+              <option value="Official Display Partner">Official Display Partner</option>
+              <option value="Official GPU Partner">Official GPU Partner</option>
+              <option value="Official Broadcast Partner">Official Broadcast Partner</option>
+              <option value="Official Fintech Partner">Official Fintech Partner</option>
+              <option value="Official Gear Partner">Official Gear Partner</option>
+              <option value="Campus Partner">Campus Partner</option>
+              <option value="Community Partner">Community Partner</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Category / Sector</label><input id="prt-category" class="form-control" placeholder="OEM / Telco / Beverage / Fintech" /></div>
+          <div class="form-group"><label>Status</label>
+            <select id="prt-status" class="form-control">
+              <option value="active">Active (Live on /partners)</option>
+              <option value="accepted">Accepted (Live on /partners)</option>
+              <option value="pending">Pending Review</option>
+              <option value="hidden">Hidden</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Website URL</label><input id="prt-website" class="form-control" placeholder="https://..." /></div>
+          <div class="form-group"><label>Contact Person</label><input id="prt-contactName" class="form-control" /></div>
+          <div class="form-group"><label>Contact Email</label><input id="prt-contactEmail" class="form-control" /></div>
+          <div class="form-group"><label>Contact Phone</label><input id="prt-contactPhone" class="form-control" /></div>
+        </div>
+        <div class="form-group">
+          <label>Partner Logo</label>
+          <div class="media-field">
+            <div class="media-preview contain" id="prev-prt-logoUrl">LOGO</div>
+            <div class="media-controls">
+              <input id="prt-logoUrl" class="form-control" placeholder="/img/clients/..." oninput="setPreview('prev-prt-logoUrl', this.value)" />
+              <div class="upload-row"><label class="file-btn">⬆ Upload Logo<input type="file" accept="image/*" onchange="uploadMediaFile(this, 'prt-logoUrl', 'prev-prt-logoUrl', 'partners')" /></label><span class="upload-status" id="st-prt-logoUrl"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group"><label>Public Description</label><textarea id="prt-description" class="form-control"></textarea></div>
+        <div class="form-group"><label>Internal Notes</label><textarea id="prt-notes" class="form-control"></textarea></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn" onclick="closeModal('modal-partner')">Cancel</button>
+          <button type="submit" class="btn btn-primary">💾 Save Partner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PORTFOLIO GLOBAL STAGE -->
+  <div class="modal-backdrop" id="modal-pf-stage">
+    <div class="modal-card glass">
+      <div class="panel-head"><div class="panel-title">Edit 3D Global Stage</div><button class="btn btn-sm" onclick="closeModal('modal-pf-stage')">✕</button></div>
+      <form onsubmit="savePfStage(event)">
+        <input type="hidden" id="pfs-idx" />
+        <div class="grid-2">
+          <div class="form-group"><label>Title *</label><input id="pfs-title" class="form-control" required /></div>
+          <div class="form-group"><label>Short Tab Title</label><input id="pfs-shortTitle" class="form-control" /></div>
+          <div class="form-group"><label>Short Subtitle</label><input id="pfs-shortSub" class="form-control" /></div>
+          <div class="form-group"><label>Eyebrow (City · Year)</label><input id="pfs-eyebrow" class="form-control" /></div>
+          <div class="form-group"><label>Badge</label><input id="pfs-badge" class="form-control" /></div>
+          <div class="form-group"><label>Visibility</label><select id="pfs-hidden" class="form-control"><option value="false">Visible</option><option value="true">Hidden</option></select></div>
+        </div>
+        <div class="form-group">
+          <label>Stage Photo</label>
+          <div class="media-field">
+            <div class="media-preview" id="prev-pfs-image">IMG</div>
+            <div class="media-controls">
+              <input id="pfs-image" class="form-control" oninput="setPreview('prev-pfs-image', this.value)" />
+              <div class="upload-row"><label class="file-btn">⬆ Upload Photo<input type="file" accept="image/*" onchange="uploadMediaFile(this, 'pfs-image', 'prev-pfs-image', 'portfolio')" /></label><span class="upload-status" id="st-pfs-image"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group"><label>Summary</label><textarea id="pfs-summary" class="form-control"></textarea></div>
+        <div class="form-group"><label>Bullets (one per line)</label><textarea id="pfs-bullets" class="form-control"></textarea></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+          <button type="button" class="btn" onclick="closeModal('modal-pf-stage')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Apply (Click Save &amp; Publish to go live)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PORTFOLIO EVENT -->
+  <div class="modal-backdrop" id="modal-pf-event">
+    <div class="modal-card glass">
+      <div class="panel-head"><div class="panel-title">Edit 3D Portfolio Event</div><button class="btn btn-sm" onclick="closeModal('modal-pf-event')">✕</button></div>
+      <form onsubmit="savePfEvent(event)">
+        <input type="hidden" id="pfe-idx" />
+        <div class="grid-2">
+          <div class="form-group"><label>Event Title *</label><input id="pfe-title" class="form-control" required /></div>
+          <div class="form-group"><label>Year</label><input id="pfe-year" class="form-control" placeholder="2024" /></div>
+          <div class="form-group"><label>Tag</label><input id="pfe-tag" class="form-control" placeholder="Flagship LAN" /></div>
+          <div class="form-group"><label>Metric</label><input id="pfe-metric" class="form-control" placeholder="1,000+ Gamers" /></div>
+          <div class="form-group"><label>Categories (comma separated)</label><input id="pfe-cat" class="form-control" placeholder="bangladesh, campus, international, broadcast" /></div>
+          <div class="form-group"><label>Visibility</label><select id="pfe-hidden" class="form-control"><option value="false">Visible</option><option value="true">Hidden</option></select></div>
+        </div>
+        <div class="form-group">
+          <label>Event Image</label>
+          <div class="media-field">
+            <div class="media-preview" id="prev-pfe-image">IMG</div>
+            <div class="media-controls">
+              <input id="pfe-image" class="form-control" oninput="setPreview('prev-pfe-image', this.value)" />
+              <div class="upload-row"><label class="file-btn">⬆ Upload Photo<input type="file" accept="image/*" onchange="uploadMediaFile(this, 'pfe-image', 'prev-pfe-image', 'portfolio')" /></label><span class="upload-status" id="st-pfe-image"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group"><label>Description</label><textarea id="pfe-desc" class="form-control"></textarea></div>
+        <div class="form-group"><label>Highlights (one per line)</label><textarea id="pfe-highlights" class="form-control"></textarea></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+          <button type="button" class="btn" onclick="closeModal('modal-pf-event')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Apply (Click Save &amp; Publish to go live)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PORTFOLIO ARCHIVE FRAME -->
+  <div class="modal-backdrop" id="modal-pf-frame">
+    <div class="modal-card glass">
+      <div class="panel-head"><div class="panel-title">Edit Archive Photo Frame</div><button class="btn btn-sm" onclick="closeModal('modal-pf-frame')">✕</button></div>
+      <form onsubmit="savePfFrame(event)">
+        <input type="hidden" id="pff-idx" />
+        <div class="grid-2">
+          <div class="form-group"><label>Caption / Label *</label><input id="pff-label" class="form-control" required /></div>
+          <div class="form-group"><label>Visibility</label><select id="pff-hidden" class="form-control"><option value="false">Visible</option><option value="true">Hidden</option></select></div>
+        </div>
+        <div class="form-group">
+          <label>Photo</label>
+          <div class="media-field">
+            <div class="media-preview" id="prev-pff-img">IMG</div>
+            <div class="media-controls">
+              <input id="pff-img" class="form-control" oninput="setPreview('prev-pff-img', this.value)" />
+              <div class="upload-row"><label class="file-btn">⬆ Upload Photo<input type="file" accept="image/*" onchange="uploadMediaFile(this, 'pff-img', 'prev-pff-img', 'portfolio')" /></label><span class="upload-status" id="st-pff-img"></span></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+          <button type="button" class="btn" onclick="closeModal('modal-pf-frame')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Apply (Click Save &amp; Publish to go live)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast-wrap"></div>
 
   <script>
@@ -1309,6 +1644,8 @@
         renderSettings(sets, cache.messages);
         populateSiteConfig(cache.siteConfig);
         await loadPortfolioConfig();
+        await loadAmbassadors();
+        await loadPartners();
         await loadAuditLogs();
         await loadCmsSection(cache.activeCmsSec);
 
@@ -1626,82 +1963,219 @@
       } catch (err) { console.warn('Portfolio config load skipped:', err.message); }
     }
 
+    const PF_DEFAULT_STAGES = [
+      { id: 'commonwealth', eyebrow: 'BIRMINGHAM, UK · AUG 2022', shortTitle: 'Commonwealth Esports', shortSub: 'Official Delegate & Coach', badge: 'COMMONWEALTH ESPORTS FORUM', image: '/img/events/commonwealth-2022.jpg', title: 'Commonwealth Esports Championship & Forum — Birmingham, UK', summary: 'Represented Bangladesh as Official Delegate & Coach at the ICC Birmingham during the Commonwealth Esports Championship.', bullets: ['Official Delegate & Coach for Team Bangladesh in Birmingham, UK.'], hidden: false },
+      { id: 'atlanta', eyebrow: 'ATLANTA, USA · 2023', shortTitle: 'Esports Summit Atlanta', shortSub: '1st & Only Asian Speaker', badge: 'NASEF · DREAMHACK · LENOVO', image: '/img/gallery/forum.jpg', title: 'Esports Summit — Atlanta, USA (Partnership with NASEF)', summary: 'First and only Asian speaker at the prestigious Esports Summit in Atlanta.', bullets: ['Shared South Asia esports vision focused on Bangladesh.'], hidden: false },
+      { id: 'wcg', eyebrow: '2012 → SOUTH ASIA 2026', shortTitle: 'World Cyber Games (WCG)', shortSub: 'Long-Term Collaboration', badge: 'WCG BEYOND THE GAME', image: '/img/events/wcg-2012.jpg', title: 'World Cyber Games (WCG) — Legacy to South Asia 2026', summary: 'Trusted relationship with World Cyber Games since early 2012.', bullets: ['Expanding WCG across South Asia in 2026.'], hidden: false },
+      { id: 'bali', eyebrow: 'BALI, INDONESIA · 2023', shortTitle: 'IESF World Finals', shortSub: 'National Delegation Lead', badge: 'TEAM BANGLADESH · IESF', image: '/img/events/bali-2023.jpg', title: 'IESF World Esports Championships & International Circuits', summary: 'Led official Team Bangladesh delegation at Bali 2023.', bullets: ['Fielded official Bangladesh delegation in Bali 2023.'], hidden: false }
+    ];
+    const PF_DEFAULT_EVENTS = [
+      { title: 'Digital World Gaming Championship 2017', year: '2017', category: ['bangladesh'], tag: 'Flagship LAN', metric: '1,000+ Gamers', image: '/img/gallery/lan-hall.jpg', desc: 'Flagship large-scale LAN bringing together 1,000+ gamers.', highlights: ['1,000+ live competitors'], hidden: false },
+      { title: 'National Telco Warfare 2024', year: '2024', category: ['bangladesh','campus'], tag: 'Campus Flagship', metric: 'EWU × GIGABYTE', image: '/img/gallery/arena-stage.jpg', desc: 'Impactful campus-driven esports event delivered with EWU and GIGABYTE.', highlights: ['Multiple competitive titles'], hidden: false },
+      { title: 'Valorant Cup Bangladesh', year: '2024', category: ['bangladesh'], tag: 'Riot Games × Acer', metric: 'Massive Prize Pool', image: '/img/events/valorant-cup-2024.jpg', desc: 'Flagship Valorant tournament backed by Riot Games and Acer.', highlights: ['Backed by Riot Games and Acer'], hidden: false },
+      { title: 'Asian Football Gaming Championship (AFGC) BD', year: '2017', category: ['bangladesh','international'], tag: 'Asian Qualifiers', metric: 'Global Pathway', image: '/img/events/afgc-2017.jpg', desc: 'Major football esports qualifier opening Asian pathways.', highlights: ['Global stage representation'], hidden: false },
+      { title: 'NSU Cybernauts (Since 2016)', year: '2016+', category: ['bangladesh','campus'], tag: 'NSU CEC Club', metric: 'Long-Running Series', image: '/img/events/nsu-cybernauts-2016.jpg', desc: 'One of NSU largest anticipated esports events since 2016.', highlights: ['Nearly a decade of partnership'], hidden: false }
+    ];
+    const PF_DEFAULT_FRAMES = [
+      { img: '/img/events/wcg-2012.jpg', label: 'WCG 2012 Bangladesh', hidden: false },
+      { img: '/img/events/commonwealth-2022.jpg', label: 'Commonwealth Esports 2022', hidden: false },
+      { img: '/img/events/bali-2023.jpg', label: 'IESF Bali 2023', hidden: false },
+      { img: '/img/events/valorant-cup-2024.jpg', label: 'Valorant Cup 2024', hidden: false },
+      { img: '/img/gallery/arena-stage.jpg', label: 'Main Arena Stage', hidden: false },
+      { img: '/img/gallery/forum.jpg', label: 'Global Esports Forum', hidden: false }
+    ];
+    let pfStages = [], pfEvents = [], pfFrames = [];
+
     function populatePortfolioConfig(cfg) {
       const p = (cfg && cfg.profile) || {};
       const s = (cfg && cfg.socials) || {};
+      const sv = (cfg && cfg.sectionVisibility) || {};
       const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
-      setV('pf-name', p.name);
-      setV('pf-brandSub', p.brandSub);
-      setV('pf-roleTitle', p.roleTitle);
-      setV('pf-roleSub', p.roleSub);
-      setV('pf-eyebrow', p.eyebrow);
-      setV('pf-heroQuote', p.heroQuote);
-      setV('pf-heroSub', p.heroSub);
-      setV('pf-heroImageUrl', p.heroImageUrl);
-      setV('pf-avatarUrl', p.avatarUrl);
-      setV('pf-summaryTitle', p.summaryTitle);
-      setV('pf-summaryLead', p.summaryLead);
-      setV('pf-summaryBody', p.summaryBody);
-      setV('pf-badgeLocation', p.badgeLocation);
-      setV('pf-badgeRole', p.badgeRole);
-      setV('pf-phone', p.phone);
-      setV('pf-email', p.email);
-      setV('pf-contactBannerUrl', p.contactBannerUrl);
-      setV('pf-soc-facebook', s.facebook);
-      setV('pf-soc-instagram', s.instagram);
-      setV('pf-soc-linkedin', s.linkedin);
-      setV('pf-soc-community', s.community);
-      setV('pf-soc-youtube', s.youtube);
-      setV('pf-soc-discord', s.discord);
-      setPreview('prev-pf-heroImageUrl', p.heroImageUrl);
-      setPreview('prev-pf-avatarUrl', p.avatarUrl);
-      setPreview('prev-pf-contactBannerUrl', p.contactBannerUrl);
-      setV('pf-globalStages', Array.isArray(cfg.globalStages) ? JSON.stringify(cfg.globalStages, null, 2) : '');
-      setV('pf-events', Array.isArray(cfg.events) ? JSON.stringify(cfg.events, null, 2) : '');
-      setV('pf-archiveFrames', Array.isArray(cfg.archiveFrames) ? JSON.stringify(cfg.archiveFrames, null, 2) : '');
+      const setC = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v !== false; };
+      setV('pf-name', p.name); setV('pf-brandSub', p.brandSub); setV('pf-roleTitle', p.roleTitle); setV('pf-roleSub', p.roleSub);
+      setV('pf-eyebrow', p.eyebrow); setV('pf-heroQuote', p.heroQuote); setV('pf-heroSub', p.heroSub);
+      setV('pf-heroImageUrl', p.heroImageUrl); setV('pf-avatarUrl', p.avatarUrl);
+      setV('pf-summaryTitle', p.summaryTitle); setV('pf-summaryLead', p.summaryLead); setV('pf-summaryBody', p.summaryBody);
+      setV('pf-badgeLocation', p.badgeLocation); setV('pf-badgeRole', p.badgeRole);
+      setV('pf-phone', p.phone); setV('pf-email', p.email); setV('pf-contactBannerUrl', p.contactBannerUrl);
+      setV('pf-soc-facebook', s.facebook); setV('pf-soc-instagram', s.instagram); setV('pf-soc-linkedin', s.linkedin);
+      setV('pf-soc-community', s.community); setV('pf-soc-youtube', s.youtube); setV('pf-soc-discord', s.discord);
+      setPreview('prev-pf-heroImageUrl', p.heroImageUrl); setPreview('prev-pf-avatarUrl', p.avatarUrl); setPreview('prev-pf-contactBannerUrl', p.contactBannerUrl);
+      setC('pf-vis-summary', sv.showSummary); setC('pf-vis-experience', sv.showExperience); setC('pf-vis-global', sv.showGlobal);
+      setC('pf-vis-events', sv.showEvents); setC('pf-vis-ecosystem', sv.showEcosystem); setC('pf-vis-archive', sv.showArchive); setC('pf-vis-contact', sv.showContact);
+
+      pfStages = Array.isArray(cfg.globalStages) && cfg.globalStages.length ? JSON.parse(JSON.stringify(cfg.globalStages)) : JSON.parse(JSON.stringify(PF_DEFAULT_STAGES));
+      pfEvents = Array.isArray(cfg.events) && cfg.events.length ? JSON.parse(JSON.stringify(cfg.events)) : JSON.parse(JSON.stringify(PF_DEFAULT_EVENTS));
+      pfFrames = Array.isArray(cfg.archiveFrames) && cfg.archiveFrames.length ? JSON.parse(JSON.stringify(cfg.archiveFrames)) : JSON.parse(JSON.stringify(PF_DEFAULT_FRAMES));
+      renderPfStages(); renderPfEvents(); renderPfFrames();
+    }
+
+    function loadDefaultPortfolioDecks(kind) {
+      if (kind === 'stages') { pfStages = JSON.parse(JSON.stringify(PF_DEFAULT_STAGES)); renderPfStages(); }
+      if (kind === 'events') { pfEvents = JSON.parse(JSON.stringify(PF_DEFAULT_EVENTS)); renderPfEvents(); }
+      if (kind === 'archive') { pfFrames = JSON.parse(JSON.stringify(PF_DEFAULT_FRAMES)); renderPfFrames(); }
+      toast('Loaded defaults. Click Save & Publish 3D Portfolio to apply.');
+    }
+
+    function renderPfStages() {
+      const tb = document.getElementById('pf-stages-tbody'); if (!tb) return;
+      tb.innerHTML = pfStages.length ? pfStages.map((g, i) => `
+        <tr style="${g.hidden ? 'opacity:0.58;' : ''}">
+          <td><img src="${esc(g.image || '/img/logo-mark.png')}" class="thumb" alt="" /></td>
+          <td><strong>${esc(g.title)}</strong></td>
+          <td style="font-size:0.74rem; color:#94a3b8;">${esc(g.eyebrow || '')}<br/>${esc(g.badge || '')}</td>
+          <td><span class="badge ${g.hidden ? 'b-amber' : 'b-green'}">${g.hidden ? 'HIDDEN' : 'VISIBLE'}</span></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-sm btn-cyan" onclick="openPfStageModal(${i})">Edit</button>
+            <button type="button" class="btn btn-sm ${g.hidden ? 'btn-primary' : 'btn-amber'}" onclick="pfStages[${i}].hidden=!pfStages[${i}].hidden;renderPfStages();">${g.hidden ? '👁 Unhide' : 'Hide'}</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="pfStages.splice(${i},1);renderPfStages();">Del</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="5" class="empty-msg">No global stages.</td></tr>';
+    }
+    function openPfStageModal(idx = -1) {
+      const g = idx >= 0 ? pfStages[idx] : {};
+      document.getElementById('pfs-idx').value = idx;
+      document.getElementById('pfs-title').value = g.title || '';
+      document.getElementById('pfs-shortTitle').value = g.shortTitle || '';
+      document.getElementById('pfs-shortSub').value = g.shortSub || '';
+      document.getElementById('pfs-eyebrow').value = g.eyebrow || '';
+      document.getElementById('pfs-badge').value = g.badge || '';
+      document.getElementById('pfs-image').value = g.image || '';
+      document.getElementById('pfs-summary').value = g.summary || '';
+      document.getElementById('pfs-bullets').value = Array.isArray(g.bullets) ? g.bullets.join('\n') : '';
+      document.getElementById('pfs-hidden').value = g.hidden ? 'true' : 'false';
+      setPreview('prev-pfs-image', g.image || '');
+      openModal('modal-pf-stage');
+    }
+    function savePfStage(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById('pfs-idx').value);
+      const item = {
+        id: idx >= 0 && pfStages[idx] ? pfStages[idx].id : 'stage-' + Date.now(),
+        title: document.getElementById('pfs-title').value.trim(),
+        shortTitle: document.getElementById('pfs-shortTitle').value.trim(),
+        shortSub: document.getElementById('pfs-shortSub').value.trim(),
+        eyebrow: document.getElementById('pfs-eyebrow').value.trim(),
+        badge: document.getElementById('pfs-badge').value.trim(),
+        image: document.getElementById('pfs-image').value.trim(),
+        summary: document.getElementById('pfs-summary').value.trim(),
+        bullets: document.getElementById('pfs-bullets').value.split('\n').map(s => s.trim()).filter(Boolean),
+        hidden: document.getElementById('pfs-hidden').value === 'true'
+      };
+      if (idx >= 0) pfStages[idx] = item; else pfStages.unshift(item);
+      renderPfStages(); closeModal('modal-pf-stage');
+      toast('Stage updated — click Save & Publish 3D Portfolio!');
+    }
+
+    function renderPfEvents() {
+      const tb = document.getElementById('pf-events-tbody'); if (!tb) return;
+      tb.innerHTML = pfEvents.length ? pfEvents.map((ev, i) => `
+        <tr style="${ev.hidden ? 'opacity:0.58;' : ''}">
+          <td><img src="${esc(ev.image || '/img/logo-mark.png')}" class="thumb" alt="" /></td>
+          <td><strong>${esc(ev.title)}</strong></td>
+          <td style="font-size:0.74rem; color:#94a3b8;">${esc(ev.year || '')} · ${esc(ev.tag || '')}<br/>${esc(ev.metric || '')}</td>
+          <td><span class="badge ${ev.hidden ? 'b-amber' : 'b-green'}">${ev.hidden ? 'HIDDEN' : 'VISIBLE'}</span></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-sm btn-cyan" onclick="openPfEventModal(${i})">Edit</button>
+            <button type="button" class="btn btn-sm ${ev.hidden ? 'btn-primary' : 'btn-amber'}" onclick="pfEvents[${i}].hidden=!pfEvents[${i}].hidden;renderPfEvents();">${ev.hidden ? '👁 Unhide' : 'Hide'}</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="pfEvents.splice(${i},1);renderPfEvents();">Del</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="5" class="empty-msg">No events in deck.</td></tr>';
+    }
+    function openPfEventModal(idx = -1) {
+      const ev = idx >= 0 ? pfEvents[idx] : {};
+      document.getElementById('pfe-idx').value = idx;
+      document.getElementById('pfe-title').value = ev.title || '';
+      document.getElementById('pfe-year').value = ev.year || '';
+      document.getElementById('pfe-tag').value = ev.tag || '';
+      document.getElementById('pfe-metric').value = ev.metric || '';
+      document.getElementById('pfe-cat').value = Array.isArray(ev.category) ? ev.category.join(', ') : (ev.category || 'bangladesh');
+      document.getElementById('pfe-image').value = ev.image || '';
+      document.getElementById('pfe-desc').value = ev.desc || '';
+      document.getElementById('pfe-highlights').value = Array.isArray(ev.highlights) ? ev.highlights.join('\n') : '';
+      document.getElementById('pfe-hidden').value = ev.hidden ? 'true' : 'false';
+      setPreview('prev-pfe-image', ev.image || '');
+      openModal('modal-pf-event');
+    }
+    function savePfEvent(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById('pfe-idx').value);
+      const item = {
+        title: document.getElementById('pfe-title').value.trim(),
+        year: document.getElementById('pfe-year').value.trim(),
+        tag: document.getElementById('pfe-tag').value.trim(),
+        metric: document.getElementById('pfe-metric').value.trim(),
+        category: document.getElementById('pfe-cat').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
+        image: document.getElementById('pfe-image').value.trim(),
+        desc: document.getElementById('pfe-desc').value.trim(),
+        highlights: document.getElementById('pfe-highlights').value.split('\n').map(s => s.trim()).filter(Boolean),
+        hidden: document.getElementById('pfe-hidden').value === 'true'
+      };
+      if (idx >= 0) pfEvents[idx] = item; else pfEvents.unshift(item);
+      renderPfEvents(); closeModal('modal-pf-event');
+      toast('Event updated — click Save & Publish 3D Portfolio!');
+    }
+
+    function renderPfFrames() {
+      const tb = document.getElementById('pf-frames-tbody'); if (!tb) return;
+      tb.innerHTML = pfFrames.length ? pfFrames.map((fr, i) => `
+        <tr style="${fr.hidden ? 'opacity:0.58;' : ''}">
+          <td><img src="${esc(fr.img || '/img/logo-mark.png')}" class="thumb" alt="" /></td>
+          <td><strong>${esc(fr.label || '')}</strong></td>
+          <td><span class="badge ${fr.hidden ? 'b-amber' : 'b-green'}">${fr.hidden ? 'HIDDEN' : 'VISIBLE'}</span></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-sm btn-cyan" onclick="openPfFrameModal(${i})">Edit</button>
+            <button type="button" class="btn btn-sm ${fr.hidden ? 'btn-primary' : 'btn-amber'}" onclick="pfFrames[${i}].hidden=!pfFrames[${i}].hidden;renderPfFrames();">${fr.hidden ? '👁 Unhide' : 'Hide'}</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="pfFrames.splice(${i},1);renderPfFrames();">Del</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="4" class="empty-msg">No archive frames.</td></tr>';
+    }
+    function openPfFrameModal(idx = -1) {
+      const fr = idx >= 0 ? pfFrames[idx] : {};
+      document.getElementById('pff-idx').value = idx;
+      document.getElementById('pff-label').value = fr.label || '';
+      document.getElementById('pff-img').value = fr.img || '';
+      document.getElementById('pff-hidden').value = fr.hidden ? 'true' : 'false';
+      setPreview('prev-pff-img', fr.img || '');
+      openModal('modal-pf-frame');
+    }
+    function savePfFrame(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById('pff-idx').value);
+      const item = {
+        label: document.getElementById('pff-label').value.trim(),
+        img: document.getElementById('pff-img').value.trim(),
+        hidden: document.getElementById('pff-hidden').value === 'true'
+      };
+      if (idx >= 0) pfFrames[idx] = item; else pfFrames.unshift(item);
+      renderPfFrames(); closeModal('modal-pf-frame');
+      toast('Archive photo updated — click Save & Publish 3D Portfolio!');
     }
 
     async function savePortfolioConfig() {
-      const parseOptArr = (id, label) => {
-        const raw = (document.getElementById(id).value || '').trim();
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) throw new Error(label + ' must be a JSON array.');
-        return parsed;
-      };
       try {
         const gv = (id) => (document.getElementById(id).value || '').trim();
+        const gc = (id) => Boolean(document.getElementById(id) && document.getElementById(id).checked);
         const body = {
           profile: {
-            name: gv('pf-name'),
-            brandSub: gv('pf-brandSub'),
-            roleTitle: gv('pf-roleTitle'),
-            roleSub: gv('pf-roleSub'),
-            eyebrow: gv('pf-eyebrow'),
-            heroQuote: gv('pf-heroQuote'),
-            heroSub: gv('pf-heroSub'),
-            heroImageUrl: gv('pf-heroImageUrl'),
-            avatarUrl: gv('pf-avatarUrl'),
-            summaryTitle: gv('pf-summaryTitle'),
-            summaryLead: gv('pf-summaryLead'),
-            summaryBody: gv('pf-summaryBody'),
-            badgeLocation: gv('pf-badgeLocation'),
-            badgeRole: gv('pf-badgeRole'),
-            phone: gv('pf-phone'),
-            email: gv('pf-email'),
-            contactBannerUrl: gv('pf-contactBannerUrl')
+            name: gv('pf-name'), brandSub: gv('pf-brandSub'), roleTitle: gv('pf-roleTitle'), roleSub: gv('pf-roleSub'),
+            eyebrow: gv('pf-eyebrow'), heroQuote: gv('pf-heroQuote'), heroSub: gv('pf-heroSub'),
+            heroImageUrl: gv('pf-heroImageUrl'), avatarUrl: gv('pf-avatarUrl'),
+            summaryTitle: gv('pf-summaryTitle'), summaryLead: gv('pf-summaryLead'), summaryBody: gv('pf-summaryBody'),
+            badgeLocation: gv('pf-badgeLocation'), badgeRole: gv('pf-badgeRole'),
+            phone: gv('pf-phone'), email: gv('pf-email'), contactBannerUrl: gv('pf-contactBannerUrl')
           },
           socials: {
-            facebook: gv('pf-soc-facebook'),
-            instagram: gv('pf-soc-instagram'),
-            linkedin: gv('pf-soc-linkedin'),
-            community: gv('pf-soc-community'),
-            youtube: gv('pf-soc-youtube'),
-            discord: gv('pf-soc-discord')
+            facebook: gv('pf-soc-facebook'), instagram: gv('pf-soc-instagram'), linkedin: gv('pf-soc-linkedin'),
+            community: gv('pf-soc-community'), youtube: gv('pf-soc-youtube'), discord: gv('pf-soc-discord')
           },
-          globalStages: parseOptArr('pf-globalStages', 'Global Stages'),
-          events: parseOptArr('pf-events', 'Signature Events'),
-          archiveFrames: parseOptArr('pf-archiveFrames', 'Archive Frames')
+          sectionVisibility: {
+            showSummary: gc('pf-vis-summary'), showExperience: gc('pf-vis-experience'), showGlobal: gc('pf-vis-global'),
+            showEvents: gc('pf-vis-events'), showEcosystem: gc('pf-vis-ecosystem'), showArchive: gc('pf-vis-archive'), showContact: gc('pf-vis-contact')
+          },
+          globalStages: pfStages,
+          events: pfEvents,
+          archiveFrames: pfFrames
         };
         const res = await api('/admin/portfolio-config', { method: 'PUT', body: JSON.stringify(body) });
         cache.portfolioConfig = res.config || body;
@@ -1710,7 +2184,223 @@
       } catch (err) { toast(err.message, true); }
     }
 
-    async function saveSiteConfig() {
+    /* ─── AMBASSADORS MANAGER ─── */
+    cache.ambassadors = [];
+    async function loadAmbassadors() {
+      try {
+        const res = await api('/admin/ambassadors');
+        cache.ambassadors = (res && res.ambassadors) || [];
+        renderAmbassadorsTable();
+      } catch (err) { console.warn('Ambassadors load skipped:', err.message); }
+    }
+    function renderAmbassadorsTable() {
+      const tb = document.getElementById('amb-tbody'); if (!tb) return;
+      const q = ((document.getElementById('amb-search') && document.getElementById('amb-search').value) || '').toLowerCase();
+      const vis = (document.getElementById('amb-vis-filter') && document.getElementById('amb-vis-filter').value) || 'all';
+      const list = cache.ambassadors.filter(a => {
+        if (vis === 'visible' && a.hidden) return false;
+        if (vis === 'hidden' && !a.hidden) return false;
+        return `${a.name} ${a.handle || ''} ${a.specialty || ''}`.toLowerCase().includes(q);
+      });
+      tb.innerHTML = list.length ? list.map(a => `
+        <tr style="${a.hidden ? 'opacity:0.58;' : ''}">
+          <td><img src="${esc(a.imageUrl || '/img/logo-mark.png')}" class="thumb" alt="" /></td>
+          <td><strong>${esc(a.name)}</strong><div style="font-size:0.72rem; color:#6ee7b7;">${esc(a.handle || '')}</div></td>
+          <td>${esc(a.role || 'Ambassador')}<div style="font-size:0.72rem; color:#94a3b8;">${esc(a.specialty || '')}</div></td>
+          <td>${esc(a.region || 'Bangladesh')}</td>
+          <td><span class="badge ${a.hidden ? 'b-amber' : 'b-green'}">${a.hidden ? 'HIDDEN' : 'VISIBLE'}</span></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-sm btn-cyan" onclick="openAmbassadorModal('${esc(a.id)}')">Edit</button>
+            <button type="button" class="btn btn-sm ${a.hidden ? 'btn-primary' : 'btn-amber'}" onclick="toggleAmbassadorVisibility('${esc(a.id)}', ${a.hidden ? 'false' : 'true'})">${a.hidden ? '👁 Unhide' : 'Hide'}</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteAmbassador('${esc(a.id)}')">Delete</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="6" class="empty-msg">No ambassadors found.</td></tr>';
+    }
+    function openAmbassadorModal(id = '') {
+      const a = id ? cache.ambassadors.find(x => x.id === id) : {};
+      const soc = (a && a.socials) || {};
+      document.getElementById('amb-modal-title').textContent = id ? 'Edit Ambassador' : 'Add New Ambassador';
+      document.getElementById('amb-id').value = id || '';
+      document.getElementById('amb-name').value = a.name || '';
+      document.getElementById('amb-handle').value = a.handle || '';
+      document.getElementById('amb-role').value = a.role || 'ESBD Official Ambassador';
+      document.getElementById('amb-specialty').value = a.specialty || '';
+      document.getElementById('amb-region').value = a.region || 'Bangladesh';
+      document.getElementById('amb-hidden').value = a.hidden ? 'true' : 'false';
+      document.getElementById('amb-imageUrl').value = a.imageUrl || '';
+      document.getElementById('amb-bio').value = a.bio || '';
+      document.getElementById('amb-highlights').value = Array.isArray(a.highlights) ? a.highlights.join('\n') : '';
+      document.getElementById('amb-fb').value = soc.facebook || '';
+      document.getElementById('amb-ig').value = soc.instagram || '';
+      document.getElementById('amb-yt').value = soc.youtube || '';
+      document.getElementById('amb-other').value = soc.tiktok || soc.linkedin || '';
+      setPreview('prev-amb-imageUrl', a.imageUrl || '');
+      openModal('modal-ambassador');
+    }
+    async function saveAmbassador(e) {
+      e.preventDefault();
+      const id = document.getElementById('amb-id').value;
+      const body = {
+        name: document.getElementById('amb-name').value.trim(),
+        handle: document.getElementById('amb-handle').value.trim(),
+        role: document.getElementById('amb-role').value.trim(),
+        specialty: document.getElementById('amb-specialty').value.trim(),
+        region: document.getElementById('amb-region').value.trim(),
+        hidden: document.getElementById('amb-hidden').value === 'true',
+        imageUrl: document.getElementById('amb-imageUrl').value.trim(),
+        bio: document.getElementById('amb-bio').value.trim(),
+        highlights: document.getElementById('amb-highlights').value.split('\n').map(s => s.trim()).filter(Boolean),
+        socials: {
+          facebook: document.getElementById('amb-fb').value.trim(),
+          instagram: document.getElementById('amb-ig').value.trim(),
+          youtube: document.getElementById('amb-yt').value.trim(),
+          linkedin: document.getElementById('amb-other').value.trim()
+        }
+      };
+      try {
+        await api(id ? '/admin/ambassadors/' + encodeURIComponent(id) : '/admin/ambassadors', { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
+        closeModal('modal-ambassador'); toast(id ? 'Ambassador updated!' : 'Ambassador added!');
+        await loadAmbassadors();
+      } catch (err) { toast(err.message, true); }
+    }
+    async function toggleAmbassadorVisibility(id, hide) {
+      try {
+        await api('/admin/ambassadors/' + encodeURIComponent(id) + '/visibility', { method: 'PATCH', body: JSON.stringify({ hidden: Boolean(hide) }) });
+        toast(hide ? 'Ambassador hidden.' : 'Ambassador visible on /about!');
+        await loadAmbassadors();
+      } catch (err) { toast(err.message, true); }
+    }
+    async function deleteAmbassador(id) {
+      if (!confirm('Delete this ambassador?')) return;
+      try { await api('/admin/ambassadors/' + encodeURIComponent(id), { method: 'DELETE' }); toast('Ambassador deleted.'); await loadAmbassadors(); }
+      catch (err) { toast(err.message, true); }
+    }
+
+    /* ─── PARTNER HUB MANAGER ─── */
+    cache.partners = [];
+    async function loadPartners() {
+      try {
+        const res = await api('/admin/partners');
+        cache.partners = (res && res.partners) || [];
+        renderPartnersTable();
+        renderPartnerInquiries();
+      } catch (err) { console.warn('Partners load skipped:', err.message); }
+    }
+    function renderPartnersTable() {
+      const tb = document.getElementById('prt-tbody'); if (!tb) return;
+      const q = ((document.getElementById('prt-search') && document.getElementById('prt-search').value) || '').toLowerCase();
+      const stFilter = (document.getElementById('prt-status-filter') && document.getElementById('prt-status-filter').value) || 'all';
+      const list = cache.partners.filter(p => {
+        if (stFilter !== 'all' && p.status !== stFilter) return false;
+        return `${p.name} ${p.tier || ''} ${p.category || ''}`.toLowerCase().includes(q);
+      });
+      const badgeCls = (st) => st === 'active' || st === 'accepted' ? 'b-green' : st === 'pending' ? 'b-amber' : st === 'rejected' ? 'b-red' : 'b-violet';
+      tb.innerHTML = list.length ? list.map(p => `
+        <tr style="${p.hidden ? 'opacity:0.6;' : ''}">
+          <td><img src="${esc(p.logoUrl || '/img/logo-mark.png')}" class="thumb thumb-contain" alt="" /></td>
+          <td><strong>${esc(p.name)}</strong><div style="font-size:0.7rem; color:#94a3b8;">${esc(p.website || '')}</div></td>
+          <td><span class="badge b-cyan">${esc(p.tier || 'Partner')}</span><div style="font-size:0.72rem; color:#cbd5e1; margin-top:2px;">${esc(p.category || '')}</div></td>
+          <td style="font-size:0.74rem; color:#cbd5e1;">${esc(p.contactName || '')}<div style="color:#94a3b8;">${esc(p.contactEmail || p.contactPhone || '')}</div></td>
+          <td><span class="badge ${badgeCls(p.status)}">${esc((p.status || 'active').toUpperCase())}</span></td>
+          <td style="white-space:nowrap;">
+            ${(p.status === 'pending' || p.status === 'rejected') ? `<button type="button" class="btn btn-sm btn-primary" onclick="setPartnerStatus('${esc(p.id)}','active')">✓ Accept</button>` : ''}
+            <button type="button" class="btn btn-sm btn-cyan" onclick="openPartnerModal('${esc(p.id)}')">Edit</button>
+            <button type="button" class="btn btn-sm btn-amber" onclick="setPartnerStatus('${esc(p.id)}','${p.hidden ? 'active' : 'hidden'}')">${p.hidden ? '👁 Unhide' : 'Hide'}</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deletePartner('${esc(p.id)}')">Del</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="6" class="empty-msg">No partners match your filter.</td></tr>';
+    }
+    function renderPartnerInquiries() {
+      const tb = document.getElementById('prt-inq-tbody'); if (!tb) return;
+      const inqs = (cache.messages || []).filter(m => /sponsor|partner|brand/i.test(`${m.subject || ''} ${m.message || ''}`));
+      const badge = document.getElementById('prt-inq-badge');
+      if (badge) badge.textContent = inqs.length + ' INQUIRIES';
+      tb.innerHTML = inqs.length ? inqs.map(m => `
+        <tr>
+          <td><strong>${esc(m.company || m.name || 'Prospect')}</strong><div style="font-size:0.72rem; color:#94a3b8;">${esc(m.name || '')} · ${esc(m.email || '')}</div><div style="font-size:0.7rem; color:#6ee7b7;">${esc(m.phone || '')}</div></td>
+          <td style="font-size:0.76rem;"><strong>${esc(m.subject || '')}</strong><div style="color:#cbd5e1;">${esc(m.message || '')}</div></td>
+          <td><span class="badge b-amber">${esc((m.status || 'new').toUpperCase())}</span></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="acceptInquiryAsPartner('${esc(m.id)}')">✓ Accept to Hub</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="4" class="empty-msg">No partnership inquiries received yet.</td></tr>';
+    }
+    async function acceptInquiryAsPartner(msgId) {
+      const m = (cache.messages || []).find(x => x.id === msgId);
+      if (!m) return;
+      try {
+        await api('/admin/partners', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: m.company || m.name || 'New Partner',
+            tier: 'Official Partner',
+            category: 'Brand Sponsor',
+            status: 'active',
+            contactName: m.name || '',
+            contactEmail: m.email || '',
+            contactPhone: m.phone || '',
+            description: m.message || ''
+          })
+        });
+        await api('/admin/messages/' + encodeURIComponent(msgId), { method: 'PATCH', body: JSON.stringify({ status: 'closed' }) });
+        toast('Accepted into Partner Hub & synced live!');
+        await loadPartners();
+      } catch (err) { toast(err.message, true); }
+    }
+    function openPartnerModal(id = '') {
+      const p = id ? cache.partners.find(x => x.id === id) : {};
+      document.getElementById('prt-modal-title').textContent = id ? 'Edit Partner' : 'Add Official Partner';
+      document.getElementById('prt-id').value = id || '';
+      document.getElementById('prt-name').value = p.name || '';
+      document.getElementById('prt-tier').value = p.tier || 'Official Hardware Partner';
+      document.getElementById('prt-category').value = p.category || '';
+      document.getElementById('prt-status').value = p.status || 'active';
+      document.getElementById('prt-website').value = p.website || '';
+      document.getElementById('prt-contactName').value = p.contactName || '';
+      document.getElementById('prt-contactEmail').value = p.contactEmail || '';
+      document.getElementById('prt-contactPhone').value = p.contactPhone || '';
+      document.getElementById('prt-logoUrl').value = p.logoUrl || '';
+      document.getElementById('prt-description').value = p.description || '';
+      document.getElementById('prt-notes').value = p.notes || '';
+      setPreview('prev-prt-logoUrl', p.logoUrl || '');
+      openModal('modal-partner');
+    }
+    async function savePartner(e) {
+      e.preventDefault();
+      const id = document.getElementById('prt-id').value;
+      const body = {
+        name: document.getElementById('prt-name').value.trim(),
+        tier: document.getElementById('prt-tier').value,
+        category: document.getElementById('prt-category').value.trim(),
+        status: document.getElementById('prt-status').value,
+        website: document.getElementById('prt-website').value.trim(),
+        contactName: document.getElementById('prt-contactName').value.trim(),
+        contactEmail: document.getElementById('prt-contactEmail').value.trim(),
+        contactPhone: document.getElementById('prt-contactPhone').value.trim(),
+        logoUrl: document.getElementById('prt-logoUrl').value.trim(),
+        description: document.getElementById('prt-description').value.trim(),
+        notes: document.getElementById('prt-notes').value.trim()
+      };
+      try {
+        await api(id ? '/admin/partners/' + encodeURIComponent(id) : '/admin/partners', { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
+        closeModal('modal-partner'); toast(id ? 'Partner updated!' : 'Partner added!');
+        await loadPartners();
+      } catch (err) { toast(err.message, true); }
+    }
+    async function setPartnerStatus(id, status) {
+      try {
+        await api('/admin/partners/' + encodeURIComponent(id) + '/status', { method: 'PATCH', body: JSON.stringify({ status }) });
+        toast('Partner status set to ' + status.toUpperCase());
+        await loadPartners();
+      } catch (err) { toast(err.message, true); }
+    }
+    async function deletePartner(id) {
+      if (!confirm('Delete this partner?')) return;
+      try { await api('/admin/partners/' + encodeURIComponent(id), { method: 'DELETE' }); toast('Partner deleted.'); await loadPartners(); }
+      catch (err) { toast(err.message, true); }
+    }
+
+        async function saveSiteConfig() {
       try {
         const body = {
           brand: {

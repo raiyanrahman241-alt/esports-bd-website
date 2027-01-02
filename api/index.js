@@ -468,10 +468,28 @@ const DEFAULT_PORTFOLIO_CONFIG = {
   globalStages: null,
   events: null,
   archiveFrames: null,
+  sectionVisibility: {
+    showSummary: true,
+    showExperience: true,
+    showGlobal: true,
+    showEvents: true,
+    showEcosystem: true,
+    showArchive: true,
+    showContact: true
+  },
   _customized: false
 };
 memoryStore.portfolioConfig = JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO_CONFIG));
 memoryStore.auditLogs = memoryStore.auditLogs || [];
+const DEFAULT_PARTNERS = [
+  { id: 'prt-gigabyte', name: 'GIGABYTE AORUS', tier: 'Official Hardware Partner', category: 'OEM / GPUs', logoUrl: '/img/clients/gigabyte.png', website: 'https://www.gigabyte.com', description: 'Uninterrupted esports partnership since 2016 powering national PC arenas and campus circuits.', status: 'active', hidden: false, contactName: '', contactEmail: '', contactPhone: '', createdAt: '2026-01-01T00:00:00.000Z' },
+  { id: 'prt-asus', name: 'ASUS ROG', tier: 'Official Hardware Partner', category: 'Monitors / Peripherals', logoUrl: '/img/clients/asus.png', website: 'https://rog.asus.com', description: 'High-refresh gaming displays, laptops, and pro-grade tournament rigs across Bangladesh.', status: 'active', hidden: false, contactName: '', contactEmail: '', contactPhone: '', createdAt: '2026-01-01T00:00:00.000Z' },
+  { id: 'prt-msi', name: 'MSI Gaming', tier: 'Official Hardware Partner', category: 'Laptops / Components', logoUrl: '/img/clients/msi.png', website: 'https://www.msi.com', description: 'Official performance hardware activations and flagship championship support.', status: 'active', hidden: false, contactName: '', contactEmail: '', contactPhone: '', createdAt: '2026-01-01T00:00:00.000Z' },
+  { id: 'prt-thermaltake', name: 'Thermaltake', tier: 'Official Gear Partner', category: 'Chairs / Cooling / PSU', logoUrl: '/img/clients/thermaltake.png', website: 'https://www.thermaltake.com', description: 'Ergonomic gaming chairs, power supplies, and cooling rigs for LAN stage stability.', status: 'active', hidden: false, contactName: '', contactEmail: '', contactPhone: '', createdAt: '2026-01-01T00:00:00.000Z' },
+  { id: 'prt-viewsonic', name: 'ViewSonic Gaming', tier: 'Official Display Partner', category: 'Esports Monitors', logoUrl: '/img/clients/viewsonic.png', website: 'https://www.viewsonic.com', description: 'Ultra-low latency 240Hz+ ELITE gaming monitors for competitive FPS LAN brackets.', status: 'active', hidden: false, contactName: '', contactEmail: '', contactPhone: '', createdAt: '2026-01-01T00:00:00.000Z' },
+  { id: 'prt-zotac', name: 'ZOTAC GAMING', tier: 'Official GPU Partner', category: 'Graphics Cards', logoUrl: '/img/clients/zotac.png', website: 'https://www.zotac.com', description: 'Championship-grade GeForce RTX graphics hardware powering broadcast and stage PCs.', status: 'active', hidden: false, contactName: '', contactEmail: '', contactPhone: '', createdAt: '2026-01-01T00:00:00.000Z' }
+];
+memoryStore.partners = memoryStore.partners || JSON.parse(JSON.stringify(DEFAULT_PARTNERS));
 
 function recordAudit(req, action, target, detail) {
   try {
@@ -512,6 +530,7 @@ const SNAPSHOT_KEYS = [
   'platformSettings',
   'portfolioConfig',
   'auditLogs',
+  'partners',
   'streams',
   'matches',
   'submissions',
@@ -749,6 +768,8 @@ router.use(async (req, res, next) => {
       p === '/site-config' ||
       p === '/portfolio-config' ||
       p.startsWith('/players') ||
+      p.startsWith('/partners') ||
+      p.startsWith('/ambassadors') ||
       p.startsWith('/orders') ||
       p === '/shop-sync' ||
       p.startsWith('/tournaments') ||
@@ -1876,7 +1897,7 @@ router.get('/gallery', (req, res) => {
 
 router.get('/staff', (req, res) => {
   // Frontend reads f.imageUrl for staff card photos — map avatarUrl -> imageUrl
-  const staffWithImageUrl = memoryStore.staff.map(m => ({
+  const staffWithImageUrl = (memoryStore.staff || []).filter(m => !m.hidden && !m.archived).map(m => ({
     ...m,
     imageUrl: m.imageUrl || m.avatarUrl || null
   }));
@@ -2426,6 +2447,7 @@ router.put('/admin/portfolio-config', requireAdmin, async (req, res) => {
     globalStages: Array.isArray(b.globalStages) ? b.globalStages : cur.globalStages,
     events: Array.isArray(b.events) ? b.events : cur.events,
     archiveFrames: Array.isArray(b.archiveFrames) ? b.archiveFrames : cur.archiveFrames,
+    sectionVisibility: b.sectionVisibility ? { ...(cur.sectionVisibility || {}), ...b.sectionVisibility } : (cur.sectionVisibility || DEFAULT_PORTFOLIO_CONFIG.sectionVisibility),
     _customized: true,
     updatedAt: new Date().toISOString()
   };
@@ -3454,6 +3476,196 @@ router.get('/orders/:orderId', (req, res) => {
       createdAt: order.createdAt
     }
   });
+});
+
+// ─── PUBLIC & ADMIN AMBASSADORS ─────────────────────────────────────────────
+router.get('/ambassadors', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const list = (memoryStore.staff || [])
+    .filter(m => m && m.kind === 'ambassador' && !m.hidden && !m.archived)
+    .map(m => ({ ...m, imageUrl: m.imageUrl || m.avatarUrl || '/img/logo-mark.png' }));
+  return res.json({ success: true, ambassadors: list });
+});
+
+router.get('/admin/ambassadors', requireAdmin, (req, res) => {
+  const list = (memoryStore.staff || [])
+    .filter(m => m && m.kind === 'ambassador')
+    .map(m => ({ ...m, imageUrl: m.imageUrl || m.avatarUrl || '/img/logo-mark.png' }));
+  return res.json({ success: true, ambassadors: list });
+});
+
+router.post('/admin/ambassadors', requireAdmin, async (req, res) => {
+  const b = req.body || {};
+  const name = String(b.name || '').trim();
+  if (!name) return res.status(400).json({ error: 'Ambassador name is required.' });
+  const item = {
+    id: 'amb-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) + '-' + Date.now().toString().slice(-4),
+    kind: 'ambassador',
+    name,
+    handle: String(b.handle || '').trim(),
+    role: String(b.role || 'ESBD Official Ambassador').trim(),
+    specialty: String(b.specialty || 'Creator & Community Icon').trim(),
+    region: String(b.region || 'Bangladesh').trim(),
+    imageUrl: String(b.imageUrl || '/img/logo-mark.png').trim(),
+    avatarUrl: String(b.imageUrl || '/img/logo-mark.png').trim(),
+    bio: String(b.bio || '').trim(),
+    highlights: Array.isArray(b.highlights) ? b.highlights : String(b.highlights || '').split(/[\n,]/).map(s => s.trim()).filter(Boolean),
+    socials: b.socials && typeof b.socials === 'object' ? b.socials : {},
+    hidden: Boolean(b.hidden),
+    archived: Boolean(b.hidden),
+    createdAt: new Date().toISOString()
+  };
+  memoryStore.staff = memoryStore.staff || [];
+  memoryStore.staff.unshift(item);
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty.staff = true;
+  recordAudit(req, 'ambassador.create', item.id, item.name);
+  await saveStateSnapshotAsync();
+  return res.json({ success: true, message: 'Ambassador created & synced!', ambassador: item });
+});
+
+router.put('/admin/ambassadors/:id', requireAdmin, async (req, res) => {
+  const b = req.body || {};
+  const item = (memoryStore.staff || []).find(m => m.id === req.params.id && m.kind === 'ambassador');
+  if (!item) return res.status(404).json({ error: 'Ambassador not found.' });
+  ['name', 'handle', 'role', 'specialty', 'region', 'bio'].forEach(f => {
+    if (b[f] !== undefined) item[f] = String(b[f]).trim();
+  });
+  if (b.imageUrl !== undefined) {
+    item.imageUrl = String(b.imageUrl).trim();
+    item.avatarUrl = String(b.imageUrl).trim();
+  }
+  if (b.highlights !== undefined) {
+    item.highlights = Array.isArray(b.highlights) ? b.highlights : String(b.highlights || '').split(/[\n,]/).map(s => s.trim()).filter(Boolean);
+  }
+  if (b.socials && typeof b.socials === 'object') {
+    item.socials = { ...(item.socials || {}), ...b.socials };
+  }
+  if (b.hidden !== undefined) {
+    item.hidden = Boolean(b.hidden);
+    item.archived = Boolean(b.hidden);
+  }
+  item.updatedAt = new Date().toISOString();
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty.staff = true;
+  recordAudit(req, 'ambassador.update', item.id, item.name);
+  await saveStateSnapshotAsync();
+  return res.json({ success: true, message: 'Ambassador updated & synced!', ambassador: item });
+});
+
+router.patch('/admin/ambassadors/:id/visibility', requireAdmin, async (req, res) => {
+  const item = (memoryStore.staff || []).find(m => m.id === req.params.id && m.kind === 'ambassador');
+  if (!item) return res.status(404).json({ error: 'Ambassador not found.' });
+  const hideFlag = req.body && req.body.hidden !== undefined ? Boolean(req.body.hidden) : !item.hidden;
+  item.hidden = hideFlag;
+  item.archived = hideFlag;
+  item.updatedAt = new Date().toISOString();
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty.staff = true;
+  recordAudit(req, hideFlag ? 'ambassador.hide' : 'ambassador.unhide', item.id, item.name);
+  await saveStateSnapshotAsync();
+  return res.json({
+    success: true,
+    message: hideFlag ? 'Ambassador hidden from website.' : 'Ambassador restored to website!',
+    ambassador: item
+  });
+});
+
+router.delete('/admin/ambassadors/:id', requireAdmin, async (req, res) => {
+  const idx = (memoryStore.staff || []).findIndex(m => m.id === req.params.id && m.kind === 'ambassador');
+  if (idx === -1) return res.status(404).json({ error: 'Ambassador not found.' });
+  const [removed] = memoryStore.staff.splice(idx, 1);
+  memoryStore._cmsDirty = memoryStore._cmsDirty || {};
+  memoryStore._cmsDirty.staff = true;
+  recordAudit(req, 'ambassador.delete', removed.id, removed.name);
+  await saveStateSnapshotAsync();
+  return res.json({ success: true, message: 'Ambassador deleted.' });
+});
+
+// ─── PUBLIC & ADMIN PARTNER HUB ─────────────────────────────────────────────
+router.get('/partners', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const list = (memoryStore.partners || [])
+    .filter(p => p && !p.hidden && (p.status === 'active' || p.status === 'accepted'));
+  return res.json({ success: true, partners: list });
+});
+
+router.get('/admin/partners', requireAdmin, (req, res) => {
+  return res.json({ success: true, partners: memoryStore.partners || [] });
+});
+
+router.post('/admin/partners', requireAdmin, async (req, res) => {
+  const b = req.body || {};
+  const name = String(b.name || '').trim();
+  if (!name) return res.status(400).json({ error: 'Partner company name is required.' });
+  const status = String(b.status || 'active').toLowerCase();
+  const item = {
+    id: 'prt-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) + '-' + Date.now().toString().slice(-4),
+    name,
+    tier: String(b.tier || 'Official Partner').trim(),
+    category: String(b.category || 'Brand Sponsor').trim(),
+    logoUrl: String(b.logoUrl || '/img/logo-mark.png').trim(),
+    website: String(b.website || '').trim(),
+    description: String(b.description || '').trim(),
+    contactName: String(b.contactName || '').trim(),
+    contactEmail: String(b.contactEmail || '').trim(),
+    contactPhone: String(b.contactPhone || '').trim(),
+    notes: String(b.notes || '').trim(),
+    status,
+    hidden: b.hidden !== undefined ? Boolean(b.hidden) : (status === 'hidden' || status === 'rejected' || status === 'pending'),
+    createdAt: new Date().toISOString()
+  };
+  memoryStore.partners = memoryStore.partners || [];
+  memoryStore.partners.unshift(item);
+  recordAudit(req, 'partner.create', item.id, `${item.name} (${item.status})`);
+  await saveStateSnapshotAsync();
+  return res.json({ success: true, message: 'Partner added to Partner Hub!', partner: item });
+});
+
+router.put('/admin/partners/:id', requireAdmin, async (req, res) => {
+  const b = req.body || {};
+  const item = (memoryStore.partners || []).find(p => p.id === req.params.id);
+  if (!item) return res.status(404).json({ error: 'Partner not found.' });
+  ['name', 'tier', 'category', 'logoUrl', 'website', 'description', 'contactName', 'contactEmail', 'contactPhone', 'notes', 'status'].forEach(f => {
+    if (b[f] !== undefined) item[f] = String(b[f]).trim();
+  });
+  if (b.hidden !== undefined) {
+    item.hidden = Boolean(b.hidden);
+  } else if (b.status === 'active' || b.status === 'accepted') {
+    item.hidden = false;
+  } else if (b.status === 'hidden' || b.status === 'rejected') {
+    item.hidden = true;
+  }
+  item.updatedAt = new Date().toISOString();
+  recordAudit(req, 'partner.update', item.id, `${item.name} (${item.status})`);
+  await saveStateSnapshotAsync();
+  return res.json({ success: true, message: 'Partner updated & synced!', partner: item });
+});
+
+router.patch('/admin/partners/:id/status', requireAdmin, async (req, res) => {
+  const item = (memoryStore.partners || []).find(p => p.id === req.params.id);
+  if (!item) return res.status(404).json({ error: 'Partner not found.' });
+  const allowed = ['pending', 'accepted', 'active', 'hidden', 'rejected'];
+  const st = String((req.body && req.body.status) || item.status).toLowerCase();
+  if (allowed.includes(st)) item.status = st;
+  if (req.body && req.body.hidden !== undefined) {
+    item.hidden = Boolean(req.body.hidden);
+  } else {
+    item.hidden = (st === 'hidden' || st === 'rejected' || st === 'pending');
+  }
+  item.updatedAt = new Date().toISOString();
+  recordAudit(req, 'partner.' + st, item.id, item.name);
+  await saveStateSnapshotAsync();
+  return res.json({ success: true, message: `Partner status updated to ${st.toUpperCase()}!`, partner: item });
+});
+
+router.delete('/admin/partners/:id', requireAdmin, async (req, res) => {
+  const idx = (memoryStore.partners || []).findIndex(p => p.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Partner not found.' });
+  const [removed] = memoryStore.partners.splice(idx, 1);
+  recordAudit(req, 'partner.delete', removed.id, removed.name);
+  await saveStateSnapshotAsync();
+  return res.json({ success: true, message: 'Partner deleted.' });
 });
 
 router.get('/admin/audit-logs', requireAdmin, (req, res) => {

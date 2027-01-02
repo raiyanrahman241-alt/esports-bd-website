@@ -66,6 +66,28 @@
     });
   }
 
+  async function syncLivePartners() {
+    const grid = document.querySelector('.hub-logo-grid');
+    if (!grid) return;
+    try {
+      const res = await fetch('/api/partners?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !Array.isArray(data.partners) || !data.partners.length) return;
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      grid.innerHTML = data.partners
+        .map((p) => {
+          const inner = p.logoUrl
+            ? `<img src="${esc(p.logoUrl)}" alt="${esc(p.name)}" title="${esc(p.name)}${p.tier ? ' · ' + esc(p.tier) : ''}" />`
+            : `<span style="font-family:var(--esbd-font-mono);font-size:0.72rem;font-weight:700;">${esc(p.name)}</span>`;
+          return p.website
+            ? `<a href="${esc(p.website)}" target="_blank" rel="noopener noreferrer" class="hub-logo-tile" title="${esc(p.name)}">${inner}</a>`
+            : `<div class="hub-logo-tile" title="${esc(p.name)}">${inner}</div>`;
+        })
+        .join('');
+    } catch (_) {}
+  }
+
   function init() {
     const yearEl = document.getElementById('hub-year');
     if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -76,6 +98,7 @@
 
     bindInquiryForm('partner-inquiry-form', 'partner-form-status', 'Brand Sponsorship Inquiry');
     bindInquiryForm('campus-inquiry-form', 'campus-form-status', 'University Campus Tournament Request');
+    syncLivePartners();
   }
 
   if (document.readyState === 'loading') {

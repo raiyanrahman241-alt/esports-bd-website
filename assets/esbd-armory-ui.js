@@ -258,7 +258,12 @@
         if (el && el.textContent.trim() !== text) el.textContent = text;
       };
       if (p.startsWith('/about') || p.startsWith('/team')) {
-        setHeading('#root section h2', cfg.pages.aboutTitle);
+        const visionHeading = Array.from(document.querySelectorAll('#root section h2')).find(
+          h => /The Visionary Behind ESBD|The people behind ESBD/i.test(h.textContent || '')
+        );
+        if (visionHeading && cfg.pages.aboutTitle && visionHeading.textContent.trim() !== cfg.pages.aboutTitle) {
+          visionHeading.textContent = cfg.pages.aboutTitle;
+        }
       } else if (p.startsWith('/tournaments')) {
         setHeading('#root main h1, #root section h1', cfg.pages.tournamentsTitle);
       } else if (p.startsWith('/communities')) {
@@ -304,12 +309,35 @@
       .catch(() => {});
   }
 
+  function injectLegalFooterLinks() {
+    const footer = document.querySelector('footer');
+    if (!footer) return;
+    if (footer.querySelector('#esbd-legal-footer-bar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'esbd-legal-footer-bar';
+    bar.style.cssText = 'max-width:1280px; margin:16px auto 0; padding:12px 24px 6px; border-top:1px solid rgba(255,255,255,0.08); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; font-size:0.78rem; color:#94a3b8;';
+    bar.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+        <a href="/privacy" style="color:#cbd5e1; text-decoration:none; font-weight:600;">Privacy Policy</a>
+        <a href="/terms" style="color:#cbd5e1; text-decoration:none; font-weight:600;">Terms of Service</a>
+        <a href="/rules" style="color:#cbd5e1; text-decoration:none; font-weight:600;">Tournament Rules</a>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+        <a href="/partners" style="color:#6ee7b7; text-decoration:none;">Partners Hub</a>
+        <a href="/campus" style="color:#6ee7b7; text-decoration:none;">Campus Hub</a>
+        <a href="/portfolio" style="color:#6ee7b7; text-decoration:none;">Founder 3D Portfolio</a>
+      </div>
+    `;
+    footer.appendChild(bar);
+  }
+
   let syncTimer = null;
   function syncArmoryUI() {
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => {
       applyArmorySectionBands();
       injectArmoryTicker();
+      injectLegalFooterLinks();
       if (cachedSiteConfig) applySiteConfigOverrides(cachedSiteConfig);
     }, 60);
   }
